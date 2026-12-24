@@ -28,7 +28,7 @@ export interface Direction {
   away?: number;
   /** Characters. `open` above 0.45: Zyren shows something. `sit` and `crouch`: Ayam rests on the floor, Zyren bends her knees. */
   open?: number; pitch?: number; sit?: number; crouch?: number; tilt?: number; ears?: number; light?: number; pace?: number;
-  /** Machines and agents: how far apart, how far built, which step, how fast. */
+  /** Machines: how far apart, how far built, which step, how fast. */
   apart?: number;
   /** A sheet of light across a machine, 0 to 1. The twin exists only where it has passed. */
   scan?: number;

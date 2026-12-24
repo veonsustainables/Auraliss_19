@@ -1,52 +1,50 @@
 # Ayam and Zyren
 
-Both are original living creatures, made in code. There is no picture, model file or outside artwork behind them.
+Both are real 3D models, written in Three.js code and modelled after the pictures in `references/characters/`. There was no `.glb` file and no Blender on the computer, so this was the route the brief asked for. The reference pictures themselves are never shown on the site and never published.
 
-- **Ayam** is the lead engineer: a tall silver wolf in a long dark work coat with turquoise seams, heavy boots and gloves. A device on his wrist shows live readings. Until v2.2 he was a small cream-coloured creature, which looked childish.
-- **Zyren** is a white moth spirit with a deep soft collar, feathered antennae and large sea-green wings that fold like a cloak.
+- **Ayam, AI Super Engineer:** a glossy drop of golden gel with two large dark eyes. No body, no mouth. He hovers a little, hops from place to place, and every push runs through him as jelly.
+- **Zyren, Super Admin:** a small, calm figure in a dark hood, with a long open coat, one light and one dark sleeve, and a cape lined in turquoise. She plants her feet and walks step by step. The coat and cape arrive a little later than she does.
 
-## What felt mechanical in the frozen version
+`qa/characters/` holds pictures of both from the front, side, back and at an angle, next to the references (kept out of git, because the references are in them). `node qa/characters.mjs` makes them again.
 
-The first stand-ins were two machines, a black one on four legs and a white one with blades.
-
-| Where | What felt mechanical |
-|---|---|
-| Zyren, everywhere | She bobbed up and down on one even wave. |
-| Zyren, everywhere | Head, body and entrance all slowed down the same way, without overshoot, so nothing had weight. |
-| Zyren, everywhere | Her head followed the cursor in one long glide, the way a camera does. |
-| Ayam, everywhere | His tail was one wave at a fixed speed, and his breath repeated exactly. |
-| Ayam, Home, Products, his page | He marched in at one speed with an even step, turned on the spot and stopped. |
-| Both, everywhere | They looked at the cursor without ever looking away. A light went on and off instead of an eye that blinks. |
-| Both, Products and own pages | Poses changed all at once, as if a switch was turned. |
-
-## What they do now
+## What they do by themselves
 
 | | Ayam | Zyren |
 |---|---|---|
-| **Gaze** | Eyes first, then the head, slowly and without a swing. The shoulders come last. | Eyes jump, then the head turns in one short movement and holds still before it moves again. |
-| **They look at** | The cursor when it moves, then back to the data, the heading you are reading, or Zyren. | The cursor when it moves, now and then the heading you are reading, each other. |
-| **Blinks** | Real lids, slowly, and not often. | Real lids, every 2 to 6 seconds, sometimes twice, and sometimes with a turn of the head. |
-| **Small life** | Deep, even breath. One ear flicks, rarely. Weight from one foot to the other. | Her fur ruffles in a short shake, the antennae twitch, the folded hands settle. |
-| **Follow-through** | One slow sweep of the tail. The coat follows the legs, a little late. | Wing tips and the long tails arrive after the wings. The two wings are never quite in step. |
-| **Signature** | One firm nod. It is the only gesture he makes. | Wings open with a spring and close slowly, until they hang like a cloak. |
-| **Movement** | A slow stride: each foot stays where it stands. He folds his arms, checks a sensor, points, reads the data, kneels, and sits on his equipment case. | She hovers on a soft, uneven wing beat, leans into a glide, sinks a little when she arrives. |
-| **Entrance and exit** | Motes of light gather into him and he walks to his place. On leaving the page he turns back into light. | She glides down out of the light with wide wings. On leaving, the same light. |
+| **Eyes** | Follow the cursor, then go back to the heading you read, or to Zyren | The same. The head follows the eyes, the body comes last |
+| **Blinks** | At irregular times, sometimes twice | The same |
+| **Small life** | Breathes, wobbles, bubbles rise in the gel, now and then a hop or a turn | Breathes, shifts her weight, the hem of the coat swings, now and then a look around |
+| **Movement** | Short ways he floats, longer ones he hops | Walks with planted feet, turns all the way round, bends her knees |
+| **Poses** | Reads his display, looks at something, rests on the floor | Arms crossed, arms down, thinking, pointing, reading, showing something |
+| **Entrance and exit** | Motes of light gather into the body | The same |
 
-The hologram is a panel of live readings above Ayam's wrist only. On Digital Twin he watches the data build the twin, and folds his arms when you push it too far.
+An expression blends into the next in about 0.2 seconds. Nothing is a picture that gets swapped.
 
-## The shared light
+## When they appear
 
-Both have the same grade since v2.2: less colour, more contrast, deeper shadows that darken toward the feet, and one turquoise rim light, always from the right. Ayam stands in a pool of light and is seen from slightly below. The grade is the function `grade()` in `fur.ts`.
+- Never on the loader and never on the first screen of a page. They come in once most of the first screen is gone, and leave when you scroll back up. The code is in `src/stage/index.ts` (`past`) and `actor.ts`.
+- They stand in empty boxes of the layout, so they never sit on text or buttons. On phones the boxes are smaller.
+- They turn toward what they react to.
+- After 30 seconds without input Ayam gets sleepy. After a second of very fast scrolling he gets dizzy.
 
-With reduced motion, or without WebGL, both are still pictures with a gentle fade.
+## Expressions and outfits
+
+13 expressions for Ayam, 8 for Zyren, and four outfits: none, hard hat (Ayam only), lab coat with glasses, sunglasses. `src/data/cast.ts` says which section asks for what. [expressions.md](expressions.md) is the full table, written by `npm run cast`.
+
+Rules the code keeps by itself: sunglasses at most once per page, one special outfit at a time, and most sections without any.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Fur, eyes, lids, light, motes | `src/stage/characters/fur.ts` |
-| What they notice, when they blink, how they arrive | `src/stage/characters/living.ts` |
-| Their bodies, colours and movements | `src/stage/characters/ayam.ts`, `zyren.ts` |
-| Ayam's hologram | `src/stage/characters/hologram.ts` |
+| Ayam: movement and life | `src/stage/characters/ayam.ts` |
+| Ayam: the gel and the eyes | `gel.ts` |
+| Zyren: movement and life | `zyren.ts` |
+| Zyren: body, coat and face | `figure.ts` |
+| What both share: attention, blinking, arriving | `living.ts` |
+| Light, motes, reflection | `look.ts` |
+| Expressions as numbers | `faces.ts` |
+| Hard hat, glasses, lab coat | `hat.ts`, `wear.ts` |
+| Ayam's display | `hologram.ts` |
 
-To change a colour, edit the list at the top of `ayam.ts` or `zyren.ts` (red, green, blue in linear light, 0 to 1). Afterwards make the still pictures again: `npm run stills -- ayam`.
+After a change, make the still pictures again: `npm run stills -- ayam zyren`.

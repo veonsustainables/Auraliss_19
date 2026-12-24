@@ -16,16 +16,18 @@ interface Props {
   zyren?: Direction;
   /** Which side they come from. */
   from?: 'left' | 'right';
+  /** False: they appear in their place. For places between two columns of text. */
+  walks?: boolean;
   describe?: boolean;
 }
-const { who = 'both', at = '', small = '', ayam = {}, zyren = {}, from = 'right', describe = false } = Astro.props;
+const { who = 'both', at = '', small = '', ayam = {}, zyren = {}, from = 'right', walks = true, describe = false } = Astro.props;
 const vars = (s: string, p: string) => s.split(';').filter(Boolean).map((d) => { const [k, ...v] = d.split(':'); return `--${p}-${k!.trim()}:${v.join(':').trim()}`; }).join(';');
 const turn = from === 'right' ? -24 : 24;
 ---
 
 <div class:list={['company', `company--${who}`, `from-${from}`]} style={`${vars(at, 'w')};${vars(small, 's')}`}>
-  {who !== 'zyren' && <Mark actor="ayam" class="a" enter={`walk-${from}`} ask={{ yaw: turn, ...ayam }} describe={describe} />}
-  {who !== 'ayam' && <Mark actor="zyren" class="z" enter={`walk-${from}`} ask={{ yaw: turn, ...zyren }} describe={describe} />}
+  {who !== 'zyren' && <Mark actor="ayam" class="a" enter={walks ? `walk-${from}` : 'here'} ask={{ yaw: turn, ...ayam }} describe={describe} />}
+  {who !== 'ayam' && <Mark actor="zyren" class="z" enter={walks ? `walk-${from}` : 'here'} ask={{ yaw: turn, ...zyren }} describe={describe} />}
 </div>
 
 <style>

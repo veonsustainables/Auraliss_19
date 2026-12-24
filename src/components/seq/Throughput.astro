@@ -27,5 +27,5 @@ const d = points.map(([x, y], i) => { if (!i) return `M${x} ${y!.toFixed(1)}`; c
   svg.plot { height: min(46svh, 26rem); }
   .head { position: absolute; left: 0; top: 0; width: 0.9rem; height: 0.9rem; margin: -0.45rem; border-radius: 50%; background: var(--turquoise); box-shadow: 0 0 0 1.5px var(--black); opacity: 0; }
   .tag { position: absolute; bottom: 0; padding-left: var(--s2); font-size: var(--size-small); color: var(--text-soft); white-space: nowrap; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { svg.plot { height: 30svh; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { svg.plot { height: 30svh; } .tag { bottom: auto; top: calc(100% - var(--s5) + 0.7rem); right: 0; white-space: normal; } }
 </style>

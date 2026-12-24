@@ -190,7 +190,7 @@ export function walk(el: HTMLElement) {
   scrub(el, (p) => {
     const k = part(p, 0.05, 0.95) * 5, i = Math.min(4, Math.floor(k)), f = Math.min(1, k - i), x = mix(at[i]!, at[i + 1]!, soft(part(f, 0.12, 0.78)));
     trace(way, (x - at[0]!) / (at[5]! - at[0]!));
-    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * 0.5))).toFixed(1)}px)`;
+    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * 0.62))).toFixed(1)}px)`;
     points.forEach((li, n) => li.toggleAttribute('data-lit', k > n - 0.24));
     // From the third point three options open. Two of them fade before she has reached the next one.
     const fan = soft(part(k, 2, 2.5)), choose = soft(part(k, 2.62, 3));

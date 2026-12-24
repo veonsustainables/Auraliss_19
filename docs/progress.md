@@ -7,10 +7,11 @@ If the work stops, start again at the first line that is not done. `git log` sho
 | 1. Folder, copy, before pictures, inventory | done |
 | 2a. Ayam model, compared with the references | done, see `qa/characters/ayam-*.jpg` (kept out of git) |
 | 2b. Zyren model, compared with the references | done, see `qa/characters/zyren-*.jpg` (kept out of git) |
-| 3. Movement, expressions, outfits, entrances | done, also for the new product and service pages. The Agents page follows with step 5 |
+| 3. Movement, expressions, outfits, entrances | done on every page. The table is [expressions.md](expressions.md) |
 | 4. Six products, three services, navigation | done. Menu, footer, contact topics and overviews come from `src/data/catalogue.ts` |
-| 5. Agents tab | |
-| 6. Extra sequences, final check, differences | |
+| 5. Agents tab | done. What was there before is in [agents-tab-before.md](agents-tab-before.md) |
+| 6. A sequence for every section that only faded | done, listed in [motion-inventory.md](motion-inventory.md) |
+| 7. Final check, differences | done, see [differences.md](differences.md) |
 
 ## Decisions made without asking
 
@@ -22,3 +23,20 @@ If the work stops, start again at the first line that is not done. `git log` sho
 - **Eidos looks at a shelf of our own things** (gear, crate, hard hat, bolt, valve, gauge, bearing). The page says that the boxes are drawn by us.
 - **All texts about the new products and services are drafts** and say only what the brief says.
 - **Nothing is uploaded.** This folder has its own git history and no address to push to yet.
+- **Expression table:** three rows were added to the one in the brief (people and stories, how something works, a decision or a result), because some headings fit none of its groups.
+- **First screens:** the characters also left the first screens of Home, Contact and the page-not-found page. On short pages they come in at the footer.
+- **Agents:** the software agents Kiln and Murmur, their workspace and "One signal" were replaced, because Ayam and Zyren are the agents now. How they work with each product is a draft.
+- **Home** has one new section, "Nine blocks, one floor", so that all six products and three services can be found from there.
+- **Lab coat and glasses** have no reference picture. They are my own design in the style of the hard hat.
+- **Left without a new sequence:** first screens (frozen), "Papers and results" on Research (one sentence that leads into the staircase), Contact and page not found.
+
+## Not tested
+
+- A real phone, Safari and Firefox. Phone sizes were checked in Chrome.
+- How the site sounds. The sound code is the same.
+
+## Still needed from you
+
+- What Guardian does.
+- A look at all new texts. They are drafts.
+- What was already open: logo, contact details, quotes, team, research, blog posts, an email service for the form, pictures of the real dashboards.

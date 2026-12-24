@@ -25,7 +25,7 @@ The rows marked "added" cover headings that fit none of the groups in the brief.
 
 ## By heading
 
-On the first screen of a page neither of them is there, so its large heading only counts for the moment they come in. Smaller headings inside a section share its expression. 15 of 133 headings ask for a special outfit. Sunglasses are worn once per page at most.
+On the first screen of a page neither of them is there, so its large heading only counts for the moment they come in. Smaller headings inside a section share its expression. 15 of 134 headings ask for a special outfit. Sunglasses are worn once per page at most.
 
 ### /404.html
 
@@ -42,6 +42,7 @@ On the first screen of a page neither of them is there, so its large heading onl
 | Automation as a Service | Engineering, motors, electrical | focused | focused | Ayam hard hat |
 | Auraflow, the digital twin | Research, computer vision, digital twin | focused | thinking | lab coat and glasses |
 | Where does it hurt? | A problem being described | sad | thinking | default |
+| Nine blocks, one floor | Product reveal | excited | proud | default |
 | In our clients’ words | People, clients and stories | happy | pleased | default |
 | What we are trying to find out | Research, computer vision, digital twin | focused | thinking | default |
 | Every question leads to another | A problem being described | puzzled | thinking | default |

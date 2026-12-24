@@ -11,7 +11,7 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site and publishes it on every push to `main`. The site is then served at `https://veonsustainables.github.io/Auraliss_16/`.
+`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This folder is not connected to a repository yet.
 
 One-time setup: in the repository, open **Settings → Pages** and choose **Source: GitHub Actions**. Then run the workflow from the **Actions** tab, or push to `main`.
 
@@ -26,10 +26,12 @@ Internal links are written with `link()` from `src/lib/link.ts`, so they work at
 | Page headlines and summaries | `src/data/pages.ts` |
 | Slogan, menu, contact details | `src/data/site.ts` |
 | Home page copy, quotes, team | `src/data/home.ts` |
-| Factory Automation: headline options, steps, dashboards, alert | `src/data/factory.ts`. Three headlines are in `headlines`. The number in `headline` picks one: 0, 1 or 2. |
-| Ayam and Zyren | `src/data/products.ts` |
-| Kiln and Murmur, and what they answer | `src/data/agents.ts` |
-| Services, research, contact form | `src/data/services.ts`, `research.ts`, `contact.ts` |
+| **The six products and three services**: names, one-line texts, addresses | `src/data/catalogue.ts`. The menu, footer, Home, overview pages and contact form all read it. |
+| Automation as a Service: headline options, steps, dashboards, alert | `src/data/factory.ts`. Three headlines are in `headlines`. The number in `headline` picks one: 0, 1 or 2. |
+| Ayam, Zyren, Nimolink, Eidos and Guardian | `src/data/products.ts` |
+| Agents page, with the hand-off | `src/data/agents.ts` |
+| Services and Auraflow, research, contact form | `src/data/services.ts`, `research.ts`, `contact.ts` |
+| Which expression and outfit each section asks for | `src/data/cast.ts`. Then run `npm run cast`. |
 | Blog posts | `src/content/blog/`, one `.md` file per post. Remove `placeholder: true` when a post is real. |
 | **Sound files (stems)** | `public/audio/`, as `.mp3`, `.m4a`, `.ogg` or `.wav`. Optional. They play under the generated sound. No code change. |
 | Loudness, brightness and notes of the sound | `src/audio/config.ts` |
@@ -40,16 +42,15 @@ All copy is draft. Anything that starts with "Placeholder" needs real content. W
 ## Not connected yet
 
 - **Contact form.** It checks the answers and sends nothing. Add your email service at the marked line in `src/motion/form.ts`, then change the messages in `src/data/contact.ts`.
-- **Kiln and Murmur.** The workspace on the Agents page is a guided demonstration with answers written in advance, and says so. To connect a real service, replace `answer()` in `src/motion/pages/agents.ts`. Call the service from a server, never from the browser, so its key stays private.
+- **Guardian.** Its page is a neutral placeholder. Fill in `guardian` in `src/data/products.ts` and its line in `src/data/catalogue.ts`.
+- **Ayam and Zyren** are characters on the site. They do not answer questions yet, and no page says that they do.
 
 ## Who is who
 
 | Name | What | Where it appears |
 |---|---|---|
-| **Ayam** | The lead engineer. A tall silver wolf in a long dark work coat, with a device on his wrist that shows live readings. Calm and exact. | Home (no text about him), Factory Automation, Digital Twin, Products, his own page, Contact, 404 |
-| **Zyren** | The overview. A white moth spirit, calm and exact, with wings that fold like a cloak. Hovers and glides. | Home (no text about her), Factory Automation, Products, her own page, Contact |
-| **Kiln** | Software agent that builds. 125 blocks that rearrange into what it makes. | Agents page only |
-| **Murmur** | Software agent that listens. A flock that gathers where something changed. | Agents page only |
+| **Ayam** | AI Super Engineer. A drop of golden gel with two large dark eyes. | Every page, below the first screen |
+| **Zyren** | Super Admin. A small, calm figure in a dark hood, with a long coat and a cape lined in turquoise. | Every page, below the first screen |
 
 ## Place a character or a machine
 
@@ -59,30 +60,29 @@ Put an empty box in the layout. The stage draws the character inside it, so it n
 <Mark actor="ayam" class="my-box" ask={{ look: 'other', pose: 'cross' }} describe />
 ```
 
-`ask` says how it stands: `look`, `zoom`, `crouch`, `sit`, `pose` (Ayam: `stand`, `cross` his arms, `check` a sensor, `point`, `read` the live data), `open` (Zyren's wings: 0 folded, 0.5 at rest, 1 wide) and more, listed in `src/stage/score.ts`. To change it while someone scrolls, put `data-cue='{"zyren":{"open":1}}'` on the steps inside a `data-steps` list. Scrolling alone never moves them. `enter="descend"` lets Zyren glide in. Short performances are `act`: `nod` and `blink` for both, `flare` and `ruffle` for Zyren.
+`ask` says how it stands: `look`, `zoom`, `yaw`, `pose` (`stand`, `cross`, `check`, `point`, `read`), `sit`, `crouch`, `open` (above 0.45 Zyren shows something) and more, listed in `src/stage/score.ts`. To change it while someone scrolls, put `data-cue='{"zyren":{"pose":"point"}}'` on a step of a `.shot`. The expression comes from `data-mood` on the section.
 
-Everything else they do by themselves, at random moments: breathing, slow blinks, a steady look from the cursor to the data, a rare ear flick, ruffling fur. [docs/characters.md](docs/characters.md) describes it.
+Everything else they do by themselves: breathing, blinking, following the cursor, a hop, a look around. They never stand on the first screen of a page. [docs/characters.md](docs/characters.md) describes it.
 
-## Change the characters, or add clips
+## Change the characters
 
-They are made in code, in `src/stage/characters/`. Colours are at the top of `ayam.ts` and `zyren.ts`. [docs/characters.md](docs/characters.md) explains the rest. After a change, photograph the still pictures for visitors without motion (the dev server has to run on port 4331):
+They are made in code, in `src/stage/characters/`. [docs/characters.md](docs/characters.md) says which file does what. After a change, photograph the still pictures for visitors without motion (the dev server has to run on port 4331):
 
 ```
-npm run stills -- ayam
-npm run stills -- zyren
+npm run stills -- ayam zyren
 ```
 
-The characters need no video clips. If you want to show one anyway, put it into `characters/<name>/<action>/`, for example `characters/ayam/stride/stride.mp4`. `characters/SHOTLIST.md` has ready prompts. Clips are not played yet: they have to be built in first.
+If you get real `.glb` models one day, load them in `ayam.ts` and `zyren.ts` in place of the shapes in `gel.ts` and `figure.ts`.
 
 ## Dashboards
 
 The dashboards are drawn in code, in `src/components/factory/Dash.astro`, and every one is labelled "Illustrative demo data". When you have pictures of the real ones, put them into `references/dashboard/`. They can then be redrawn to match. That folder is never published.
 
-Factory Automation means live data from machines that exist already: sensors, hardware at the machine, software, and a phone or a browser. The system reads. It never controls or replaces a machine. [docs/factory-audit.md](docs/factory-audit.md) lists what was corrected in v2.2. New text and pictures should keep to it.
+Automation as a Service means live data from machines that exist already: sensors, hardware at the machine, software, and a phone or a browser. The system reads. It never controls or replaces a machine. [docs/factory-audit.md](docs/factory-audit.md) lists what was corrected in v2.2. New text and pictures have to follow the same rule.
 
 ## Scroll sequences
 
-[docs/motion-inventory.md](docs/motion-inventory.md) lists them all. Those added in v2.1 have their text in `src/data/sequences.ts`, those of Factory Automation in `src/data/factory.ts`. To remove one, delete its line in the page, for example `<Graph />` in `src/pages/index.astro`. Posts are sorted into topics on the Blog page by the list `of` in the same data file.
+[docs/motion-inventory.md](docs/motion-inventory.md) lists them all. Lists that move are `<Rows kind="…" />`, for example `kind="plugs"`. To remove a scene, delete its line in the page, for example `<Graph />` in `src/pages/index.astro`. Posts are sorted into topics on the Blog page by the list `of` in `src/data/sequences.ts`.
 
 ## Set the light of a section
 

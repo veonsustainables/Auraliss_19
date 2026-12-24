@@ -138,13 +138,23 @@ export class ZyrenActor extends Living {
     return out.set(this.at.x + x * c + z * s, 0, this.at.z - x * s + z * c);
   }
 
+  /** When the page has moved on and left her behind, she waits just outside the picture, on the side she left it, and walks in from there. */
+  private keepUp() {
+    const { at, goal, scale: s } = this, x = this.spot.x + at.x * s, edge = innerWidth / 2 + 0.34 * s, over = Math.abs(x) - edge;
+    if (this.leaving || over <= 0 || Math.sign(goal.x - at.x) !== -Math.sign(x)) return;
+    const move = (-Math.sign(x) * Math.min(over / s, Math.abs(goal.x - at.x)));
+    at.x += move;
+    for (const leg of this.legs) for (const foot of [leg.planted, leg.from, leg.to]) foot.x += move;
+  }
+
   /** One step after the other. The foot that is further behind goes next, and only when the other one stands. */
   private walk(dt: number) {
+    this.keepUp();
     const { at, goal } = this, dx = goal.x - at.x, dz = goal.z - at.z, far = Math.hypot(dx, dz), heading = far > 0.14 ? Math.atan2(dx, dz + 0.12) : goal.yaw;
     const off = Math.atan2(Math.sin(heading - at.yaw), Math.cos(heading - at.yaw));
     this.turning += (clamp(off * 2.6, -2.4, 2.4) - this.turning) * follow(5, dt);
     at.yaw += this.turning * dt;
-    const pace = far > 0.015 ? Math.min(goal.pace, far * 1.9) * Math.max(0, Math.cos(off)) ** 2 : 0, want = v1.set(Math.sin(at.yaw) * pace, 0, Math.cos(at.yaw) * pace);
+    const pace = far > 0.015 ? Math.min(goal.pace * (1 + clamp(far - 0.7) * 0.6), far * 1.9) * Math.max(0, Math.cos(off)) ** 2 : 0, want = v1.set(Math.sin(at.yaw) * pace, 0, Math.cos(at.yaw) * pace);
     if (far < 0.14) want.set(dx * 1.6, 0, dz * 1.6);
     this.velocity.lerp(want, follow(4, dt));
     at.x += this.velocity.x * dt;
@@ -155,7 +165,7 @@ export class ZyrenActor extends Living {
       const sa = this.home(a, v2).distanceTo(a.planted), sb = this.home(b, v2).distanceTo(b.planted), leg = sa > sb ? a : b;
       if (Math.max(sa, sb) > (speed > 0.08 ? 0.085 : 0.04)) {
         leg.step = 0;
-        leg.time = clamp(0.5 - speed * 0.3, 0.3, 0.5);
+        leg.time = clamp(0.5 - speed * 0.3, 0.24, 0.5);
         leg.from.copy(leg.planted);
         this.home(leg, leg.to).addScaledVector(this.velocity, leg.time + 0.14);
       }

@@ -33,7 +33,7 @@ const server = createServer((req, res) => {
 await new Promise((done) => server.listen(0, done));
 const origin = `http://localhost:${server.address().port}`;
 
-const pages = readdirSync(root, { recursive: true }).map((f) => `/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('/index.html')).map((f) => f.slice(0, -10)).sort();
+const pages = readdirSync(root, { recursive: true }).map((f) => `/${f.replaceAll('\\', '/')}`).filter((f) => f.endsWith('/index.html') && !readFileSync(join(root, f), 'utf8').includes('http-equiv="refresh"')).map((f) => f.slice(0, -10)).sort();
 pages.push('/nothing-here/');
 const wanted = pages.filter((p) => !onlyPage || p === onlyPage), slug = (p) => p.replace(/^\/|\/$/g, '').replaceAll('/', '--') || 'home';
 

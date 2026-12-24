@@ -169,3 +169,68 @@ The two sequences of v2.1 on this page and the machine on Home showed the wrong 
 | Digital Twin | **Feed.** While the twin is built, thin data lines run into it from the machine. | Left out. |
 
 Ayam's movements everywhere are slow and heavy since v2.2. See [characters.md](characters.md).
+
+---
+
+# Added with the new Ayam and Zyren
+
+The first three parts above describe the site as it was. In this update the Agents sequences (G1 to G3, "Sentence to tool", "One signal") were replaced, Factory Automation became Automation as a Service, and Digital Twin became Auraflow. On H2, P1, P2, A1 and Z1 the characters now come in after the first screen.
+
+Code: `src/motion/sequences/products.ts`, `services.ts`, `agents.ts` and `lists.ts`. No two of these repeat each other or anything above. Without motion the finished picture is there.
+
+## Products and services
+
+| Page | Sequence | On phones |
+|---|---|---|
+| Products | **Arrivals.** Six products light up one after the other, and the two look at the one that arrives. | Three columns in two rows |
+| Ayam | **Turntable.** He turns 360 degrees while you scroll. Each heading changes his expression. | Above the text |
+| Zyren | **Walk.** She walks through her decision graph, from point to point. | The graph moves past, and she stays in the middle |
+| Nimolink | **Clamp.** The sensor closes around the motor, then vibration, temperature and current rise. | Names above the lines |
+| Nimolink | **Spectrum.** One trembling line comes apart into the movements it is made of. | Fewer points |
+| Eidos | **Detect.** A camera frame travels over seven things. A box closes around each one. | Thinner frame |
+| Eidos | **Edges.** A picture turns into outlines, then into areas with names. | Text above the picture |
+| Guardian | **Cover.** Something under a white cloth turns slowly in one light. It stays covered. | Above the text |
+| Auraflow | **Flow.** Live data runs from the machine and builds its twin beside it. | One above the other |
+| Services | **Signs.** The drawing of each service draws itself. | The same |
+| Electrical and Instrumentation | **Cabinet.** The schematic draws itself, the panel powers up, the gauges settle. | Flatter perspective |
+| Electrical and Instrumentation | **Tangle.** Eight tangled wires find their terminals. | Lower, with thicker wires |
+| Application | **Builder.** A wireframe is built layer by layer into a web and a phone app. | Smaller |
+| Application | **Sync.** A tap on the phone arrives on the desk. | Phone above the desk |
+
+## Agents
+
+| Sequence | On phones |
+|---|---|
+| **Two circles of light.** They are empty at first. Then Ayam and Zyren step into them. | Below the text |
+| **Closer.** The camera goes toward Ayam and his signal, until one beat is wrong. | Above the text |
+| **Further.** The camera leaves Zyren, until the whole floor is in the picture. | Above the text |
+| **The hand-off.** A signal rises from a machine, Ayam reads it, throws it across, and in front of Zyren it opens into a decision. Your yes comes last. | Text below, decision above |
+| **Threads.** A line runs from each of them to everything they work with. | A list that lights up |
+
+## Sections that only faded before
+
+| Page, section | Sequence | On phones |
+|---|---|---|
+| Home, "Where does it hurt?" | **Mended rule.** The line above each row is broken. It heals, and the answer appears. | Steeper break |
+| Home, "Nine blocks, one floor" (new) | **Nine blocks.** All services and products rise from one floor. Pointing at a name lifts its block. | Blocks above the names |
+| Home, notes | **Covers.** The cards open like books. | One below the other |
+| Services, "Which one first?" | **Sorted.** The rows are in the wrong order and are put right, one by one. | Larger step to the side |
+| Automation, "What we connect" | **Plugs.** The two ends of a cable meet. | Shorter way |
+| Automation, "How a project runs" | **Footsteps.** Somebody walks from step to step. | The way goes down |
+| Electrical, "What we look after" | **Switches.** Every row is switched on. | Switch beside the name |
+| Application, "What it can become" | **Unfold.** A folded sheet opens row by row. | The same |
+| Nimolink, "What it listens to" | **Tremble.** Vibration shakes, temperature swells, current steps. | The same |
+| Nimolink, "Where its readings go" | **Strings.** A drop of light falls through the lines, and each one swings. | At the right edge |
+| Eidos, "Three questions" | **Focus.** Each row is blurred until the lens finds it. | Less blur |
+| Guardian, "What will stand here" | **Covers slide off** the words. | The same |
+| Auraflow, "What you can try" | **Undo.** Each row falls over and is put back. | Steeper |
+| Ayam, "What he is good at" | **Lens.** A magnifying glass passes over the names. | Smaller lens |
+| Zyren, "What she keeps an eye on" | **Eyes** open in each row and follow the cursor. | They look around by themselves |
+| Zyren, "Nothing happens without you" | **Light from "you".** It starts at that word and opens over the sentence. | The same |
+| Products, "Same moment, two points of view" | **Two views.** The sentence is there twice and comes together. | The same |
+| Research, the questions | **Pen loop.** A pen circles the question and does not quite close the loop. | Closer to the words |
+| Blog, latest note | **Rolled out** like a sheet of paper. | The same |
+| Blog, earlier notes | **Carriage.** Each line comes in click by click, as on a typewriter. | Fewer clicks |
+| Blog post, "Read next" | **Page corner.** It lifts. | Smaller |
+
+Left as they were: the first screens, the testimonials (they already move in depth), "Papers and results" (one sentence that leads into the staircase), contact and 404.
