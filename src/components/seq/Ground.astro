@@ -43,8 +43,9 @@ const all = [...services, ...products];
   .top { inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--turquoise) calc(var(--up) * 78%), var(--black)); box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 calc(var(--up) * 3rem) rgb(44 221 203 / 0.35); transform: translateZ(calc(var(--h) * var(--up))); }
   .top :global(.emblem) { width: 58%; rotate: -45deg; }
   .top :global(.trace) { stroke: var(--white); stroke-width: 1.75; }
-  .side--a { left: 100%; top: 0; width: var(--h); height: 100%; transform-origin: 0 50%; transform: rotateY(-90deg) scaleX(var(--up)); background: linear-gradient(90deg, var(--black), color-mix(in srgb, var(--turquoise) 46%, var(--black))); }
-  .side--b { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: 50% 0; transform: rotateX(90deg) scaleY(var(--up)); background: linear-gradient(var(--black), color-mix(in srgb, var(--turquoise) 26%, var(--black))); }
+  /* Turquoise at 46 and 26 percent on black, written out: a gradient of mixed colours makes the browser stop for a moment the first time. */
+  .side--a { left: 100%; top: 0; width: var(--h); height: 100%; transform-origin: 0 50%; transform: rotateY(-90deg) scaleX(var(--up)); background: linear-gradient(90deg, var(--black), rgb(20 102 93)); }
+  .side--b { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: 50% 0; transform: rotateX(90deg) scaleY(var(--up)); background: linear-gradient(var(--black), rgb(11 57 53)); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .ground { height: 230svh; }
     .seq__hold { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s3); padding-bottom: 4svh; }

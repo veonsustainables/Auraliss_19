@@ -6,6 +6,7 @@ import { Color, DoubleSide, Group, ShaderMaterial, Vector3, type Texture } from 
 import { reach } from './gel';
 import { part, sheet, skin, sweep, vinyl } from './form';
 import { common, type BodyLook, type V3 } from './look';
+import { rests } from '../shared/rest';
 
 /** A piece with its own light. `on` goes from 0 to 1. */
 export interface Piece { group: Group; look: BodyLook; glint: { value: number } }
@@ -52,7 +53,7 @@ export function glasses(look0: BodyLook, env: Texture, f: Frame, small: boolean)
   const inner = f.x - f.rx * Math.cos(f.wrap) - f.thick[0] * 0.2, front = f.z + f.rx * Math.sin(f.wrap), up = f.y + f.ry * (f.dark ? 0.42 : 0.22);
   group.add(part(sweep([[-inner, up, front], [-inner * 0.4, up + f.ry * 0.14, front + f.thick[1] * 0.9], [inner * 0.4, up + f.ry * 0.14, front + f.thick[1] * 0.9], [inner, up, front]], false, 14, 8, () => [f.thick[0] * (f.dark ? 1.2 : 0.8), f.thick[1] * 0.8], () => new Vector3(0, 0, 1)), frame));
   group.visible = false;
-  return { group, look, glint };
+  return { group: rests(group), look, glint };
 }
 
 /** Clear glass shows only what it reflects. Dark glass hides the eyes. A streak of light can run across both. */
@@ -120,5 +121,5 @@ export function labCoat(look0: BodyLook, env: Texture, small: boolean): Piece {
   const button = vinyl(look, env, { color: new Color('#3a4146'), roughness: 0.4, clearcoat: 1 }, { own: 0.8 });
   for (const y of [-0.62, -0.74]) { const c = on(0.17, y, y < -0.7 ? 0.085 : 0.062); group.add(part(skin((u, v) => { const a = u * Math.PI * 2, r = 0.024 * Math.sin(v * Math.PI * 0.5); return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] + 0.012 * Math.cos(v * Math.PI * 0.5)]; }, 16, 5, true), button)); }
   group.visible = false;
-  return { group, look, glint: { value: -1 } };
+  return { group: rests(group), look, glint: { value: -1 } };
 }

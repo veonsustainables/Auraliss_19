@@ -77,7 +77,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   </section>
 
   <section class="section quotes" data-ground="light" data-scene="day" data-mood="quotes">
-    <Company who="zyren" at="right: calc(var(--gutter) + 20rem); top: calc(var(--space-section) + var(--size-title) + var(--s5) - 20svh); width: 9rem; height: 20svh" zyren={{ open: 0.6 }} />
+    <Company who="zyren" walks={false} at="right: calc(var(--gutter) + 20rem); top: calc(var(--space-section) + var(--size-title) + var(--s5) - 20svh); width: 9rem; height: 20svh" zyren={{ open: 0.6 }} />
     <div class="head"><h2 class="title" data-reveal>{testimonials.title}</h2><p data-rise>{testimonials.note}</p></div>
     <ul>
       {testimonials.items.map((item, i) => (
@@ -98,13 +98,13 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <Graph />
 
   <section class="section blog" data-scene="still" data-mood="blog">
-    <Company who="ayam" at="right: calc(var(--gutter) + 10rem + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+    <Company who="ayam" walks={false} at="right: calc(var(--gutter) + 10rem + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
     <div class="head"><h2 class="title" data-reveal>{blogPreview.title}</h2><div data-rise><a class="button button--line" href={link('/blog')}>{blogPreview.label}</a></div></div>
     <ul data-seq="books">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
   </section>
 
   <section class="section team" data-ground="light" data-scene="day" data-mood="team">
-    <Company who="zyren" at="right: calc(var(--gutter) + 24.5rem); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 9rem; height: 21svh" />
+    <Company who="zyren" walks={false} at="right: calc(var(--gutter) + 24.5rem); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 9rem; height: 21svh" />
     <div class="head"><h2 class="title" data-reveal>{team.title}</h2><p data-rise>{team.note}</p></div>
     <ul data-rise="children" data-seq="sweep">
       {team.people.map((person) => (
@@ -146,7 +146,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   /* The rule above each row is broken, and heals. */
   .half { position: absolute; top: -1px; width: 50%; height: 1.5px; background: var(--line-strong); }
   .half--a { left: 0; transform-origin: 0 50%; } .half--b { right: 0; transform-origin: 100% 50%; }
-  .spark { position: absolute; left: calc(50% - 9rem); top: -1.5px; width: 18rem; height: 3px; opacity: 0; background: linear-gradient(90deg, transparent, var(--turquoise) 30%, var(--white) 50%, var(--turquoise) 70%, transparent); }
+  .spark { position: absolute; left: calc(50% - 9rem); top: -1.5px; width: 18rem; height: 3px; opacity: 0; background: linear-gradient(90deg, transparent, var(--turquoise)) 0 0 / 50% 100% no-repeat, linear-gradient(90deg, var(--turquoise), transparent) 100% 0 / 50% 100% no-repeat; }
   .needs a { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; padding: var(--s4) 0; transition: padding var(--t-ui) var(--ease-settle), color var(--t-react); }
   .needs a p { color: var(--turquoise); }
   @media (hover: hover) { .needs a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }

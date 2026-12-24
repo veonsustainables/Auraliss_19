@@ -14,6 +14,7 @@ import { loadModel } from './shared/models';
 import { clamp, follow, mix, smooth } from './shared/motion';
 import { makeStudio, TURQUOISE } from './shared/studio';
 import { mood, seen, type ActorName } from './score';
+import { rests } from './shared/rest';
 import { weather, weatherKeys, type Weather, type WeatherName } from './weather';
 
 const FOV = 27;
@@ -73,7 +74,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     let job = making.get(name);
     if (!job) {
       job = make(name).then(async (actor) => {
-        actors.add(actor.root, actor.shadow);
+        actors.add(rests(actor.root), actor.shadow);
         // Shaders are prepared before the first appearance, and for the buffer they are drawn into, so nothing stutters on stage.
         const target = renderer.getRenderTarget();
         renderer.setRenderTarget(picture.layer);

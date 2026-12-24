@@ -30,6 +30,13 @@ If the work stops, start again at the first line that is not done. `git log` sho
 - **Lab coat and glasses** have no reference picture. They are my own design in the style of the hard hat.
 - **Left without a new sequence:** first screens (frozen), "Papers and results" on Research (one sentence that leads into the staircase), Contact and page not found.
 
+## Checked at the end
+
+- Every page at 1440, 1024 and 390 pixels: no errors, no character on a loader or first screen, no words covered by a character, standing or walking in.
+- Quick jumps through every page on desktop and phone leave nothing behind on the screen.
+- All links and files, at the root address and in a subfolder.
+- Text, places, fonts and colours compared with the start: [differences.md](differences.md).
+
 ## Not tested
 
 - A real phone, Safari and Firefox. Phone sizes were checked in Chrome.

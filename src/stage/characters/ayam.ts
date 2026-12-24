@@ -9,6 +9,7 @@ import { clamp, follow, mix, Spring, wander } from '../shared/motion';
 import type { AyamFace } from '../../data/expressions';
 import { ayamFaces } from './faces';
 import { BASE, Gel, reach, TOP } from './gel';
+import { rests } from '../shared/rest';
 import { hardHat } from './hat';
 import { Hologram } from './hologram';
 import { between, Blink, Living, ramp, Whim } from './living';
@@ -67,7 +68,7 @@ export class AyamActor extends Living {
     const look = makeLook();
     super('ayam', look, 1.36, 1.16, small ? 150 : 260);
     this.gel = new Gel(look, small);
-    this.hat = hardHat(look, env, small);
+    this.hat = rests(hardHat(look, env, small));
     const round = { x: 0.425, y: -0.035, z: 0.99, rx: 0.32, ry: 0.32, arm: [0.93, 0.04, 0.12] as const };
     this.pieces = {
       clear: glasses(look, env, { ...round, square: 2.15, wrap: 0.36, thick: [0.02, 0.026] }, small),

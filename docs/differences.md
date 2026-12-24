@@ -42,3 +42,14 @@ Compared with the start of this folder (the site as published in v2.2), on every
 - The old addresses `/services/factory-automation` and `/services/digital-twin` lead to the new pages.
 - The code of the wolf, the moth, Kiln and Murmur is gone.
 - `src/audio/config.ts` has seven lines for the new page names. They use the values the old pages had, or values close to them.
+
+## Speed
+
+Frames per second while scrolling Home on this computer. 60 is the most a normal screen shows.
+
+| | Before | Now |
+|---|---|---|
+| Desktop | 58 | 55 |
+| Simulated phone with a quarter of this computer's speed | 48 | 39 |
+
+The other pages measured on a desktop (Products, Zyren, Nimolink, Agents, Automation, Application) run at 58 to 60. Home is slower because the characters now stand in most of its sections. On a device that stays slow, the 3D picture lowers its own resolution.

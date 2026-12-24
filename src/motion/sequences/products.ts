@@ -68,7 +68,8 @@ export function detect(el: HTMLElement) {
   /** From the first thing to the last, with a stop at each. The first and the last part belong to the words. */
   const place = () => {
     const home = scene.getBoundingClientRect(), k = part(p, 0.16, 0.8) * n, i = Math.min(n - 1, Math.floor(k)), f = k >= n ? 1 : k - i;
-    if (!seen[i]) return;
+    // The stage says where the things are on the screen. That is only true while the scene is on it, not after a jump to the end of the page.
+    if (!seen[i] || home.bottom <= 0 || home.top >= innerHeight) return;
     const wide = { x: home.left + home.width * 0.05, y: home.top + home.height * 0.42, w: home.width * 0.72, h: home.height * 0.5 }, roomy = (b: typeof wide) => ({ x: b.x - b.w * 0.22 - pad * 2, y: b.y - b.h * 0.2 - pad * 2, w: b.w * 1.44 + pad * 4, h: b.h * 1.4 + pad * 4 });
     const from = i ? roomy(seen[i - 1]!) : wide, to = roomy(seen[i]!), go = soft(part(f, 0, 0.6)), m = (a: number, b: number) => mix(a, b, go);
     // At the end the frame opens to the whole scene and lets go.
