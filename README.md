@@ -11,7 +11,7 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This folder is not connected to a repository yet.
+`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_17`, at https://veonsustainables.github.io/Auraliss_17/.
 
 One-time setup: in the repository, open **Settings → Pages** and choose **Source: GitHub Actions**. Then run the workflow from the **Actions** tab, or push to `main`.
 

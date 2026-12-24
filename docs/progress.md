@@ -22,7 +22,7 @@ If the work stops, start again at the first line that is not done. `git log` sho
 - **Old addresses:** `/services/factory-automation` now leads to `/services/automation`, and `/services/digital-twin` to `/products/auraflow`. They are two small pages (`src/layouts/Moved.astro`), because the redirects built into Astro do not work in a subfolder.
 - **Eidos looks at a shelf of our own things** (gear, crate, hard hat, bolt, valve, gauge, bearing). The page says that the boxes are drawn by us.
 - **All texts about the new products and services are drafts** and say only what the brief says.
-- **Nothing is uploaded.** This folder has its own git history and no address to push to yet.
+- **Published on 25 December 2026**, when the user asked for it, to `veonsustainables/Auraliss_17`. The pictures in `references/`, the comparisons in `qa/characters/` and the brief documents stay on this computer.
 - **Expression table:** three rows were added to the one in the brief (people and stories, how something works, a decision or a result), because some headings fit none of its groups.
 - **First screens:** the characters also left the first screens of Home, Contact and the page-not-found page. On short pages they come in at the footer.
 - **Agents:** the software agents Kiln and Murmur, their workspace and "One signal" were replaced, because Ayam and Zyren are the agents now. How they work with each product is a draft.
