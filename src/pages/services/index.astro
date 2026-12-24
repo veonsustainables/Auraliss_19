@@ -46,7 +46,7 @@ const points: Record<string, string[]> = { automation: services.automation, elec
   <section class="section first" data-scene="still" data-mood="first">
     <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
     <h2 class="title" data-reveal>{services.firstTitle}</h2>
-    <dl class="rows" data-rise="children">
+    <dl class="rows" data-seq="sorted">
       {services.first.map((row) => <div><dt>{row.when}</dt><dd>Start with <a href={link(row.href)}>{row.start}</a></dd></div>)}
     </dl>
   </section>

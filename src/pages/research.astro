@@ -6,6 +6,12 @@ import Helix from '../components/seq/Helix.astro';
 import Years from '../components/seq/Years.astro';
 import { pages } from '../data/pages';
 import { researchNotes as notes, researchTopics } from '../data/research';
+/** Three loops of a pen. None of them is quite closed, because the question is still open. */
+const loops = [
+  'M7 24C26 1 70 -4 90 20C108 44 98 86 66 96C36 104 0 92 1 56C2 34 18 14 40 7',
+  'M92 18C70 -4 26 0 8 26C-8 52 4 92 38 98C70 103 102 84 100 48C98 26 84 12 62 5',
+  'M16 92C-6 74 -6 28 22 10C50 -6 98 4 101 44C103 78 72 100 40 98C24 97 12 88 5 74',
+];
 ---
 
 <Base title={pages.research.title} description={pages.research.summary} page="research" draft="src/data/pages.ts and src/data/research.ts">
@@ -17,8 +23,8 @@ import { researchNotes as notes, researchTopics } from '../data/research';
   <!-- One question fills the screen at a time. -->
   {researchTopics.map((topic, i) => (
     <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })} data-mood={`question${i + 1}`}>
-      <Company who={i === 1 ? 'zyren' : 'ayam'} from={i === 1 ? 'left' : 'right'} at={`${i === 1 ? 'left' : 'right'}: calc(var(--gutter) + 9vw); bottom: 1svh; width: 15vw; height: 25svh`} small="top: 1svh" zyren={{ pose: 'check' }} />
-      <h2 data-reveal>{topic.title}</h2>
+      <Company who={i === 1 ? 'zyren' : 'ayam'} from={i === 1 ? 'left' : 'right'} at={`${i === 1 ? 'left' : 'right'}: calc(var(--gutter) + 9vw); bottom: 1svh; width: 14vw; height: 22svh`} small="top: 1svh" zyren={{ pose: 'check' }} />
+      <div class="asked" data-seq="loop"><h2 data-reveal>{topic.title}</h2><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="trace" d={loops[i % 3]}></path></svg></div>
       <p class="lead" data-rise>{topic.text}</p>
     </section>
   ))}
@@ -41,12 +47,17 @@ import { researchNotes as notes, researchTopics } from '../data/research';
   .open .lead { justify-self: end; }
   .question { position: relative; min-height: 78svh; padding: var(--s6) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
   .question:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-  .question:nth-of-type(odd) h2 { order: 2; }
+  .question:nth-of-type(odd) .asked { order: 2; }
+  .asked { position: relative; justify-self: start; padding: 2.2rem 0; margin: -2.2rem 0; }
+  .asked svg { position: absolute; max-width: none; inset: -2% -2.6rem -4%; width: calc(100% + 5.2rem); height: 106%; overflow: visible; pointer-events: none; }
+  .asked path { stroke-width: 2; opacity: 0.85; }
   .question h2 { font-size: clamp(2rem, 1rem + 4vw, 6.5rem); line-height: 1.02; max-width: 12ch; }
   .papers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: end; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .open .lead { justify-self: start; }
     .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); min-height: 62svh; }
-    .question:nth-of-type(odd) h2 { order: 0; }
+    .question:nth-of-type(odd) .asked { order: 0; }
+    .asked { padding: 1.6rem 0; margin: -1rem 0; }
+    .asked svg { inset: 0 -0.9rem; width: calc(100% + 1.8rem); height: 100%; }
   }
 </style>

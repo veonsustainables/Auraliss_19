@@ -64,5 +64,6 @@ const h = agents.handoff;
   :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { min-height: 100svh; padding-bottom: 52svh; }
   :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { height: auto; }
   :global(html[data-motion='reduce']) .handoff .verdict, :global(html:not(.js)) .handoff .verdict { top: auto; bottom: 16svh; }
+  @media (min-width: 54.01rem) { :global(html[data-motion='reduce']) .giver, :global(html:not(.js)) .giver { left: 49%; } }
   @media (max-width: 54rem) { :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: 74svh; } :global(html[data-motion='reduce']) .handoff .verdict, :global(html:not(.js)) .handoff .verdict { bottom: 7svh; } }
 </style>

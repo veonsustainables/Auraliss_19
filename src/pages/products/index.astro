@@ -40,7 +40,7 @@ const { ayam, zyren } = products;
     <Mark actor="zyren" class="zyren" enter="walk-right" ask={{ yaw: -20, open: 0.6 }} />
   </section>
 
-  <section class="section gap" data-scene="still" data-mood="pair"><h2 class="title" data-reveal>{products.pairTitle}</h2></section>
+  <section class="section gap" data-scene="still" data-mood="pair"><h2 class="title twice" data-seq="converge" data-text={products.pairTitle}>{products.pairTitle}</h2></section>
 
   <section class="shot pair" data-scene="studio">
     <div class="shot__view"><div class="shot__hold" data-hold>
@@ -71,7 +71,11 @@ const { ayam, zyren } = products;
   .name { font-size: min(calc(var(--size-hero) * 1.15), 19svh); line-height: 0.92; letter-spacing: -0.045em; margin-left: -0.04em; }
   .role { font-size: var(--size-heading); font-weight: var(--weight-display); color: var(--turquoise); }
   .words .lead { max-width: 26rem; margin: var(--s2) 0 var(--s3); }
-  .gap { padding-bottom: var(--s6); }
+  .gap { padding-bottom: var(--s6); overflow-x: clip; }
+  /* One sentence from two points of view. The two pictures of it come together. */
+  .twice { position: relative; --off: 0; color: rgb(255 255 255 / calc(1 - var(--off) * 9)); width: max-content; max-width: min(16ch, 100%); }
+  .twice::before, .twice::after { content: attr(data-text) / ''; position: absolute; inset: 0; opacity: calc(var(--off) * 6); color: rgb(255 255 255 / 0.75); transform: translateX(calc(var(--off) * 44vw)) skewX(calc(var(--off) * -14deg)); }
+  .twice::before { color: var(--turquoise); transform: translateX(calc(var(--off) * -3vw)) skewX(calc(var(--off) * 14deg)); }
   .shot__hold { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: end; padding-bottom: 11svh; }
   .both-z { grid-area: 1 / 1 / 2 / 3; width: 80%; height: min(70svh, 56rem); margin-bottom: 3svh; }
   .both-a { grid-area: 1 / 2 / 2 / 3; justify-self: end; width: 60%; height: min(32svh, 26rem); }

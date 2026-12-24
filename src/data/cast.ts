@@ -37,6 +37,7 @@ export const sections: Record<string, Record<string, Entry>> = {
     automation: 'engineering',
     twin: 'research',
     needs: { kind: 'problem', ayam: 'sad' },
+    ground: 'reveal',
     showcase: 'wow',
     quotes: 'people',
     research: { kind: 'research', outfit: 'none' },

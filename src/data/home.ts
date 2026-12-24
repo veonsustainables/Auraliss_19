@@ -17,6 +17,9 @@ export const work = {
   ],
 };
 
+/** Everything AURALISS offers, on one floor. DRAFT */
+export const ground = { title: 'Nine blocks, one floor', text: 'Three services and six products. Start with one. The others fit beside it.' };
+
 /** The full-screen scene. Clips in public/videos play behind it. */
 export const showcase = { first: 'The work', second: 'and the decision,', third: 'in one place' };
 

@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Company from '../../components/Company.astro';
 import Cabinet from '../../components/services/Cabinet.astro';
@@ -28,14 +29,13 @@ import { electrical } from '../../data/services';
   <section class="section" data-scene="still" data-mood="care">
     <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
     <h2 class="title" data-reveal>{electrical.careTitle}</h2>
-    <dl class="rows list" data-rise="children">{electrical.care.map((c) => <div><dt>{c.name}</dt><dd>{c.text}</dd></div>)}</dl>
+    <Rows kind="switches" items={electrical.care} />
   </section>
 
   <Closing {...electrical.call} href="/contact" />
 </Base>
 
 <style>
-  .list { margin-top: var(--s6); }
   .step .lead { max-width: 25rem; }
   .long { font-size: min(calc(var(--size-hero) * 0.72), 12svh); line-height: 1; letter-spacing: -0.04em; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .long { font-size: min(11.2vw, 6svh); } }

@@ -8,6 +8,7 @@ import Mark from '../components/Mark.astro';
 import Motif from '../components/factory/Motif.astro';
 import PostCard from '../components/PostCard.astro';
 import Graph from '../components/seq/Graph.astro';
+import Ground from '../components/seq/Ground.astro';
 import Iris from '../components/seq/Iris.astro';
 import Wordmark from '../components/seq/Wordmark.astro';
 import { about, blogPreview, call, researchPreview, showcase, team, testimonials, work } from '../data/home';
@@ -60,10 +61,12 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <section class="section needs" data-scene="still" data-mood="needs">
     <Company who="ayam" at="right: calc(var(--gutter) + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
     <h2 class="title" data-reveal>{work.needsTitle}</h2>
-    <ul class="rows" data-rise="children">
-      {work.needs.map((need) => <li><a href={link(need.href)}><h3>{need.text}</h3><p>{need.answer}</p></a></li>)}
+    <ul class="rows" data-seq="mend">
+      {work.needs.map((need) => <li><i class="half half--a" aria-hidden="true"></i><i class="half half--b" aria-hidden="true"></i><i class="spark" aria-hidden="true"></i><a href={link(need.href)}><h3>{need.text}</h3><p>{need.answer}</p></a></li>)}
     </ul>
   </section>
+
+  <Ground />
 
   <!-- The full-screen scene: clips from public/videos play here when there are any. -->
   <section class="showcase" data-scene="dusk" data-mood="showcase" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`}>
@@ -97,7 +100,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <section class="section blog" data-scene="still" data-mood="blog">
     <Company who="ayam" at="right: calc(var(--gutter) + 10rem + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
     <div class="head"><h2 class="title" data-reveal>{blogPreview.title}</h2><div data-rise><a class="button button--line" href={link('/blog')}>{blogPreview.label}</a></div></div>
-    <ul data-rise="children">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
+    <ul data-seq="books">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
   </section>
 
   <section class="section team" data-ground="light" data-scene="day" data-mood="team">
@@ -139,7 +142,11 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   .pair { display: grid; gap: 2svh; }
   .pair > :global(.mark) { height: min(38svh, 25rem); }
   .needs { display: grid; gap: var(--s6); }
-  .needs li { display: block; padding: 0; }
+  .needs li { display: block; position: relative; padding: 0; border-top-color: transparent; }
+  /* The rule above each row is broken, and heals. */
+  .half { position: absolute; top: -1px; width: 50%; height: 1.5px; background: var(--line-strong); }
+  .half--a { left: 0; transform-origin: 0 50%; } .half--b { right: 0; transform-origin: 100% 50%; }
+  .spark { position: absolute; left: calc(50% - 9rem); top: -1.5px; width: 18rem; height: 3px; opacity: 0; background: linear-gradient(90deg, transparent, var(--turquoise) 30%, var(--white) 50%, var(--turquoise) 70%, transparent); }
   .needs a { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; padding: var(--s4) 0; transition: padding var(--t-ui) var(--ease-settle), color var(--t-react); }
   .needs a p { color: var(--turquoise); }
   @media (hover: hover) { .needs a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }

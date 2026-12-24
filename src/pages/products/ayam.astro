@@ -1,6 +1,7 @@
 ---
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
+import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
 import Company from '../../components/Company.astro';
 import Mark from '../../components/Mark.astro';
@@ -38,7 +39,7 @@ import { ayam } from '../../data/products';
   <section class="section" data-ground="light" data-scene="day" data-mood="does">
     <Company who="zyren" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" zyren={{ open: 0.6 }} describe />
     <h2 class="title" data-reveal>{ayam.doesTitle}</h2>
-    <dl class="rows does" data-rise="children">{ayam.does.map((d) => <div><dt>{d.name}</dt><dd>{d.text}</dd></div>)}</dl>
+    <Rows kind="loupe" items={ayam.does} />
   </section>
 
   <PartsTree />
@@ -56,7 +57,6 @@ import { ayam } from '../../data/products';
   .parts b { font-size: var(--size-body); font-weight: var(--weight-strong); color: var(--white); transition: color var(--t-ui); }
   .parts [aria-pressed='true'] { border-color: var(--turquoise); box-shadow: 0 -1px 0 var(--turquoise); }
   .parts [aria-pressed='true'] b { color: var(--turquoise); }
-  .does { margin-top: var(--s6); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .machine { height: 34svh; margin: 0 calc(var(--gutter) * -1); }
     .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
