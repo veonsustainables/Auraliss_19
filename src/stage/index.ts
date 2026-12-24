@@ -60,7 +60,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   const cast = new Map<ActorName, Actor>(), making = new Map<ActorName, Promise<void>>();
   async function make(name: ActorName): Promise<Actor> {
     if (name === 'zyren' || name === 'ayam') {
-      return name === 'zyren' ? new (await import('./characters/zyren')).ZyrenActor(small) : new (await import('./characters/ayam')).AyamActor(env, small);
+      return name === 'zyren' ? new (await import('./characters/zyren')).ZyrenActor(env, small) : new (await import('./characters/ayam')).AyamActor(env, small);
     }
     if (name === 'motor' || name === 'twin') {
       const [{ MotorActor }, model] = await Promise.all([import('./machines/motor'), loadModel('motor')]);

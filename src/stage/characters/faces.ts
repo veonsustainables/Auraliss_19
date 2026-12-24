@@ -33,13 +33,13 @@ export interface InkEye { /** Height of the eye below the stroke. */ open: numbe
 export const INK_KEYS = ['open', 'lift', 'slant', 'curve', 'arc', 'size'] as const satisfies readonly (keyof InkEye)[];
 /** The mouth: half its width, how far the corners rise, how far it sits to the side, and how much one corner is higher. */
 export interface InkFace { eyes: [InkEye, InkEye]; mouth: { wide: number; smile: number; side: number; tilt: number; open: number } }
-const ink: InkEye = { open: 0.11, lift: 0, slant: 0.05, curve: 0.02, arc: 0, size: 1 }, lips = { wide: 0.078, smile: 0.025, side: 0.03, tilt: 0.004, open: 0 };
+const ink: InkEye = { open: 0.11, lift: 0, slant: 0.018, curve: 0.026, arc: 0, size: 1.05 }, lips = { wide: 0.084, smile: 0.025, side: 0.006, tilt: 0.004, open: 0 };
 const pair = (e: Partial<InkEye>, mouth: Partial<InkFace['mouth']> = {}): InkFace => ({ eyes: [{ ...ink, ...e }, { ...ink, ...e }], mouth: { ...lips, ...mouth } });
 export const zyrenFaces: Record<ZyrenFace, InkFace> = {
   smirk: pair({}),
   focused: pair({ open: 0.082, lift: -0.012, slant: 0.075, curve: 0.01 }, { wide: 0.056, smile: 0.004, tilt: 0 }),
   pleased: pair({ arc: 1, lift: 0.01, slant: 0.02, curve: 0.05 }, { wide: 0.092, smile: 0.04, tilt: 0 }),
-  surprised: pair({ open: 0.165, lift: 0.075, slant: 0, curve: 0.045, size: 1.06 }, { wide: 0.03, smile: 0, side: 0.01, tilt: 0, open: 1 }),
+  surprised: pair({ open: 0.17, lift: 0.085, slant: -0.05, curve: 0.05, size: 1.08 }, { wide: 0.03, smile: 0, side: 0.01, tilt: 0, open: 1 }),
   serious: pair({ open: 0.094, lift: -0.004, slant: 0.1, curve: 0.004 }, { wide: 0.06, smile: -0.01, side: 0, tilt: 0 }),
   thinking: { eyes: [{ ...ink, open: 0.08, lift: -0.012, slant: 0.06 }, { ...ink, open: 0.12, lift: 0.05, slant: 0.01, curve: 0.04 }], mouth: { ...lips, wide: 0.046, smile: 0.004, side: 0.055, tilt: 0.012 } },
   proud: pair({ open: 0.07, lift: 0.012, slant: 0.035, curve: 0.03 }, { wide: 0.094, smile: 0.034, tilt: 0.012 }),

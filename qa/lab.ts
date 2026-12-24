@@ -7,7 +7,7 @@ import type { Living } from '../src/stage/characters/living';
 import type { View } from '../src/stage/actor';
 import type { Direction } from '../src/stage/score';
 
-export interface Shot { who: 'ayam' | 'zyren'; w: number; h: number; ask?: Direction; /** Degrees around and from above. */ around?: number; above?: number; ground?: [number, number, number]; seconds?: number; box?: [number, number, number, number]; key?: number; rim?: number }
+export interface Shot { who: 'ayam' | 'zyren'; w: number; h: number; ask?: Direction; /** Degrees around and from above. */ around?: number; above?: number; ground?: [number, number, number]; seconds?: number; box?: [number, number, number, number]; key?: number; rim?: number; /** A new body that enters this way, moving, and the frame to show. */ enter?: string }
 let stage: Promise<Awaited<ReturnType<typeof open>>> | null = null;
 async function open() {
   document.body.innerHTML = '<canvas style="position:fixed;left:0;top:0"></canvas><section style="position:fixed;inset:0"><div id="box" style="position:absolute"></div></section>';
@@ -17,7 +17,7 @@ async function open() {
   renderer.autoClear = false;
   const env = makeStudio(renderer), picture = createPicture(renderer, 4);
   const [{ AyamActor }, { ZyrenActor }] = await Promise.all([import('../src/stage/characters/ayam'), import('../src/stage/characters/zyren')]);
-  return { renderer, picture, make: { ayam: () => new AyamActor(env, false) as Living, zyren: () => new (ZyrenActor as unknown as new (...a: unknown[]) => Living)(env, false) }, cast: new Map<string, Living>() };
+  return { renderer, picture, make: { ayam: () => new AyamActor(env, false) as Living, zyren: () => new ZyrenActor(env, false) as Living }, cast: new Map<string, Living>() };
 }
 export async function show(shot: Shot) {
   const s = await (stage ??= open()), { renderer, picture } = s, { w, h } = shot;
@@ -26,6 +26,7 @@ export async function show(shot: Shot) {
   picture.resize(w, h, 1);
   const box = document.querySelector<HTMLElement>('#box')!, [x, y, bw, bh] = shot.box ?? [0, 0.04, 1, 0.9];
   box.style.cssText = `position:absolute;left:${x * w}px;top:${y * h}px;width:${bw * w}px;height:${bh * h}px`;
+  if (shot.enter) s.cast.delete(shot.who);
   if (!s.cast.has(shot.who)) s.cast.set(shot.who, s.make[shot.who]());
   const actor = s.cast.get(shot.who)!, scene = new Scene(), LENS = 8, camera = new PerspectiveCamera(LENS, w / h, 100, 20000), far = h / 2 / Math.tan((LENS * Math.PI) / 360);
   camera.position.z = far;
@@ -38,7 +39,7 @@ export async function show(shot: Shot) {
   scene.add(key, rim, fill, actor.root, actor.shadow);
   const air = { ...weather.still, key: shot.key ?? 1, rim: shot.rim ?? 0.6, auraX: 0.3, auraY: 0.1, floor: 0 };
   const view: View = { W: w, H: h, dt: 1 / 60, time: 0, pointer: { x: w / 2, y: h / 2, on: 0 }, actors: new Map(), quick: false, narrow: false, air, ratio: 1 };
-  actor.setMarks([{ el: box, section: document.querySelector('section')!, ask: { look: 'ahead', still: true, ...shot.ask }, enter: 'here' }]);
+  actor.setMarks([{ el: box, section: document.querySelector('section')!, ask: { look: 'ahead', still: !shot.enter, ...shot.ask }, enter: (shot.enter ?? 'here') as 'here' }]);
   actor.root.rotation.set(0, 0, 0);
   actor.root.position.set(0, 0, 0);
   for (let i = 0; i < (shot.seconds ?? 5) * 60; i++) actor.update(view);

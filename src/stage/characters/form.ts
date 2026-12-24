@@ -61,7 +61,7 @@ export function sweep(points: V3[], closed: boolean, along: number, around: numb
     const [a, b] = size(k);
     for (let j = 0; j <= around; j++) { const f = (j / around) * Math.PI * 2, x = Math.cos(f) * a, y = Math.sin(f) * b; at.push(c.x + s.x * x + u.x * y, c.y + s.y * x + u.y * y, c.z + s.z * x + u.z * y); uv.push(k, j / around); }
   }
-  for (let i = 0; i < along; i++) for (let j = 0; j < around; j++) { const q = i * (around + 1) + j, r = q + around + 1; index.push(q, r, q + 1, q + 1, r, r + 1); }
+  for (let i = 0; i < along; i++) for (let j = 0; j < around; j++) { const q = i * (around + 1) + j, r = q + around + 1; index.push(q, q + 1, r, q + 1, r + 1, r); }
   return grid(at, index, uv);
 }
 /** A surface from a formula of u and v (0 to 1). Its light is worked out from the formula, so fine edges stay crisp on a coarse grid. `round`: u closes on itself. `e` is the step the light is measured over: larger is softer. */
@@ -141,6 +141,10 @@ export interface Finish {
   near?: number[];
   /** How strongly the turquoise edge light and the warm light from the other side show. */
   edge?: number; warm?: number;
+  /** Colour of the light around the edge, if it is not the brand turquoise. */
+  rim?: string;
+  /** Broad soft light from both sides, as in a photo studio. */
+  broad?: number;
   /** 0 to 1: keeps its own colour, however turquoise the room is. */
   own?: number;
 }
@@ -169,8 +173,9 @@ export function vinyl(look: BodyLook, env: Texture, params: MeshPhysicalMaterial
       .replace('#include <emissivemap_fragment>', `
         vec3 glow = vec3(0.0); vec3 eyeWay = normalize(vViewPosition); float facing = clamp(dot(normal, eyeWay), 0.0, 1.0), edge = pow(1.0 - facing, 2.2);
         float clear = vOpen; ${(f.near ?? []).map((i) => `clear *= 1.0 - 0.85 * hide(uNear[${i}], normal);`).join(' ')}
-        glow += ${TURQ} * (0.16 + tint * 0.75) * edge * smoothstep(-0.15, 0.75, dot(normal, normalize(uFrom))) * uRim * ${(f.edge ?? 1).toFixed(2)} * mix(clear, 1.0, 0.2);
+        glow += ${f.rim ?? TURQ} * (0.16 + tint * 0.75) * edge * smoothstep(-0.15, 0.75, dot(normal, normalize(uFrom))) * uRim * ${(f.edge ?? 1).toFixed(2)} * mix(clear, 1.0, 0.2);
         glow += vec3(1.0, 0.6, 0.4) * (0.05 + tint * 0.4) * edge * smoothstep(0.05, 0.85, -normal.x) * uKey * ${(0.5 * (f.warm ?? 1)).toFixed(2)} * clear;
+        ${f.broad ? `glow += (${f.rim ?? TURQ} * (0.05 + min(tint, vec3(0.08)) * 3.4) * pow(smoothstep(0.0, 1.0, dot(normal, vec3(0.93, 0.28, -0.1))), 1.6) * uRim + vec3(1.0, 0.72, 0.58) * (0.012 + min(tint, vec3(0.08)) * 1.9) * pow(smoothstep(0.1, 1.0, dot(normal, vec3(-0.92, 0.32, 0.1))), 1.6) * uKey + tint * 0.42 * uKey * facing * (0.75 + 0.25 * normal.y)) * clear * ${f.broad.toFixed(2)};` : ''}
         ${f.glow ?? ''}
         totalEmissiveRadiance += glow;`)
       .replace('#include <aomap_fragment>', `
@@ -188,7 +193,7 @@ export function vinyl(look: BodyLook, env: Texture, params: MeshPhysicalMaterial
         reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, tint * dot(reflectedLight.directDiffuse, GREY) / max(dot(tint, GREY), 0.001), OWN);`)
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor *= remains(vPlace);');
   };
-  const key = [f.shape, f.tint, f.glow, f.declare, (f.near ?? []).join(), f.edge, f.warm, f.own].join('|');
+  const key = [f.shape, f.tint, f.glow, f.declare, (f.near ?? []).join(), f.edge, f.warm, f.own, f.rim, f.broad].join('|');
   material.customProgramCacheKey = () => key;
   return material;
 }
