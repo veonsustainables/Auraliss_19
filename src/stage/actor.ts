@@ -27,6 +27,8 @@ export abstract class Actor {
   private trip = { x: 0, floor: 0, scale: 1, t: 1 };
   /** True on the way from one mark to the next. */
   protected get flying() { return this.trip.t < 1; }
+  /** Metres of free room on each side inside the mark, for steps of their own. */
+  protected spare = 0;
   private closer = new Spring(1, 2, 1);
   /** False for things that cast no shadow. */
   protected grounded = true;
@@ -84,6 +86,7 @@ export abstract class Actor {
     if (!this.entered) this.room.set(need);
     const width = this.room.to(need, view.dt);
     this.scale = Math.min(rect.height / this.height, width ? rect.width / width : Infinity) * size;
+    this.spare = Math.max(0, (rect.width / this.scale - this.width) / 2);
     const zoom = this.closer.to(this.ask.zoom ?? 1, view.dt), whole = H / 2 - rect.bottom, middle = H / 2 - (rect.top + rect.height / 2);
     this.scale *= zoom;
     this.limit = narrow && zoom > 1.02 ? rect.bottom + H * 0.5 * (1 - smooth((zoom - 1) / 0.4)) : Infinity;

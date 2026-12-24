@@ -16,6 +16,12 @@ export interface Direction {
   zoom?: number;
   /** How Ayam stands: stand, cross (arms crossed), check (a hand on a sensor), point, read (his display). */
   pose?: 'stand' | 'cross' | 'check' | 'point' | 'read';
+  /** The expression and the outfit. Names are in src/data/expressions.ts, and what each section asks for in src/data/cast.ts. */
+  face?: string; outfit?: string;
+  /** Full turns around the upright axis, and rolling over, in degrees. Unlike yaw they may go all the way round. */
+  spin?: number; roll?: number;
+  /** True: holds completely still, for pictures. */
+  still?: boolean;
   /** 1: the character has become light and left the stage. */
   away?: number;
   /** Characters. */

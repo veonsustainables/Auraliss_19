@@ -3,7 +3,7 @@ import { Group, Vector3 } from 'three';
 import { Actor, type View } from '../actor';
 import { clamp, follow, wander } from '../shared/motion';
 import { mood, watching, type ActorName, type Direction } from '../score';
-import { makeMotes, type BodyLook } from './fur';
+import { makeMotes, type BodyLook } from './look';
 
 export const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** 0 at a, 1 at b, soft at both ends. Also works when a is larger than b. */
@@ -87,8 +87,6 @@ export abstract class Living extends Actor {
     // The edge light comes from one side, the same for both of them, and leans a little toward the aura of the section.
     const dy = air.auraY * H - (this.floor + this.height * this.scale * 0.6), lean = clamp((air.auraX * W * 0.5 - this.spot.x) / (W * 0.5), -1, 1);
     u.uFrom.value.set(0.86 + lean * 0.12, 0.26 + clamp(dy / H) * 0.2, -0.42).normalize();
-    // A strand is never thinner than about two drawn pixels.
-    u.uStrand.value = 0.0056 * Math.max(1, 1.9 / (0.0056 * this.scale * view.ratio));
   }
   /** After the pose is set: the motes take their places on it, once. */
   protected end() {
@@ -123,9 +121,10 @@ export abstract class Living extends Actor {
     if (look === 'other') goal = toOther() ?? goal;
     else if (look !== 'cursor' && look !== 'ahead') goal = this.toElement(document.querySelector(look), view) ?? goal;
     else if (look === 'cursor' && view.pointer.on > 0.3 && t - m.at < 3.5) goal = this.toward(view.pointer.x, view.pointer.y, view);
+    if (ask.still && look === 'ahead') goal = { x: 0, y: 0 };
     if (field) { goal = this.toElement(field, view) ?? goal; g.until = 0; }
     else if (t < g.until) goal = g;
-    else if (g.whim.due(t)) {
+    else if (!ask.still && g.whim.due(t)) {
       let best: Element | null = null, near = view.H * 0.42;
       for (const el of document.querySelectorAll('main :is(h1, h2, h3)')) { const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - view.H * 0.48); if (r.height && d < near) { near = d; best = el; } }
       const to = (Math.random() < 0.35 && toOther()) || this.toElement(best, view);

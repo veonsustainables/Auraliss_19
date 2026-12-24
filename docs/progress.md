@@ -5,8 +5,8 @@ If the work stops, start again at the first line that is not done. `git log` sho
 | Step | State |
 |---|---|
 | 1. Folder, copy, before pictures, inventory | done |
-| 2a. Ayam model, compared with the references | next |
-| 2b. Zyren model, compared with the references | |
+| 2a. Ayam model, compared with the references | done, see `qa/characters/ayam-*.jpg` (kept out of git) |
+| 2b. Zyren model, compared with the references | next |
 | 3. Movement, expressions, outfits, entrances | |
 | 4. Six products, three services, navigation | |
 | 5. Agents tab | |
