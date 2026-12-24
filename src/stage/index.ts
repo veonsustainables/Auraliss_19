@@ -13,7 +13,7 @@ import { createPicture, MAX_LIGHT } from './picture';
 import { loadModel } from './shared/models';
 import { clamp, follow, mix, smooth } from './shared/motion';
 import { makeStudio, TURQUOISE } from './shared/studio';
-import { mood, type ActorName } from './score';
+import { mood, seen, type ActorName } from './score';
 import { weather, weatherKeys, type Weather, type WeatherName } from './weather';
 
 const FOV = 27;
@@ -67,9 +67,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
       return new MotorActor(name, model, env);
     }
     if (name === 'goods') return new (await import('./machines/goods')).GoodsActor(env);
-    if (name === 'veil') return new (await import('./machines/veil')).VeilActor(env, small);
-    if (name === 'kiln') return new (await import('./agents/kiln')).KilnActor(env, small);
-    return new (await import('./agents/murmur')).MurmurActor(small);
+    return new (await import('./machines/veil')).VeilActor(env, small);
   }
   function need(name: ActorName) {
     let job = making.get(name);
@@ -248,7 +246,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     stop() { running = false; gsap.ticker.remove(tick); },
     /** For tests and for the still pictures (scripts/stills.mjs). */
     renderer, layer: picture.layer,
-    inspect: () => ({ ratio, time, air: { ...now }, actors: Object.fromEntries([...cast].map(([name, a]) => [name, { visible: a.visible, spot: a.spot.toArray(), scale: a.scale, floor: a.floor, mark: a.mark?.el.className ?? null }])) }),
+    inspect: () => ({ ratio, time, seen, air: { ...now }, actors: Object.fromEntries([...cast].map(([name, a]) => [name, { visible: a.visible, spot: a.spot.toArray(), scale: a.scale, floor: a.floor, mark: a.mark?.el.className ?? null }])) }),
     actors: cast,
   };
 }

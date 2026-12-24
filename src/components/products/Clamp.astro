@@ -8,7 +8,7 @@ const SPAN = { vibration: 7, temperature: 26, current: 8 } as const;
 ---
 
 <div class="bench" data-seq="clamp">
-  <Mark actor="motor" class="machine" id="nimolink" ask={{ yaw: -28, clamp: 1, tilt: 1, speed: 0.7 }} describe />
+  <Mark actor="motor" still="nimolink" class="machine" id="nimolink" ask={{ yaw: -28, clamp: 1, tilt: 1, speed: 0.7 }} describe />
   <Mark actor="ayam" class="watcher" enter="walk-right" ask={{ yaw: -34, look: '#nimolink' }} describe />
   <ol class="waves">
     {n.waves.map((w) => (

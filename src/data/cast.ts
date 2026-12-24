@@ -51,6 +51,11 @@ export const sections: Record<string, Record<string, Entry>> = {
   contact: { form: 'farewell' },
   missing: {},
 
+  agents: {
+    duo: 'welcome', ayam: { kind: 'reveal', ayam: 'happy' }, near: 'explain', detail: { kind: 'problem' }, zyren: 'reveal', back: { kind: 'explain', zyren: 'thinking' }, whole: 'decide',
+    signal: { kind: 'engineering', outfit: 'none' }, picked: { kind: 'problem', ayam: 'focused' }, passed: { kind: 'decide' }, decided: { kind: 'explain', zyren: 'focused', ayam: 'happy' }, yours: { kind: 'decide', ayam: 'happy' }, reach: 'people',
+  },
+
   products: { arrivals: 'reveal', all: 'wow', ayam: 'reveal', zyren: 'reveal', pair: 'problem', noise: { kind: 'problem', ayam: 'surprised' }, order: 'explain', repairs: 'decide', talk: { kind: 'problem', ayam: 'serious' }, orbits: 'people' },
   ayam: {
     looks: { kind: 'engineering', outfit: 'none' }, wonders: 'problem', works: { kind: 'engineering', ayam: 'serious' }, knows: { kind: 'reveal', ayam: 'proud' },

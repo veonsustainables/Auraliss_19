@@ -6,7 +6,7 @@ import Mark from '../Mark.astro';
 import { eidos as e } from '../../data/products';
 import { pages } from '../../data/pages';
 /** Where each thing is in the still picture, in hundredths: left, top, width, height. Used only without motion. */
-const still = [[0, 41.2, 19.6, 47.9], [23.1, 65, 20.5, 32.4], [27.6, 45, 11.8, 21.6], [41.6, 81.6, 12.6, 18.4], [49.5, 20.6, 12, 69.6], [70.3, 0, 11.4, 91.5], [84.2, 52.2, 15.8, 43.4]];
+const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8, 21.1], [41.2, 82.1, 12.1, 16.6], [50.3, 17.3, 12.7, 74.5], [70.6, 2.7, 11.4, 92.1], [83.7, 51.5, 15.4, 44.4]];
 ---
 
 <section class="seq detect" data-scene="studio" data-air='{"auraX":0.12,"auraY":0,"auraR":0.34,"power":0.6}' data-seq="detect">
@@ -64,7 +64,7 @@ const still = [[0, 41.2, 19.6, 47.9], [23.1, 65, 20.5, 32.4], [27.6, 45, 11.8, 2
     .finder { background-size: 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem; }
     .captions .lead { font-size: var(--size-body); }
   }
-  :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { position: relative; inset: auto; aspect-ratio: 2.92; width: min(100%, 70rem); margin-top: var(--s5); }
+  :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { position: relative; inset: auto; aspect-ratio: 1550 / 533; width: min(100%, 70rem); margin-top: var(--s5); }
   :global(html[data-motion='reduce']) .goods, :global(html:not(.js)) .goods { inset: 0; width: 100%; height: 100%; }
   :global(html[data-motion='reduce']) :is(.count, .watcher, .finder), :global(html:not(.js)) :is(.count, .watcher, .finder) { display: none; }
 </style>

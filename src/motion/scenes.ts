@@ -4,7 +4,7 @@
  * The step in the middle of the screen is the one that counts, in both directions.
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cue, direct, release, type ActorName, type Direction } from '../stage/score';
+import { cue, direct, type ActorName, type Direction } from '../stage/score';
 import { phone } from './tokens';
 
 type Cues = Partial<Record<ActorName, Direction & { act?: string }>>;
@@ -33,11 +33,10 @@ export function scenes() {
       const cues: Cues = JSON.parse(steps[i]?.dataset.cue || '{}');
       for (const [who, { act, ...direction }] of Object.entries(cues) as [ActorName, Direction & { act?: string }][]) {
         direct(who, direction, list);
-        told.add(who);
         if (act) cue(who, act);
       }
     };
-    const told = new Set<ActorName>(), lazy = list.dataset.lazy !== undefined;
+    const lazy = list.dataset.lazy !== undefined;
     const find = () => {
       // Directions for later scenes wait until the list comes into view, when the same characters appear above it.
       if (lazy && active === -1 && list.getBoundingClientRect().top > innerHeight) return;
@@ -47,7 +46,7 @@ export function scenes() {
       pick(i);
       fade(steps, hold);
     };
-    ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: (s) => { if (s.isActive) find(); else { told.forEach((who) => release(who, list)); active = -2; } } });
+    ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: (s) => { if (s.isActive) find(); else active = -2; } });
     find();
   });
 

@@ -52,7 +52,7 @@ export abstract class Actor {
   /** They have left. The next time they come in again. */
   protected left() { this.entered = false; this.leaving = false; }
   /** What the mark asks for, with the page's directions on top. */
-  get ask(): Direction { return { ...this.mark?.ask, ...directionOf(this.name) }; }
+  get ask(): Direction { return { ...this.mark?.ask, ...directionOf(this.name, this.mark?.section) }; }
 
   abstract enter(how: string, view: View): void;
   abstract perform(ask: Direction, view: View): void;

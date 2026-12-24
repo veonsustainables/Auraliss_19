@@ -38,11 +38,10 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
 }
-/** Whoever was directed for this scene goes back to their mark when the scene has left the screen. `again` lets it start afresh. */
+/** When the scene has left the screen, `again` lets it start afresh. At the very end its actors get their own marks back. */
 export function lend(el: Element, who: ActorName[], again: () => void) {
-  const back = () => { who.forEach((w) => release(w, el)); again(); };
-  ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (!s.isActive) back(); } });
-  finals.add(back);
+  ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (!s.isActive) again(); } });
+  finals.add(() => who.forEach((w) => release(w, el)));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
 export function captions(el: ParentNode) {

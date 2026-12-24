@@ -2,7 +2,7 @@
  * The link between pages and the stage. Pages describe what they want in plain values, the stage reads them.
  * Nothing here loads Three.js, so pages work the same when the stage is off.
  */
-export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'goods' | 'veil' | 'kiln' | 'murmur';
+export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'goods' | 'veil';
 
 /** What a scene asks of an actor. Every value eases toward its target, so it can change at any time. */
 export interface Direction {
@@ -39,18 +39,19 @@ export interface Direction {
   step?: number; speed?: number; shape?: number; focus?: number; strain?: number;
 }
 
-const live = new Map<ActorName, Direction>(), scenes = new Map<ActorName, { by: object; direction: Direction }>();
+const live = new Map<ActorName, Direction>(), scenes = new Map<ActorName, Map<Element, Direction>>();
 /**
  * Directions on top of what the mark asks for. They are forgotten when the page changes.
- * With `by` they belong to one scene: the next scene starts afresh, and `release` gives the actor back to its mark.
+ * With `by`, an element of a scene, they count only while the actor stands in that scene. So two scenes that are both in view never argue.
  */
-export const direct = (who: ActorName, direction: Direction, by?: object) => {
-  if (!by) { live.set(who, { ...live.get(who), ...direction }); return; }
-  const old = scenes.get(who);
-  scenes.set(who, { by, direction: { ...(old?.by === by ? old.direction : null), ...direction } });
+export const direct = (who: ActorName, direction: Direction, by?: Element) => {
+  const scene = by?.closest('[data-scene]');
+  if (!scene) { live.set(who, { ...live.get(who), ...direction }); return; }
+  const mine = scenes.get(who) ?? new Map<Element, Direction>();
+  scenes.set(who, mine.set(scene, { ...mine.get(scene), ...direction }));
 };
-export const release = (who: ActorName, by: object) => { if (scenes.get(who)?.by === by) scenes.delete(who); };
-export const directionOf = (who: ActorName): Direction => ({ ...live.get(who), ...scenes.get(who)?.direction });
+export const release = (who: ActorName, by: Element) => { const scene = by.closest('[data-scene]'); if (scene) scenes.get(who)?.delete(scene); };
+export const directionOf = (who: ActorName, scene?: Element): Direction => ({ ...live.get(who), ...(scene && scenes.get(who)?.get(scene)) });
 
 /** Short performances: blink, nod, spin and any expression for both, hop and wobble for Ayam, flare and ruffle for Zyren. */
 type Cue = { who: ActorName; act: string };

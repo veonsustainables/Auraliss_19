@@ -1,23 +1,26 @@
 /**
- * Photographs every character, machine and agent on a transparent ground, into public/stills/.
+ * Photographs every character and machine on a transparent ground, into public/stills/.
  * Visitors without WebGL, and visitors who prefer reduced motion, see these pictures instead of the stage.
  *
  *   npm run dev -- --port 4331        in one terminal
  *   npm i --no-save playwright        once. It is not needed for anything else
- *   npm run stills                    or: npm run stills -- ayam
+ *   npm run stills                    or: npm run stills -- ayam zyren
+ *
+ * For goods it also prints where each thing is, in hundredths. Copy that into src/components/products/Detect.astro.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(() => { console.error('This script needs Playwright:  npm i --no-save playwright'); process.exit(1); });
-const address = process.env.SITE ?? 'http://localhost:4331', only = process.argv[2];
+const address = process.env.SITE ?? 'http://localhost:4331', only = process.argv.slice(2);
 
 const shots = {
-  zyren: { ask: { yaw: -14, look: 'ahead', open: 0.5 }, box: [1300, 1000] },
-  ayam: { ask: { yaw: -24, look: 'ahead', pose: 'cross' }, box: [900, 1080] },
+  zyren: { ask: { yaw: -12, look: 'ahead', still: true, face: 'smirk', pose: 'cross' }, box: [1300, 1000] },
+  ayam: { ask: { yaw: -16, look: 'ahead', still: true, face: 'calm' }, box: [900, 1080] },
   motor: { ask: { yaw: -28 }, box: [1300, 760] },
   twin: { ask: { yaw: -28, scan: 1, split: 0 }, box: [1300, 760] },
-  kiln: { ask: { shape: 0 }, box: [900, 900], scene: 'silk' },
-  murmur: { ask: { shape: 0 }, box: [1000, 800], scene: 'silk' },
+  nimolink: { actor: 'motor', ask: { yaw: -28, clamp: 1, tilt: 1 }, box: [1300, 760] },
+  goods: { ask: { yaw: -4 }, box: [1560, 620] },
+  veil: { ask: { yaw: 20, light: 0.5 }, box: [900, 1000] },
 };
 
 mkdirSync('public/stills', { recursive: true });
@@ -26,15 +29,16 @@ const page = await browser.newPage({ viewport: { width: 1700, height: 1200 }, de
 await page.goto(`${address}/contact`);
 await page.waitForFunction(() => window.__stage?.() && document.documentElement.classList.contains('stage-on'), null, { timeout: 60000 });
 
-for (const [name, { ask, box, scene = 'studio' }] of Object.entries(shots)) {
-  if (only && only !== name) continue;
-  await page.evaluate(({ name, ask, box, scene }) => {
-    document.querySelector('main').innerHTML = `<section data-scene="${scene}" style="height:1200px;display:grid;place-items:center"><div data-actor="${name}" data-ask='${JSON.stringify(ask)}' style="width:${box[0]}px;height:${box[1]}px"></div></section>`;
-    scrollTo(0, 0);
+for (const [name, { actor = name, ask, box, scene = 'studio' }] of Object.entries(shots)) {
+  if (only.length && !only.includes(name)) continue;
+  await page.evaluate(({ actor, ask, box, scene }) => {
+    document.querySelector('main').innerHTML = `<div style="height:1200px"></div><section data-scene="${scene}" style="height:1200px;display:grid;place-items:center"><div data-actor="${actor}" data-ask='${JSON.stringify(ask)}' style="width:${box[0]}px;height:${box[1]}px"></div></section>`;
+    // The characters never stand on a first screen, so the picture is taken on the second.
+    scrollTo(0, 1200);
     return window.__stage().setPage();
-  }, { name, ask, box, scene });
-  await page.waitForTimeout(9000);
-  const data = await page.evaluate(async () => {
+  }, { actor, ask, box, scene });
+  await page.waitForTimeout(8000);
+  const { data, places } = await page.evaluate(async (actor) => {
     const { renderer, layer } = window.__stage(), { width: W, height: H } = layer, raw = new Uint16Array(W * H * 4);
     await new Promise((done) => requestAnimationFrame(done));
     renderer.readRenderTargetPixels(layer, 0, 0, W, H, raw);
@@ -61,10 +65,11 @@ for (const [name, { ask, box, scene = 'studio' }] of Object.entries(shots)) {
     // The glow around the lit parts.
     g.filter = 'blur(16px)'; g.globalAlpha = 0.75; g.drawImage(bright, 0, 0);
     g.filter = 'none'; g.globalAlpha = 1; g.drawImage(solid, 0, 0);
-    return out.toDataURL('image/webp', 0.86);
-  });
+    const seen = actor === 'goods' ? window.__stage().inspect().seen : [], k = W / innerWidth, part = (v, all) => Math.round((v / all) * 1000) / 10;
+    return { data: out.toDataURL('image/webp', 0.86), places: seen.map((s) => [part(s.x * k - x0 + pad, w), part(s.y * k - y0 + pad, h), part(s.w * k, w), part(s.h * k, h)]).concat(seen.length ? [[w, h]] : []) };
+  }, actor);
   const file = Buffer.from(data.split(',')[1], 'base64');
   writeFileSync(`public/stills/${name}.webp`, file);
-  console.log(`${name}.webp  ${Math.round(file.length / 1024)} KB`);
+  console.log(`${name}.webp  ${Math.round(file.length / 1024)} KB`, places.length ? JSON.stringify(places) : '');
 }
 await browser.close();

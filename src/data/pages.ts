@@ -74,7 +74,7 @@ export const pages = define({
   agents: {
     title: 'Agents',
     headline: 'Two agents for the work behind the work',
-    summary: 'Software that works at your side. One builds the tools you describe. The other listens to everything and tells you what changed.',
+    summary: 'Ayam looks for the cause. Zyren weighs what to do. The last word stays with you.',
   },
   research: {
     title: 'Research',

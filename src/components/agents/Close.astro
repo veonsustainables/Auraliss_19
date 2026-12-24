@@ -1,0 +1,28 @@
+---
+/** Ayam goes close. The camera follows him, the signal in front of him grows, and one beat turns out to be wrong. */
+import '../../styles/sequences.css';
+import Mark from '../Mark.astro';
+import { beats } from '../../lib/beats';
+---
+
+<div class="close" data-seq="near">
+  <Mark actor="ayam" class="star" enter="walk-right" ask={{ yaw: -10, look: '.beats' }} />
+  <svg class="beats" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="trace" data-line d={beats(1, 0).line}></path><path class="trace odd" data-odd d={beats(1, 0).odd}></path></svg>
+  <i class="ring" aria-hidden="true"></i>
+</div>
+
+<style>
+  .close { position: relative; height: 100%; }
+  .star { position: absolute !important; left: 6%; width: 88%; bottom: 17svh; height: min(50svh, 38rem); }
+  .beats { position: absolute; left: -6%; width: 112%; bottom: 7svh; height: 24svh; overflow: visible; mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+  .trace { stroke-width: 2.5; filter: drop-shadow(0 0 0.7rem rgb(44 221 203 / 0.8)); }
+  .odd { stroke: var(--white); stroke-width: 4.5; filter: drop-shadow(0 0 1rem var(--white)); }
+  .ring { position: absolute; left: 50%; bottom: 19svh; width: 21svh; height: 21svh; translate: -50% 50%; border-radius: 50%; border: 1.5px solid var(--white); box-shadow: 0 0 2rem rgb(255 255 255 / 0.3), inset 0 0 2rem rgb(44 221 203 / 0.4); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .close { height: 53svh; }
+    .star { bottom: 11svh; height: 31svh; }
+    .beats { left: 0; width: 100%; bottom: 1svh; height: 13svh; }
+    .ring { bottom: 7.5svh; width: 13svh; height: 13svh; }
+  }
+  :global(html[data-motion='reduce']) .close, :global(html:not(.js)) .close { height: 74svh; }
+</style>

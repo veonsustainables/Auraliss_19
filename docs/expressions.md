@@ -25,7 +25,7 @@ The rows marked "added" cover headings that fit none of the groups in the brief.
 
 ## By heading
 
-On the first screen of a page neither of them is there, so its large heading only counts for the moment they come in. Smaller headings inside a section share its expression. 15 of 124 headings ask for a special outfit. Sunglasses are worn once per page at most.
+On the first screen of a page neither of them is there, so its large heading only counts for the moment they come in. Smaller headings inside a section share its expression. 15 of 133 headings ask for a special outfit. Sunglasses are worn once per page at most.
 
 ### /404.html
 
@@ -64,7 +64,16 @@ On the first screen of a page neither of them is there, so its large heading onl
 | Heading | Content | Ayam | Zyren | Outfit |
 |---|---|---|---|---|
 | Two agents for the work behind the work | Welcome | happy | calm smirk | default |
-| What would you ask for first? | Contact and footer | winking | wink | default |
+| One goes close, one keeps the distance | Welcome | happy | calm smirk | default |
+| Ayam | Product reveal | happy | proud | default |
+| Zyren | Product reveal | excited | proud | default |
+| A machine says something | Engineering, motors, electrical | focused | focused | default |
+| Ayam picks it up | A problem being described | focused | thinking | default |
+| He passes it across | A decision or a result | proud | proud | default |
+| Zyren makes it a decision | How something works | happy | focused | default |
+| And you have the last word | A decision or a result | happy | proud | default |
+| What they work with | People, clients and stories | happy | pleased | default |
+| What would you ask them first? | Contact and footer | winking | wink | default |
 
 ### /contact
 

@@ -21,7 +21,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const extras: Record<string, () => Promise<{ default: () => void | (() => void) }>> = {
   auraflow: () => import('./pages/twin'),
   ayam: () => import('./pages/ayam'),
-  agents: () => import('./pages/agents'),
   contact: () => import('./pages/contact'),
 };
 

@@ -65,11 +65,6 @@ export const zyren = {
   gates: { title: 'Nothing slips through', text: 'Every recommendation passes the same four gates. The last one is yours.', items: ['Is it safe?', 'Is it possible now?', 'Is it worth it?', 'Your yes'] },
 };
 
-export const agents = {
-  sentence: { title: 'A sentence goes in, a tool comes out', words: ['Kiln,', 'count', 'the stops', 'on line 2', 'with a reason', 'please'], note: 'An example, written by us.' },
-  signal: { title: 'Quiet the noise, keep the one that matters', here: 'Here', note: 'Illustrative.' },
-};
-
 export const research = {
   helix: { title: 'What we read along the way', text: 'Placeholder: the papers and books behind our questions.', card: 'Placeholder: a paper' },
   years: { title: 'From question to answer', note: 'Placeholder data. Real years and milestones will replace it.', items: ['A question', 'First trials', 'A working model', 'Tests on a floor', 'Published'] },

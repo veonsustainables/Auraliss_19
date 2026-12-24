@@ -1,0 +1,53 @@
+---
+/** Agents, opening: two circles of light with nobody in them. Once you scroll, Ayam and Zyren step into them. */
+import { link } from '../../lib/link';
+import '../../styles/sequences.css';
+import Mark from '../Mark.astro';
+import { agents } from '../../data/agents';
+import { pages } from '../../data/pages';
+---
+
+<section class="seq duo" data-scene="hall" data-air='{"auraX":0,"auraY":0.36,"auraR":0.2,"power":0.4,"beams":0.35}' data-seq="duo">
+  <div class="seq__hold">
+    <div class="captions">
+      <div data-active>
+        <h1 class="huge" data-reveal data-quiet>{pages.agents.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.agents.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
+      </div>
+      <div data-mood="duo"><h2>{agents.duo.title}</h2><p class="lead">{agents.duo.text}</p></div>
+    </div>
+    <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
+    <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
+    <Mark actor="ayam" class="ayam" enter="walk-left" ask={{ yaw: 24, look: 'other' }} describe />
+    <Mark actor="zyren" class="zyren" enter="walk-right" ask={{ yaw: -24, look: 'other' }} describe />
+  </div>
+</section>
+
+<style>
+  .duo { height: 250svh; overflow-x: clip; }
+  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 6svh); }
+  .captions { z-index: 1; max-width: 46rem; }
+  .captions h1 { max-width: 11ch; font-size: min(calc(var(--size-hero) * 0.82), 13svh); }
+  .actions { margin-top: var(--s2); }
+  .spot, .ayam, .zyren { position: absolute !important; bottom: 11svh; }
+  .ayam { left: 45%; width: 22%; height: min(38svh, 25rem); }
+  .zyren { left: 72%; width: 22%; height: min(62svh, 40rem); }
+  .spot { width: 24%; height: 90svh; --on: 1; }
+  .spot--a { left: 44%; } .spot--z { left: 71%; }
+  .cone { position: absolute; inset: 0; background: linear-gradient(rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.12) 24%, transparent 40%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: var(--on); }
+  /* The light is only seen in the air above them. In front of them it would change their colours. */
+  .spot--a .cone { background: linear-gradient(rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.14) 45%, transparent 66%); }
+  .pool { position: absolute; left: 0; right: 0; bottom: 0; height: 9svh; translate: 0 50%; border-radius: 50%; border: 1.5px solid rgb(44 221 203 / 0.75); background: radial-gradient(closest-side, rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.08)); box-shadow: 0 0 4rem rgb(44 221 203 / 0.35); opacity: calc(0.35 + var(--on) * 0.65); scale: calc(0.86 + var(--on) * 0.14); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .duo { height: 215svh; }
+    .captions h1 { font-size: min(11.4vw, 6.4svh); }
+    .spot, .ayam, .zyren { bottom: 8svh; }
+    .ayam { left: 3%; width: 44%; height: 22svh; } .zyren { left: 52%; width: 44%; height: 34svh; }
+    .spot { width: 42%; height: 50svh; } .spot--a { left: 4%; } .spot--z { left: 53%; }
+    .pool { height: 5svh; }
+  }
+  :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 100svh; }
+  :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: 42%; }
+  @media (max-width: 54rem) { :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: none; padding-bottom: 44svh; } }
+</style>
