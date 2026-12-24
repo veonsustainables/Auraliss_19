@@ -10,7 +10,7 @@ interface Props {
   actor: 'zyren' | 'ayam' | 'motor' | 'twin' | 'kiln' | 'murmur';
   class?: string;
   id?: string;
-  /** How it comes in: here, walk-left, walk-right, descend. */
+  /** How it comes in: here (Ayam drops in from above), walk-left, walk-right. */
   enter?: string;
   /** Where it faces, how it stands and what it looks at. */
   ask?: Direction;
@@ -24,8 +24,8 @@ interface Props {
 }
 const { actor, class: cls, id, enter = 'here', ask = {}, size, still, describe = false, ...rest } = Astro.props;
 const text = {
-  zyren: 'Zyren, a white moth spirit with a soft collar, feathered antennae and large sea-green wings',
-  ayam: 'Ayam, the lead engineer: a tall silver wolf in a long dark work coat with turquoise seams, and a device on his wrist that shows live readings',
+  zyren: 'Zyren, a small calm figure in a dark hood, with a long open coat and a cape lined in turquoise',
+  ayam: 'Ayam, a glossy drop of golden gel with two large dark eyes',
   motor: 'A gear motor', twin: 'A digital twin of the motor, drawn in light',
   kiln: 'Kiln, an agent shown as a cube of small blocks that keeps rearranging itself', murmur: 'Murmur, an agent shown as a flock of small bright slivers moving as one',
 }[actor];

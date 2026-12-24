@@ -46,6 +46,10 @@ export abstract class Living extends Actor {
   protected here = 0;
   private lastDark = 1;
   private gone = false;
+  protected override readonly shy = true;
+  private parting = 0;
+  /** Where they go when they leave: past the nearer edge, in metres from the mark. */
+  protected get outside() { return (this.spot.x < 0 ? -1 : 1) * 1.1; }
   /** Where the eyes go, from -1 to 1: to the right and up. */
   protected readonly eye = { x: 0, y: 0 };
   private glance = { until: 0, x: 0, y: 0, whim: new Whim(5, 11, between(2.5, 5)) };
@@ -78,8 +82,10 @@ export abstract class Living extends Actor {
     if (mood.dark > this.lastDark + 0.004 && mood.dark > 0.05) this.gone = true;
     this.lastDark = mood.dark;
     if (this.gone) this.here = Math.max(0, this.here - dt / 0.5);
+    else if (this.leaving) { this.parting += dt; if (this.parting > 0.45) this.here = Math.max(0, this.here - dt / 0.8); if (this.here === 0) this.left(); }
     else if ((ask.away ?? 0) > 0.5) this.here = Math.max(0, this.here - dt / 0.9);
     else if (mood.dark < 0.6) this.here = Math.min(1, this.here + dt / 1.7);
+    if (!this.leaving) this.parting = 0;
     u.uGather.value = this.here;
     this.motes.points.visible = this.here < 0.999;
     u.uKey.value += (clamp(0.5 + air.key * 0.5, 0.7, 1.15) - u.uKey.value) * follow(3, dt);
@@ -94,6 +100,9 @@ export abstract class Living extends Actor {
     this.look.uRoot.value.set(b.position.x, this.floor, b.position.z);
     if (!this.scattered) { this.scattered = true; this.motes.scatter(b); }
   }
+
+  /** High on the page the camera sees them from below. They lean toward it by the same angle, so their faces always meet you. */
+  protected lean(view: View) { return Math.atan2(this.floor + this.height * this.scale * 0.6, view.H * 2.083) * 0.85; }
 
   /** Near the height of the eye the floor is seen from its edge, and a shadow on it would be a line. */
   protected grounding(view: View) { return ramp(0.02, 0.2, -this.floor / view.H); }

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Closing from '../components/Closing.astro';
+import Company from '../components/Company.astro';
 import Helix from '../components/seq/Helix.astro';
 import Years from '../components/seq/Years.astro';
 import { pages } from '../data/pages';
@@ -15,13 +16,15 @@ import { researchNotes as notes, researchTopics } from '../data/research';
 
   <!-- One question fills the screen at a time. -->
   {researchTopics.map((topic, i) => (
-    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })}>
+    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })} data-mood={`question${i + 1}`}>
+      <Company who={i === 1 ? 'zyren' : 'ayam'} from={i === 1 ? 'left' : 'right'} at={`${i === 1 ? 'left' : 'right'}: calc(var(--gutter) + 9vw); bottom: 1svh; width: 15vw; height: 25svh`} small="top: 1svh" zyren={{ pose: 'check' }} />
       <h2 data-reveal>{topic.title}</h2>
       <p class="lead" data-rise>{topic.text}</p>
     </section>
   ))}
 
-  <section class="section papers" data-ground="light" data-scene="day">
+  <section class="section papers" data-ground="light" data-scene="day" data-mood="papers">
+    <Company who="zyren" at="left: calc(50vw + 1rem); top: calc(var(--space-section) - 20svh); width: 12vw; height: 19svh" from="right" />
     <h2 class="title" data-reveal>{notes.papersTitle}</h2>
     <p class="lead" data-rise>{notes.papers}</p>
   </section>
@@ -36,7 +39,7 @@ import { researchNotes as notes, researchTopics } from '../data/research';
   .open { min-height: 100svh; padding: calc(var(--header-h) + var(--s6)) var(--gutter) var(--s7); display: grid; align-content: end; gap: var(--s5); }
   .open h1 { max-width: 10ch; }
   .open .lead { justify-self: end; }
-  .question { min-height: 78svh; padding: var(--s6) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
+  .question { position: relative; min-height: 78svh; padding: var(--s6) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
   .question:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
   .question:nth-of-type(odd) h2 { order: 2; }
   .question h2 { font-size: clamp(2rem, 1rem + 4vw, 6.5rem); line-height: 1.02; max-width: 12ch; }

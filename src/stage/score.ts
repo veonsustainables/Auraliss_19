@@ -14,7 +14,7 @@ export interface Direction {
   look?: string;
   /** Brings the actor closer. 1 is the size of the mark. The face stays in the middle of the mark. */
   zoom?: number;
-  /** How Ayam stands: stand, cross (arms crossed), check (a hand on a sensor), point, read (his display). */
+  /** What they do. Ayam reads his display (read, check). Zyren crosses her arms, lets them hang (stand), thinks (check), points, or reads. */
   pose?: 'stand' | 'cross' | 'check' | 'point' | 'read';
   /** The expression and the outfit. Names are in src/data/expressions.ts, and what each section asks for in src/data/cast.ts. */
   face?: string; outfit?: string;
@@ -24,7 +24,7 @@ export interface Direction {
   still?: boolean;
   /** 1: the character has become light and left the stage. */
   away?: number;
-  /** Characters. */
+  /** Characters. `open` above 0.45: Zyren shows something. `sit` and `crouch`: Ayam rests on the floor, Zyren bends her knees. */
   open?: number; pitch?: number; sit?: number; crouch?: number; tilt?: number; ears?: number; light?: number; pace?: number;
   /** Machines and agents: how far apart, how far built, which step, how fast. */
   apart?: number;
@@ -40,7 +40,7 @@ const live = new Map<ActorName, Direction>();
 export const direct = (who: ActorName, direction: Direction) => { live.set(who, { ...live.get(who), ...direction }); };
 export const directionOf = (who: ActorName) => live.get(who);
 
-/** Short performances: blink and nod for both, flare and ruffle for Zyren. */
+/** Short performances: blink, nod, spin and any expression for both, hop and wobble for Ayam, flare and ruffle for Zyren. */
 type Cue = { who: ActorName; act: string };
 const cues: Cue[] = [];
 export const cue = (who: ActorName, act: string) => { if (cues.length < 12) cues.push({ who, act }); };

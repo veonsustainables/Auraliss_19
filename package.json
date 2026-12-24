@@ -8,7 +8,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "models": "node scripts/models/build.mjs",
-    "stills": "node scripts/stills.mjs"
+    "stills": "node scripts/stills.mjs",
+    "cast": "node scripts/cast.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geologica": "^5.3.1",

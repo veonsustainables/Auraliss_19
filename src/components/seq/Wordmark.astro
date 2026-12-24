@@ -1,11 +1,13 @@
 ---
 /** Home: the name, as wide as the page. It stretches with the speed of the scroll, settles, and starts up line by line. */
 import '../../styles/sequences.css';
+import Company from '../Company.astro';
 import { home } from '../../data/sequences';
 import { site } from '../../data/site';
 ---
 
-<section class="band wordmark" data-scene="dusk" data-air='{"auraX":0.1}' data-seq="wordmark">
+<section class="band wordmark" data-scene="dusk" data-air='{"auraX":0.1}' data-seq="wordmark" data-mood="name">
+  <Company from="left" at="left: calc(var(--gutter) + 3vw); bottom: 13svh; width: 32vw; height: 36svh" small="top: auto; bottom: 3svh" zyren={{ open: 0 }} />
   <p class="name" aria-hidden="true">{[...site.name].map((c) => <span>{c}</span>)}</p>
   <ul>
     {home.wordmark.map((l) => <li><span class="what">{l.what}</span><span class="dots" aria-hidden="true"></span><span class="state">{l.state}</span></li>)}

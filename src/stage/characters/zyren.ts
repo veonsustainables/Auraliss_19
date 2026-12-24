@@ -12,6 +12,7 @@ import { buildZyren, CHEST, HIP, SHOULDER, type Figure } from './figure';
 import { Hologram } from './hologram';
 import { between, Blink, Living, ramp, Whim } from './living';
 import { makeLook, TURQ, type V3 } from './look';
+import { glasses, wear, type Piece } from './wear';
 
 /** Elbow and wrist of each arm, her right one first, and how the hand is turned. */
 interface Reach { elbow: V3; wrist: V3; hand: V3 }
@@ -35,6 +36,10 @@ const v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3(), v4 = new Vecto
 export class ZyrenActor extends Living {
   private figure: Figure;
   private hologram = new Hologram();
+  /** Lab glasses and sunglasses, and how far they and the white coat are on. */
+  private pieces: { clear: Piece; dark: Piece };
+  private worn = { clear: new Spring(0, 6, 0.8), dark: new Spring(0, 5, 0.62), coat: new Spring(0, 3, 1) };
+  private shown = 0;
   private pool = lightPool();
   private at = { x: 0, z: 0, yaw: 0 };
   private goal = { x: 0, z: 0, yaw: 0, pace: 0.5 };
@@ -45,7 +50,7 @@ export class ZyrenActor extends Living {
   private weight = 0.5;
   /** 1 while she stands: feet apart, as in the pictures. 0 while she walks. */
   private stood = 1;
-  private lean = new Spring(0, 2.6, 0.9);
+  private sway = new Spring(0, 2.6, 0.9);
   private twist = new Spring(0, 3.4, 0.8);
   private turn = new Spring(0, 5.2, 0.85);
   private nod = new Spring(0, 5.4, 0.8);
@@ -76,6 +81,12 @@ export class ZyrenActor extends Living {
     const look = makeLook();
     super('zyren', look, 1.62, 0.96, small ? 160 : 300);
     this.figure = buildZyren(look, env, small);
+    const round = { x: 0.097, y: 1.172, z: 0.158, wrap: 0.3, arm: [0.216, 1.17, -0.03] as const };
+    this.pieces = {
+      clear: glasses(look, env, { ...round, rx: 0.067, ry: 0.063, square: 2.2, thick: [0.0036, 0.005] }, small),
+      dark: glasses(look, env, { ...round, rx: 0.08, ry: 0.052, square: 2.9, lift: 0.02, narrow: 0.2, thick: [0.0068, 0.01], dark: true }, small),
+    };
+    for (const p of Object.values(this.pieces)) this.figure.head.add(p.group);
     this.body3.add(this.figure.all, this.hologram.root);
     this.root.add(this.pool);
   }
@@ -95,6 +106,8 @@ export class ZyrenActor extends Living {
     this.arms.forEach((arm, i) => { const r = pose[i]!; r.elbow.forEach((v, k) => arm.elbow[k]!.set(v)); r.wrist.forEach((v, k) => arm.wrist[k]!.set(v)); r.hand.forEach((v, k) => arm.turn[k]!.set(v)); });
     for (const leg of this.legs) { this.home(leg, leg.planted); leg.step = -1; }
     this.hemX.set(0); this.hemZ.set(0); this.flare.set(0.3);
+    const lab = ask.outfit === 'scientist' ? 1 : 0;
+    this.worn.clear.set(lab); this.worn.coat.set(lab); this.worn.dark.set(ask.still && ask.outfit === 'sunglasses' ? 1 : 0);
   }
   private facing(ask: Direction) { return clamp((ask.yaw ?? 0) * 0.85, -75, 75) * (Math.PI / 180); }
   private stance(ask: Direction, moving: number): Pose {
@@ -172,6 +185,8 @@ export class ZyrenActor extends Living {
     const t = this.time, alive = !this.arriving, still = !!ask.still;
     if (alive && !still) this.idle(t, ask);
     if (this.here > 0.3) Object.assign(this.goal, { x: (ask.x ?? 0) + (o.what === 'step' ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: (ask.pace ?? 1) * 0.5 });
+    // Back at the top of the page she walks off.
+    if (this.leaving) Object.assign(this.goal, { x: this.outside, yaw: Math.sign(this.outside) * 1.2, pace: 0.8 });
     const spin = this.spin.to(((ask.spin ?? 0) * Math.PI) / 180 + this.turns * Math.PI * 2, dt), speed = this.here > 0.3 ? this.walk(dt) : 0, moving = clamp(speed * 3.4 - 0.15), calm = 1 - moving, pose = this.stance(ask, moving);
 
     this.stood += (calm - this.stood) * follow(5, dt);
@@ -182,7 +197,7 @@ export class ZyrenActor extends Living {
     this.pupils.x += (clamp(gx, -1, 1) - this.pupils.x) * follow(10, dt);
     this.pupils.y += (clamp(gy, -1, 1) - this.pupils.y) * follow(10, dt);
     const n = t - this.nodded, dip = n < 0.4 ? ramp(0, 0.4, n) : 1 - ramp(0.5, 1.1, n);
-    const turn = this.turn.to(clamp(gx * 0.55 + this.turning * 0.14, -0.7, 0.7), dt), nod = this.nod.to(clamp(-gy * 0.3, -0.2, 0.3) + ((ask.pitch ?? 0) * Math.PI) / 180 * 0.4, dt) + dip * 0.16;
+    const turn = this.turn.to(clamp(gx * 0.55 + this.turning * 0.14, -0.7, 0.7), dt), nod = this.nod.to(clamp(-gy * 0.22, -0.2, 0.09) + ((ask.pitch ?? 0) * Math.PI) / 180 * 0.4, dt) + dip * 0.16;
     const twist = this.twist.to(turn * 0.25 * calm, dt), tilt = this.tilt.to(((ask.tilt ?? 0) * Math.PI) / 180 + (still ? 0 : wander(t * 0.3 + p, 6) * 0.035) + (pose === 'think' ? 0.07 : 0), dt);
 
     /* Hips and breathing. */
@@ -191,7 +206,7 @@ export class ZyrenActor extends Living {
     this.stride += (swing - this.stride) * follow(9, dt);
     this.breath += dt * (1.3 + moving * 0.8);
     const b01 = still ? 0.5 : Math.sin(this.breath) * 0.5 + 0.5, breath = b01 * b01 * (3 - 2 * b01), low = clamp(Math.max(ask.sit ?? 0, ask.crouch ?? 0)), bow = this.bow.to(((ask.pitch ?? 0) * Math.PI) / 180 * 0.6 + low * 0.25 + moving * 0.05 + (reading ? 0.04 : 0), dt);
-    const lean = this.lean.to((still ? 0.3 : this.weight) * calm * 0.8 + this.stride * moving * 0.7, dt), tall = this.tall.to(PELVIS - low * 0.17 + rise * moving * 0.014, dt), drop = tall - PELVIS;
+    const lean = this.sway.to((still ? 0.3 : this.weight) * calm * 0.8 + this.stride * moving * 0.7, dt), tall = this.tall.to(PELVIS - low * 0.17 + rise * moving * 0.014, dt), drop = tall - PELVIS;
     const pelvis = v5.set(lean * 0.02, tall, 0);
     f.upper.position.set(pelvis.x, CHEST + drop + breath * 0.002, 0);
     f.upper.rotation.set(bow + breath * 0.008, twist + this.stride * moving * 0.1, lean * -0.03);
@@ -220,7 +235,7 @@ export class ZyrenActor extends Living {
     const k = this.scale, body = this.body3;
     body.scale.setScalar(k);
     body.position.set(this.spot.x + this.at.x * k, this.floor + (ask.y ?? 0) * k, this.at.z * k);
-    body.rotation.set(0, face + spin, 0);
+    body.rotation.set(this.lean(view), face + spin, 0);
     for (const leg of this.legs) this.stand(leg, pelvis);
 
     /* Coat and cape: the hem keeps going when she stops, and it opens when she turns. */
@@ -243,6 +258,7 @@ export class ZyrenActor extends Living {
     u.uMouth.value.set(now.mouth.wide, now.mouth.smile, now.mouth.side, now.mouth.tilt);
     u.uMouthOpen.value = now.mouth.open;
     u.uGaze.value.set(this.pupils.x - turn * 0.6, this.pupils.y);
+    this.dress(ask, dt, t);
     body.updateMatrixWorld(true);
 
     /* Round shapes that shade their neighbours. */
@@ -265,6 +281,21 @@ export class ZyrenActor extends Living {
     this.pool.scale.set(k * 0.78, 1, k * 0.85);
     this.pool.material.uniforms.uPower!.value = 0.26 * ground * ground * clamp(this.look.uRim.value, 0.25, 1.2);
     this.end();
+  }
+  private dress(ask: Direction, dt: number, t: number) {
+    const w = this.worn, p = this.pieces, lab = ask.outfit === 'scientist' ? 1 : 0, sun = ask.outfit === 'sunglasses' && !this.arriving ? 1 : 0;
+    if (sun && !this.shown) { this.shown = t; if (!ask.still) this.act('flare'); }
+    if (!sun) this.shown = 0;
+    this.figure.own.uLab.value = clamp(w.coat.to(lab, dt));
+    const clear = w.clear.to(lab, dt), dark = w.dark.to(sun, dt);
+    if (wear(p.clear, clear, this.here)) p.clear.group.position.set(0, (1 - clamp(clear)) * 0.08, 0);
+    if (wear(p.dark, dark * 1.6, this.here)) {
+      // They fall from nowhere, turn over once in front of her face, and settle.
+      const up = Math.max(0, 1 - dark), a = up * Math.PI * 2, landed = t - this.shown, y = 1.172, g = p.dark.group;
+      g.rotation.set(0, 0, a);
+      g.position.set(Math.sin(a) * y, y - Math.cos(a) * y + up * 0.34 + Math.min(0, 1 - dark) * 0.05, up * 0.16);
+      p.dark.glint.value = landed > 0.95 && landed < 2.3 ? (landed - 0.95) * 1.9 - 1 : -9;
+    }
   }
   override reflect(on: boolean) { super.reflect(on); this.pool.visible = !on; }
 

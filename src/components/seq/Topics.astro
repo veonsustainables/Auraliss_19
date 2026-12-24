@@ -2,13 +2,15 @@
 /** Blog: the posts float about until their topics pull them in. A topic can also be chosen by hand. */
 import '../../styles/sequences.css';
 import { link } from '../../lib/link';
+import Company from '../Company.astro';
 import { blog } from '../../data/sequences';
 import type { CollectionEntry } from 'astro:content';
 interface Props { posts: CollectionEntry<'blog'>[] }
 const { title, chips, of } = blog.topics, { posts } = Astro.props;
 ---
 
-<section class="band topics" data-ground="light" data-scene="day" data-seq="topics">
+<section class="band topics" data-ground="light" data-scene="day" data-seq="topics" data-mood="topics">
+  <Company at="right: calc(var(--gutter) + 3vw); top: calc(var(--space-section) - 9svh); width: 20vw; height: 25svh" />
   <h2 data-reveal>{title}</h2>
   <div class="board">
     {chips.map((c, n) => (

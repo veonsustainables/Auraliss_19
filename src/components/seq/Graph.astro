@@ -1,6 +1,7 @@
 ---
 /** Home: points circle three questions, come closer and link into a net. */
 import '../../styles/sequences.css';
+import Company from '../Company.astro';
 import { home } from '../../data/sequences';
 import { dice } from '../../lib/dice';
 const { title, note } = home.graph;
@@ -11,7 +12,8 @@ const links = [...nodes.map((n, i) => [i, -1 - n.h]), [2, 9], [1, 8], [5, 10], [
 const at = (i: number) => (i < 0 ? { x: hubs[-1 - i]![0]!, y: hubs[-1 - i]![1]! } : nodes[i]!);
 ---
 
-<section class="band graph" data-scene="silk" data-air='{"auraX":-0.3,"power":0.3}' data-seq="graph">
+<section class="band graph" data-scene="silk" data-air='{"auraX":-0.3,"power":0.3}' data-seq="graph" data-mood="net">
+  <Company who="zyren" at="right: calc(var(--gutter) + 4vw); top: calc(var(--space-section) - 8svh); width: 13vw; height: 27svh" zyren={{ pose: 'check' }} />
   <h2 data-reveal>{title}</h2>
   <svg class="plot" viewBox="0 0 1000 440" aria-hidden="true">
     {links.map(([a, b]) => <path class:list={['trace', 'trace--soft', { far: (a >= 0 && nodes[a]!.far) || (b >= 0 && nodes[b]!.far) }]} data-link={`${a},${b}`} d={`M${at(a).x} ${at(a).y}L${at(b).x} ${at(b).y}`}></path>)}

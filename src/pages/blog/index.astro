@@ -2,6 +2,7 @@
 import { link } from '../../lib/link';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Company from '../../components/Company.astro';
 import Deck from '../../components/seq/Deck.astro';
 import Topics from '../../components/seq/Topics.astro';
 import { pages } from '../../data/pages';
@@ -18,7 +19,8 @@ const [latest, ...rest] = posts;
   </section>
 
   {latest && (
-    <section class="section latest" data-ground="light" data-scene="day">
+    <section class="section latest" data-ground="light" data-scene="day" data-mood="latest">
+      <Company at="right: calc(var(--gutter) + 2vw); top: calc(var(--space-section) - 6svh); width: 26vw; height: 34svh" describe />
       <a href={link(`/blog/${latest.id}`)}>
         <time datetime={latest.data.date.toISOString().slice(0, 10)} data-rise>{day(latest.data.date)}</time>
         <h2 data-reveal>{latest.data.title}</h2>
@@ -27,7 +29,8 @@ const [latest, ...rest] = posts;
     </section>
   )}
 
-  <section class="section list" data-scene="still">
+  <section class="section list" data-scene="still" data-mood="list">
+    <Company who="ayam" at="right: calc(var(--gutter) + 5vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 15vw; height: 21svh" />
     <h2 class="title" data-reveal>Earlier notes</h2>
     <ul data-rise="children">
       {rest.map((post) => (

@@ -2,14 +2,16 @@
 /** Blog: the notes lie on one pile and open like a hand of cards. */
 import '../../styles/sequences.css';
 import { link } from '../../lib/link';
+import Company from '../Company.astro';
 import { blog } from '../../data/sequences';
 import type { CollectionEntry } from 'astro:content';
 interface Props { posts: CollectionEntry<'blog'>[] }
 const { posts } = Astro.props, cards = [null, ...posts.slice(0, 3), null], middle = (cards.length - 1) / 2;
 ---
 
-<section class="seq deck" data-scene="silk" data-air='{"auraX":0,"power":0.3}' data-seq="deck">
+<section class="seq deck" data-scene="silk" data-air='{"auraX":0,"power":0.3}' data-seq="deck" data-mood="deck">
   <div class="seq__hold">
+    <Company who="zyren" at="right: 2vw; top: calc(var(--header-h) + 2svh); width: 12vw; height: 23svh" small="top: calc(var(--header-h) + 0.5rem); right: 0" zyren={{ open: 0.6 }} />
     <h2>{blog.deck.title}</h2>
     <ul>
       {cards.map((p, i) => (

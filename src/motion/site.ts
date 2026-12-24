@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { hasChosen, setSound } from '../audio/sound';
 import { mood, resetScore } from '../stage/score';
 import type { Stage } from '../stage';
+import { company } from './cast';
 import { startCursor } from './cursor';
 import { startForm } from './form';
 import { isReduced } from './preference';
@@ -177,7 +178,8 @@ async function build() {
     scenes();
     reveal();
     const finish = sequences?.default();
-    return () => { finish?.(); leave?.(); };
+    const alone = company(name);
+    return () => { alone(); finish?.(); leave?.(); };
   });
   onScreen.disconnect();
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));

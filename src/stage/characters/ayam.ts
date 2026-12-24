@@ -8,11 +8,12 @@ import type { Direction } from '../score';
 import { clamp, follow, mix, Spring, wander } from '../shared/motion';
 import type { AyamFace } from '../../data/expressions';
 import { ayamFaces } from './faces';
-import { BASE, Gel, TOP } from './gel';
+import { BASE, Gel, reach, TOP } from './gel';
 import { hardHat } from './hat';
 import { Hologram } from './hologram';
 import { between, Blink, Living, ramp, Whim } from './living';
 import { makeLook } from './look';
+import { glasses, labCoat, wear, type Piece } from './wear';
 
 /** Half his width in metres, how high he hovers, and gravity for his hops. */
 const U = 0.5, HOVER = 0.1, FALL = 9.5;
@@ -21,6 +22,10 @@ const v1 = new Vector3(), v2 = new Vector3();
 export class AyamActor extends Living {
   private gel: Gel;
   private hat: Group;
+  /** Lab glasses, sunglasses and lab coat, and how far each is on. */
+  private pieces: { clear: Piece; dark: Piece; coat: Piece };
+  private worn = { clear: new Spring(0, 6, 0.75), dark: new Spring(0, 5, 0.62), coat: new Spring(0, 4, 1) };
+  private shown = 0;
   /** Moves up and down, stretches and rolls. Its middle is the middle of the drop. */
   private drop = new Group();
   private hologram = new Hologram();
@@ -63,7 +68,14 @@ export class AyamActor extends Living {
     super('ayam', look, 1.36, 1.16, small ? 150 : 260);
     this.gel = new Gel(look, small);
     this.hat = hardHat(look, env, small);
+    const round = { x: 0.425, y: -0.035, z: 0.99, rx: 0.32, ry: 0.32, arm: [0.93, 0.04, 0.12] as const };
+    this.pieces = {
+      clear: glasses(look, env, { ...round, square: 2.15, wrap: 0.36, thick: [0.02, 0.026] }, small),
+      dark: glasses(look, env, { ...round, rx: 0.36, ry: 0.27, y: -0.01, square: 2.9, lift: 0.075, narrow: 0.2, wrap: 0.36, thick: [0.034, 0.05], dark: true }, small),
+      coat: labCoat(look, env, small),
+    };
     this.drop.add(this.gel.group, this.hat);
+    for (const p of Object.values(this.pieces)) { p.group.scale.setScalar(U); this.drop.add(p.group); }
     this.gel.group.scale.setScalar(U);
     this.body3.add(this.drop, this.hologram.root);
     this.root.add(this.pool);
@@ -85,6 +97,8 @@ export class AyamActor extends Living {
     this.turn.set(this.at.yaw);
     this.spin.set(((ask.spin ?? 0) * Math.PI) / 180);
     this.shell.set(ask.outfit === 'hat' ? 1 : 0);
+    const lab = ask.outfit === 'scientist' ? 1 : 0;
+    this.worn.clear.set(lab); this.worn.coat.set(lab); this.worn.dark.set(ask.still && ask.outfit === 'sunglasses' ? 1 : 0);
     this.low.set(ask.sit ?? ask.crouch ?? 0);
     this.own.what = 'rest';
     this.turns = 0;
@@ -101,7 +115,7 @@ export class AyamActor extends Living {
     else if (cue === 'hop') this.jump(1.9);
     else if (cue === 'spin') { this.jump(2.1); this.turns += 1; }
     else if (cue === 'wobble') { this.ripple = 1; this.squash.speed -= 2; }
-    else if (cue in ayamFaces) { this.feel = { face: cue as AyamFace, until: t + 1.9 }; if (cue === 'surprised' || cue === 'excited') this.jump(1.5); }
+    else if (cue in ayamFaces) { this.feel = { face: cue as AyamFace, until: t + (cue === 'dizzy' ? 1 : 1.9) }; if (cue === 'surprised' || cue === 'excited') this.jump(1.5); }
   }
   private jump(power: number) { if (this.hop.state === 'none' || this.hop.state === 'land') this.hop = { state: 'dip', at: this.time, power }; }
   eyes(out: Vector3) { const k = this.scale; return out.set(this.spot.x + (this.at.x + Math.sin(this.turn.value) * 0.3) * k, this.floor + (this.high + BASE * U) * k, 0); }
@@ -155,9 +169,12 @@ export class AyamActor extends Living {
     const { dt } = view, p = this.phase, o = this.own;
     this.begin(view, ask);
     const t = this.time, alive = !this.arriving, u = this.gel.own;
-    if (alive && !ask.still) this.idle(t);
+    if (ask.face === 'sleepy') o.what = 'rest';
+    else if (alive && !ask.still) this.idle(t);
     const reading = ask.pose === 'read' || ask.pose === 'check' || o.what === 'read';
     if (this.here > 0.3) Object.assign(this.goal, { x: (ask.x ?? 0) + (o.what === 'step' ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: clamp(ask.pace ?? 1, 0.7, 1.3) });
+    // Back at the top of the page he bounces out the way he came.
+    if (this.leaving) Object.assign(this.goal, { x: this.outside, yaw: Math.sign(this.outside) * 0.7, pace: 1.3 });
     const far = this.here > 0.3 ? this.travel(dt, t) : 0, hopping = this.hop.state !== 'none';
 
     /* Height: he hovers, or rests on the floor when a section asks him to. */
@@ -192,7 +209,8 @@ export class AyamActor extends Living {
     /* The face he shows: a short feeling, or what the section asks for. */
     const face = t < this.feel.until ? this.feel.face : ((ask.face as AyamFace | undefined) ?? 'calm');
     this.gel.face(ayamFaces[face] ?? ayamFaces.calm, dt);
-    const shut = ask.still ? 0 : this.blink.at(t);
+    // A thin line stays when the lids meet.
+    const shut = ask.still ? 0 : Math.min(0.94, this.blink.at(t));
     u.uShut.value.set(shut, shut);
     if (face === 'dizzy') this.ripple = Math.max(this.ripple, 0.3);
 
@@ -200,7 +218,7 @@ export class AyamActor extends Living {
     const k = this.scale, body = this.body3;
     body.scale.setScalar(k);
     body.position.set(this.spot.x + this.at.x * k, this.floor + (ask.y ?? 0) * k, this.at.z * k);
-    body.rotation.set(0, 0, 0);
+    body.rotation.set(this.lean(view), 0, 0);
     this.drop.position.set(0, this.high + BASE * U * long, 0);
     this.drop.rotation.set(nod, yaw + spin, tilt + roll + (face === 'dizzy' ? Math.sin(t * 5) * 0.07 : 0), 'YXZ');
     this.drop.scale.set(wide, long, wide);
@@ -215,6 +233,7 @@ export class AyamActor extends Living {
       this.hat.rotation.set(-0.17 + lz * 0.5 + up * 0.5, 0, -lx * 0.5 + up * 0.35);
       this.hat.scale.setScalar(1.035 * U * mix(0.55, 1, clamp(on * 1.3)) * there / Math.sqrt(long) ** 0.5);
     }
+    this.dress(ask, dt, long, t);
     body.updateMatrixWorld(true);
 
     /* His display opens beside him. */
@@ -234,6 +253,28 @@ export class AyamActor extends Living {
     this.pool.material.uniforms.uPower!.value = 0.42 * ground * (1 - air * 0.35) * clamp(this.look.uKey.value);
     this.end();
   }
+  /** Glasses rest on the skin in front of the eyes, the coat hugs the lower half. Both follow the jelly. */
+  private dress(ask: Direction, dt: number, long: number, t: number) {
+    const w = this.worn, p = this.pieces, lab = ask.outfit === 'scientist' ? 1 : 0, sun = ask.outfit === 'sunglasses' && !this.arriving ? 1 : 0;
+    if (sun && !this.shown) { this.shown = t; if (!ask.still) this.act('spin'); }
+    if (!sun) this.shown = 0;
+    const clear = w.clear.to(lab, dt), dark = w.dark.to(sun, dt), coat = w.coat.to(lab, dt), front = this.gel.point(v1.set(0, 0.02, 1).normalize(), v2), fx = front.x, fz = front.z - 0.991;
+    if (wear(p.clear, clear, this.here)) { p.clear.group.position.set(fx * U, (1 - clamp(clear)) * 0.35 * U, fz * U); p.clear.group.rotation.x = (1 - clamp(clear)) * -0.5; }
+    // The sunglasses come from nowhere: they fall, turn over once and settle, and light runs across them.
+    if (wear(p.dark, dark * 1.6, this.here)) {
+      const up = Math.max(0, 1 - dark), landed = t - this.shown;
+      p.dark.group.position.set(fx * U, (up * 1.5 + Math.min(0, 1 - dark) * 0.25) * U, (fz + up * 0.25) * U);
+      p.dark.group.rotation.set(up * -0.7, 0, up * Math.PI * 2);
+      p.dark.glint.value = landed > 0.85 && landed < 2.2 ? (landed - 0.85) * 1.9 - 1 : -9;
+    }
+    if (wear(p.coat, coat, this.here)) {
+      const side = this.gel.point(v1.set(1, -0.55, 0).normalize(), v2), swell = Math.hypot(side.x - this.gel.own.uSway.value.x * 0.05, 0) / this.rest;
+      p.coat.group.scale.set(U * swell, U, U * swell);
+    }
+    p.clear.group.scale.y = p.dark.group.scale.y = U / Math.sqrt(long);
+  }
+  /** How wide the drop is at the coat when nothing moves. */
+  private rest = reach(-0.482) * 0.876;
   override reflect(on: boolean) { super.reflect(on); this.pool.visible = !on; }
 }
 

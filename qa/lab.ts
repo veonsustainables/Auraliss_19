@@ -38,7 +38,7 @@ export async function show(shot: Shot) {
   rim.position.set(0.6, 0.5, -0.75);
   scene.add(key, rim, fill, actor.root, actor.shadow);
   const air = { ...weather.still, key: shot.key ?? 1, rim: shot.rim ?? 0.6, auraX: 0.3, auraY: 0.1, floor: 0 };
-  const view: View = { W: w, H: h, dt: 1 / 60, time: 0, pointer: { x: w / 2, y: h / 2, on: 0 }, actors: new Map(), quick: false, narrow: false, air, ratio: 1 };
+  const view: View = { W: w, H: h, dt: 1 / 60, time: 0, pointer: { x: w / 2, y: h / 2, on: 0 }, actors: new Map(), quick: false, narrow: false, air, ratio: 1, past: true };
   actor.setMarks([{ el: box, section: document.querySelector('section')!, ask: { look: 'ahead', still: !shot.enter, ...shot.ask }, enter: (shot.enter ?? 'here') as 'here' }]);
   actor.root.rotation.set(0, 0, 0);
   actor.root.position.set(0, 0, 0);

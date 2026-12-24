@@ -1,5 +1,6 @@
 ---
 import { link } from '../lib/link';
+import Company from './Company.astro';
 import Logo from './Logo.astro';
 import { contactDetails, nav, site } from '../data/site';
 
@@ -7,7 +8,8 @@ const groups = nav.filter((item) => item.children);
 const rest = nav.filter((item) => !item.children);
 ---
 
-<footer class="footer" data-footer>
+<footer class="footer" data-footer data-mood="footer">
+  <Company at="left: 36%; top: 1.25rem; width: 21rem; height: 12.5rem" small="top: 0.5rem; height: 6.25rem" />
   <div class="top">
     <a class="brand" href={link('/')} aria-label={`${site.name} home`}><Logo size="footer" /></a>
     <p class="slogan" data-quiet data-reveal>{site.slogan}</p>

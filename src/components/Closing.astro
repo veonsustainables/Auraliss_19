@@ -1,11 +1,15 @@
 ---
 import { link } from '../lib/link';
+import Company from './Company.astro';
 /** The last words of a page, set inside the eclipse. */
 interface Props { title: string; text: string; label: string; href: string }
 const { title, text, label, href } = Astro.props;
 ---
 
-<section class="closing" data-scene="corona">
+<section class="closing" data-scene="corona" data-mood="closing">
+  <!-- One on each side of the light, on the same floor. -->
+  <Company who="ayam" from="left" at="left: 4vw; bottom: 25svh; width: 17vw; height: 25svh" small="top: auto; bottom: 14svh; right: auto; left: 8vw; width: 32vw" ayam={{ yaw: 26 }} />
+  <Company who="zyren" at="right: 4vw; bottom: 25svh; width: 17vw; height: 31svh" small="top: auto; bottom: 14svh; right: 8vw; width: 28vw; height: 16svh" zyren={{ yaw: -26 }} />
   <div class="words">
     <h2 data-reveal>{title}</h2>
     <p class="lead" data-rise>{text}</p>
@@ -14,7 +18,7 @@ const { title, text, label, href } = Astro.props;
 </section>
 
 <style>
-  .closing { min-height: 120svh; display: grid; place-items: center; padding: var(--s7) var(--gutter); }
+  .closing { position: relative; min-height: 120svh; display: grid; place-items: center; padding: var(--s7) var(--gutter); }
   .words { display: grid; gap: var(--s4); justify-items: center; text-align: center; max-width: min(34rem, 66svh); }
   h2 { font-size: min(var(--size-title), 7.4svh); max-width: 14ch; }
   .lead { max-width: 24rem; }

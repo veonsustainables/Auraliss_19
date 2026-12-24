@@ -94,7 +94,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   interface Section { el: HTMLElement; /** The part that stays in view, if the section has one. */ hold: HTMLElement; air: Weather; video: number }
   let sections: Section[] = [], lights: HTMLElement[] = [], quiets: HTMLElement[] = [], marks: MarkData[] = [];
   const now: Weather = { ...weather.still, power: 0, floor: 0 };
-  let first = true, lastScroll = scrollY, quick = false;
+  let first = true, lastScroll = scrollY, quick = false, past = false;
 
   /** Reads the sections and marks of the current page. Returns when its actors are ready. */
   function setPage() {
@@ -105,7 +105,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     lastScroll = scrollY;
     for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
     const names = [...new Set(marks.map((m) => m.el.dataset.actor as ActorName))];
-    const opening = names.filter((name) => marks.some((m) => m.el.dataset.actor === name && m.el.getBoundingClientRect().top < H * 1.2));
+    const opening = names.filter((name) => marks.some((m) => m.el.dataset.actor === name && m.el.getBoundingClientRect().top < H * 0.98));
     // What the first screen shows comes first, the rest follows in a quiet moment.
     const ready = Promise.all(opening.map(need));
     void ready.then(() => names.forEach((name) => void need(name)));
@@ -183,6 +183,9 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     const moved = scrollY - lastScroll;
     lastScroll = scrollY;
     quick = Math.abs(moved) > H * 0.5;
+    // Past the first screen: most of it is gone, or a short page has come to its end.
+    const most = document.documentElement.scrollHeight - H;
+    past = scrollY > Math.max(60, Math.min(H * (past ? 0.52 : 0.68), most * (past ? 0.8 : 0.93)));
     motes.uniforms.uScroll.value += clamp(moved, -H, H) / H;
 
     const k = follow(6, dt);
@@ -201,7 +204,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     atmosphere.update(dt);
 
     // Characters take their light from the aura behind them.
-    const view: View = { W, H, dt, time, pointer, actors: cast, quick, narrow: narrow.matches, air: now, ratio };
+    const view: View = { W, H, dt, time, pointer, actors: cast, quick, narrow: narrow.matches, air: now, ratio, past };
     key.intensity = now.key * 1.5;
     rim.intensity = now.rim * 1.7;
     rim.position.set(now.auraX * (W / H) * 0.5 + 0.12, now.auraY + shift * 0.45 + 0.35, -0.75);

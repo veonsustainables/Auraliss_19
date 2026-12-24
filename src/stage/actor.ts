@@ -10,7 +10,7 @@ import { mix, smooth, Spring } from './shared/motion';
 import type { Surroundings } from './shared/materials';
 
 export interface MarkData { el: HTMLElement; section: Element; ask: Direction; enter: string }
-export interface View { W: number; H: number; dt: number; time: number; pointer: { x: number; y: number; on: number }; actors: Map<ActorName, Actor>; quick: boolean; /** The phone layout, with words under the picture. */ narrow: boolean; /** The light of the section, and how many pixels are drawn for each pixel of the page. */ air: Weather; ratio: number }
+export interface View { W: number; H: number; dt: number; time: number; pointer: { x: number; y: number; on: number }; actors: Map<ActorName, Actor>; quick: boolean; /** The phone layout, with words under the picture. */ narrow: boolean; /** The light of the section, and how many pixels are drawn for each pixel of the page. */ air: Weather; ratio: number; /** False on the first screen of a page. */ past: boolean }
 
 export abstract class Actor {
   readonly root = new Object3D();
@@ -46,6 +46,11 @@ export abstract class Actor {
   /** Height of the face, and how far it is to the side, in metres. */
   protected get focus() { return this.height * 0.8; }
   protected get focusX() { return 0; }
+  /** True for those who never stand on the first screen: they come in once you are past it and leave when you return. */
+  protected readonly shy: boolean = false;
+  protected leaving = false;
+  /** They have left. The next time they come in again. */
+  protected left() { this.entered = false; this.leaving = false; }
   /** What the mark asks for, with the page's directions on top. */
   get ask(): Direction { return { ...this.mark?.ask, ...directionOf(this.name) }; }
 
@@ -55,7 +60,7 @@ export abstract class Actor {
   /** A point on the actor that looks at things, in stage coordinates. */
   eyes(out: Vector3) { return out.set(this.spot.x, this.floor + this.height * this.scale * 0.8, this.spot.z); }
 
-  setMarks(marks: MarkData[]) { this.marks = marks; this.mark = null; this.visible = false; this.entered = false; this.trip.t = 1; this.closer.set(1); }
+  setMarks(marks: MarkData[]) { this.marks = marks; this.mark = null; this.visible = false; this.entered = false; this.leaving = false; this.trip.t = 1; this.closer.set(1); }
 
   update(view: View) {
     const { W, H } = view, near = (m: MarkData) => { const r = m.el.getBoundingClientRect(); return r.height > 0 && r.bottom > -H * 0.12 && r.top < H * 1.12 ? r : null; };
@@ -104,6 +109,10 @@ export abstract class Actor {
       this.scale = mix(trip.scale, this.scale, k);
     }
     this.spot.set(x, this.floor, 0);
+    if (this.shy) {
+      if (!view.past && !this.entered) { this.visible = this.root.visible = this.shadow.visible = false; return; }
+      this.leaving = !view.past;
+    }
     if (!this.entered) {
       // The entrance waits until there is something to see. On a fast jump down the page the actor is simply there.
       const seen = rect.top < H * 0.82 && rect.bottom > H * 0.1;
@@ -115,7 +124,8 @@ export abstract class Actor {
     for (let c = takeCue(this.name); c; c = takeCue(this.name)) this.act(c);
     this.perform(this.ask, view);
     // Higher up the screen the floor is further from the eye and shows less, so no reflection is left hanging between two sections.
-    const fade = this.scale * 0.62 * (1 - 0.94 * smooth((this.floor / H + 0.24) / 0.28));
+    // In daylight the floor hardly shines.
+    const fade = this.scale * ((this.mark.section as HTMLElement).dataset.ground === 'light' ? 0.2 : 0.62) * (1 - 0.94 * smooth((this.floor / H + 0.24) / 0.28));
     for (const a of this.around) { a.uFloor.value = this.floor; a.uFade.value = fade; a.uUnit.value = this.scale; }
   }
 
