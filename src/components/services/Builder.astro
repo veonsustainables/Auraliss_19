@@ -1,0 +1,82 @@
+---
+/** Application as a Service: an app lands layer by layer on a lying screen. Lines, then parts, then data. Then the screen stands up, and the same app is on the phone. */
+import '../../styles/sequences.css';
+import Mark from '../Mark.astro';
+import { application } from '../../data/services';
+const s = application.sync;
+/** Left, top, width and height in percent of the screen. */
+const desk = { side: [2.5, 4, 16, 92], head: [21, 4, 76.5, 12], a: [21, 20, 24, 21], b: [47.25, 20, 24, 21], c: [73.5, 20, 24, 21], chart: [21, 45, 44, 51], list: [67.5, 45, 30, 51] } as const;
+const phone = { head: [6, 7, 88, 9], a: [6, 19, 42, 17], b: [52, 19, 42, 17], list: [6, 39, 88, 54] } as const;
+const at = (r: readonly number[]) => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
+const box = (r: readonly number[]) => { const [x, y, w, h] = r as [number, number, number, number]; return `M${x * 1.6} ${y}H${(x + w) * 1.6}V${y + h}H${x * 1.6}Z`; };
+const inner = ['M10 14H22M10 26H26M10 34H24M10 42H26', 'M40 10H76', 'M40 26H56M82 26H98M124 26H140', 'M40 88V80M50 88V70M60 88V76M70 88V62M80 88V68M90 88V56', 'M116 58H146M116 68H146M116 78H146M116 88H146'];
+const bars = [38, 62, 48, 82, 66, 94, 74];
+---
+
+<div class="yard" data-seq="builder">
+  <div class="rig" id="rig" aria-hidden="true">
+    <div class="screen">
+      <i class="pane"></i>
+      <svg class="lines" viewBox="0 0 160 100" preserveAspectRatio="none">{[...Object.values(desk).map(box), ...inner].map((d) => <path d={d} pathLength="1"></path>)}</svg>
+      <div class="block side" style={at(desk.side)}><b class="logo"></b><i></i><i></i><i></i><i></i></div>
+      <div class="block head" style={at(desk.head)}><span>{s.desk}</span><b class="dot"></b></div>
+      <div class="block num" style={at(desk.a)}><small>{s.done}</small><span>3</span></div>
+      <div class="block num" style={at(desk.b)}><small>{s.open}</small><span>1</span></div>
+      <div class="block num num--ring" style={at(desk.c)}><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"></circle><circle class="full" cx="20" cy="20" r="14" pathLength="100"></circle></svg></div>
+      <div class="block chart" style={at(desk.chart)}>{bars.map((b) => <i style={`height:${b}%`}></i>)}</div>
+      <div class="block list" style={at(desk.list)}>{s.items.map((item, i) => <p><b data-tick={i < 3 ? '' : undefined}></b><span>{item}</span></p>)}</div>
+      <i class="base"></i>
+    </div>
+    <div class="phone">
+      <div class="block head" style={at(phone.head)}><span>{s.phone}</span></div>
+      <div class="block num" style={at(phone.a)}><small>{s.done}</small><span>3</span></div>
+      <div class="block num" style={at(phone.b)}><small>{s.open}</small><span>1</span></div>
+      <div class="block list" style={at(phone.list)}>{s.items.map((item, i) => <p><b data-tick={i < 3 ? '' : undefined}></b><span>{item}</span></p>)}</div>
+    </div>
+  </div>
+  <Mark actor="zyren" class="watcher" enter="walk-right" ask={{ yaw: -30, look: '#rig' }} describe />
+  <p class="seq__note">{s.note}</p>
+</div>
+
+<style>
+  .yard { position: relative; height: 100%; }
+  .rig { --w: min(38vw, 84svh, 48rem); position: absolute; left: -2%; bottom: 22svh; width: var(--w); height: calc(var(--w) * 0.625); perspective: calc(var(--w) * 2.4); }
+  .screen { position: absolute; inset: 0; transform-style: preserve-3d; font-size: calc(var(--w) * 0.024); }
+  .pane { position: absolute; inset: 0; border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; background: linear-gradient(160deg, color-mix(in srgb, var(--turquoise) 13%, var(--black)), var(--black) 70%); box-shadow: inset 0 0 0 1.5px var(--line-strong), 0 0 6rem rgb(44 221 203 / 0.2); }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .lines path { fill: none; stroke: var(--turquoise-25); stroke-width: 0.45; stroke-dasharray: 1; }
+  .block { --d: 1; position: absolute; border-radius: 0.15em 0.8em 0.15em 0.8em; background: color-mix(in srgb, var(--turquoise) 17%, var(--black)); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--white); overflow: clip; }
+  .block > * { opacity: var(--d); }
+  .side { display: grid; align-content: start; gap: 1em; padding: 1.1em 1em; background: color-mix(in srgb, var(--turquoise) 32%, var(--black)); }
+  .side i { height: 0.5em; border-radius: 1em; background: var(--turquoise-50); transform-origin: 0 50%; transform: scaleX(var(--d)); }
+  .side i:nth-of-type(2) { width: 80%; } .side i:nth-of-type(3) { width: 92%; } .side i:nth-of-type(4) { width: 68%; }
+  .logo { width: 1.6em; height: 1.6em; border-radius: 0.15em 0.6em 0.15em 0.6em; background: var(--turquoise); margin-bottom: 0.6em; }
+  .head { display: flex; align-items: center; justify-content: space-between; padding: 0 1em; font-size: 1.15em; font-weight: var(--weight-strong); }
+  .dot { width: 1em; height: 1em; border-radius: 50%; background: var(--turquoise); }
+  .num { display: grid; align-content: space-between; padding: 0.7em 0.9em; }
+  .num small { font-size: 0.95em; color: var(--turquoise-25); } .num span { font-size: 2.6em; line-height: 1; font-weight: var(--weight-display); }
+  .num--ring { place-items: center; padding: 0; background: var(--turquoise); }
+  .num--ring svg { height: 78%; } .num--ring circle { fill: none; stroke: rgb(0 0 0 / 0.22); stroke-width: 6; } .num--ring .full { stroke: var(--black); stroke-dasharray: calc(var(--d) * 75) 100; rotate: -90deg; transform-origin: center; }
+  .chart { display: flex; align-items: end; gap: 6%; padding: 1em 1.1em; }
+  .chart i { flex: 1; border-radius: 0.15em 0.5em 0 0; background: linear-gradient(var(--turquoise), color-mix(in srgb, var(--turquoise) 40%, var(--black))); transform-origin: 50% 100%; transform: scaleY(var(--d)); opacity: 1; }
+  .chart i:nth-child(6) { background: var(--white); }
+  .list { display: grid; padding: 0.4em 0.9em; }
+  .list p { display: flex; align-items: center; gap: 0.7em; margin: 0; line-height: 1.1; border-bottom: 1px solid var(--line); }
+  .list p:last-child { border: 0; }
+  .list b { flex: none; width: 1.1em; height: 1.1em; border-radius: 0.1em 0.4em 0.1em 0.4em; box-shadow: inset 0 0 0 1.5px var(--turquoise); }
+  .list b[data-tick] { background: var(--turquoise) linear-gradient(var(--black), var(--black)) center / 45% 14% no-repeat; }
+  .base { position: absolute; left: -6%; right: -6%; top: 100%; height: 5.5%; border-radius: 0.1rem 0.1rem 1.4rem 1.4rem; background: linear-gradient(var(--white), color-mix(in srgb, var(--white) 45%, var(--black))); }
+  .phone { position: absolute; right: -14%; bottom: -10%; width: calc(var(--w) * 0.245); height: calc(var(--w) * 0.5); border-radius: calc(var(--w) * 0.03); background: var(--black); box-shadow: 0 0 0 calc(var(--w) * 0.008) color-mix(in srgb, var(--white) 88%, var(--black)), 0 0 4rem rgb(0 0 0 / 0.7), 0 0 5rem rgb(44 221 203 / 0.35); font-size: calc(var(--w) * 0.0205); }
+  .phone .num span { font-size: 2em; }
+  .watcher { position: absolute !important; right: -4%; width: 17%; bottom: 7svh; height: min(38svh, 25rem); }
+  .seq__note { position: absolute; left: 0; bottom: 5svh; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .yard { height: 52svh; }
+    .rig { --w: min(70vw, 48svh); left: var(--gutter); bottom: 14svh; }
+    .phone { right: -12%; }
+    .watcher { right: -2%; width: 22%; bottom: 0; height: 15svh; }
+    .seq__note { left: var(--gutter); bottom: 0; max-width: 60%; }
+  }
+  :global(html[data-motion='reduce']) .yard, :global(html:not(.js)) .yard { height: auto; min-height: 60svh; }
+  :global(html[data-motion='reduce']) .watcher, :global(html:not(.js)) .watcher { display: none; }
+</style>

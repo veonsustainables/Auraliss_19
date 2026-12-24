@@ -1,11 +1,13 @@
 /** DRAFT copy for the contact form. */
+import { products, services } from './catalogue';
+
 export const contact = {
   notice: 'This form is not connected yet. It checks your answers, but nothing is sent.',
   fields: {
     name: { label: 'Your name', error: 'Enter your name so we know who to reply to.' },
     email: { label: 'Email', error: 'Enter an email address, for example name@company.com.' },
     company: { label: 'Company', optional: 'optional' },
-    topic: { label: 'What is it about?', options: ['Factory Automation', 'Digital Twin', 'Ayam', 'Zyren', 'I am not sure yet'] },
+    topic: { label: 'What is it about?', options: [...services, ...products].map((o) => o.name as string).concat('I am not sure yet') },
     message: { label: 'What should we know?', error: 'Describe the machine or the problem in a sentence or two.' },
   },
   send: 'Send message',

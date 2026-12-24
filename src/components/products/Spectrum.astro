@@ -1,0 +1,37 @@
+---
+/** Nimolink: one trembling line passes a pane of light and comes out as the six movements it is made of. One of them does not belong. */
+import '../../styles/sequences.css';
+import Company from '../Company.astro';
+import { nimolink } from '../../data/products';
+import { FAN, joined, strand } from '../../lib/fan';
+const s = nimolink.spectrum;
+---
+
+<section class="seq spectrum" data-scene="silk" data-air='{"power":0.24,"silk":0.45}' data-seq="spectrum" data-mood="spectrum">
+  <div class="seq__hold">
+    <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
+    <div class="scope">
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+        <path class="trace trace--strong" data-sum d={joined(0, 1)}></path>
+        {FAN.map((_, i) => <path class:list={['trace', { odd: i === 4 }]} data-strand={i} d={strand(i, 0, 1)}></path>)}
+      </svg>
+      <i class="pane" aria-hidden="true"></i>
+      <p class="odd-name">{s.odd}</p>
+    </div>
+    <p class="seq__note">{s.note}</p>
+    <Company who="ayam" from="left" at="left: 0; bottom: 7svh; width: 13vw; height: 22svh" small="top: auto; bottom: 1svh; left: 0; height: 12svh" ayam={{ yaw: 34, look: '.odd-name' }} />
+  </div>
+</section>
+
+<style>
+  .spectrum { height: 300svh; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
+  .head .lead { max-width: 30rem; }
+  .scope { position: relative; height: 46svh; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  .odd { stroke: var(--white); stroke-width: 2.75; filter: drop-shadow(0 0 0.5rem rgb(255 255 255 / 0.6)); }
+  .pane { position: absolute; left: 40%; top: -4%; bottom: -4%; width: 2.6%; border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; background: linear-gradient(100deg, rgb(44 221 203 / 0.1), rgb(44 221 203 / 0.5) 48%, rgb(255 255 255 / 0.85) 52%, rgb(44 221 203 / 0.16)); box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 4rem rgb(44 221 203 / 0.45); transform: skewY(-6deg); }
+  .odd-name { position: absolute; right: 0; top: 74.5%; padding: 0.35em 0.8em; border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; background: var(--white); color: var(--black); font-weight: var(--weight-strong); }
+  .seq__note { justify-self: end; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .spectrum { height: 220svh; } .scope { height: 38svh; } .odd-name { font-size: var(--size-small); } }
+</style>

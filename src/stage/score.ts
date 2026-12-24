@@ -2,7 +2,7 @@
  * The link between pages and the stage. Pages describe what they want in plain values, the stage reads them.
  * Nothing here loads Three.js, so pages work the same when the stage is off.
  */
-export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'kiln' | 'murmur';
+export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'goods' | 'veil' | 'kiln' | 'murmur';
 
 /** What a scene asks of an actor. Every value eases toward its target, so it can change at any time. */
 export interface Direction {
@@ -10,6 +10,8 @@ export interface Direction {
   yaw?: number;
   /** Metres from the middle of the mark. */
   x?: number; y?: number; z?: number;
+  /** Characters: walk to stand under this element. A selector. */
+  to?: string;
   /** A selector, or "cursor", "other" (the other character) or "ahead". */
   look?: string;
   /** Brings the actor closer. 1 is the size of the mark. The face stays in the middle of the mark. */
@@ -32,13 +34,23 @@ export interface Direction {
   scan?: number;
   /** 1: the motor and its twin share one place. Each is shown on its own side of the sheet. */
   split?: number;
+  /** Motor: 0 to 1, the sensor comes down and closes around it. */
+  clamp?: number;
   step?: number; speed?: number; shape?: number; focus?: number; strain?: number;
 }
 
-const live = new Map<ActorName, Direction>();
-/** Directions on top of what the mark asks for. They are forgotten when the page changes. */
-export const direct = (who: ActorName, direction: Direction) => { live.set(who, { ...live.get(who), ...direction }); };
-export const directionOf = (who: ActorName) => live.get(who);
+const live = new Map<ActorName, Direction>(), scenes = new Map<ActorName, { by: object; direction: Direction }>();
+/**
+ * Directions on top of what the mark asks for. They are forgotten when the page changes.
+ * With `by` they belong to one scene: the next scene starts afresh, and `release` gives the actor back to its mark.
+ */
+export const direct = (who: ActorName, direction: Direction, by?: object) => {
+  if (!by) { live.set(who, { ...live.get(who), ...direction }); return; }
+  const old = scenes.get(who);
+  scenes.set(who, { by, direction: { ...(old?.by === by ? old.direction : null), ...direction } });
+};
+export const release = (who: ActorName, by: object) => { if (scenes.get(who)?.by === by) scenes.delete(who); };
+export const directionOf = (who: ActorName): Direction => ({ ...live.get(who), ...scenes.get(who)?.direction });
 
 /** Short performances: blink, nod, spin and any expression for both, hop and wobble for Ayam, flare and ruffle for Zyren. */
 type Cue = { who: ActorName; act: string };
@@ -49,6 +61,9 @@ export const takeCue = (who: ActorName) => { const i = cues.findIndex((c) => c.w
 /** `dark` sinks the light while a page changes. */
 export const mood = { dark: 0 };
 
+/** Where Eidos sees each thing, in pixels of the window. The stage writes it, the page draws the boxes. */
+export const seen: { x: number; y: number; w: number; h: number }[] = [];
+
 let watched: Element | null = null;
 /** The characters look at this element before anything else. Used by the contact form. */
 export const watch = (el: Element | null) => { watched = el; };
@@ -56,6 +71,7 @@ export const watching = () => watched;
 
 export function resetScore() {
   live.clear();
+  scenes.clear();
   cues.length = 0;
   watched = null;
 }

@@ -1,0 +1,70 @@
+---
+/** Eidos: a frame travels over a few things on a floor. Where it stops, a box closes and gets a name. The things are on the stage, the boxes are here. */
+import { link } from '../../lib/link';
+import '../../styles/sequences.css';
+import Mark from '../Mark.astro';
+import { eidos as e } from '../../data/products';
+import { pages } from '../../data/pages';
+/** Where each thing is in the still picture, in hundredths: left, top, width, height. Used only without motion. */
+const still = [[0, 41.2, 19.6, 47.9], [23.1, 65, 20.5, 32.4], [27.6, 45, 11.8, 21.6], [41.6, 81.6, 12.6, 18.4], [49.5, 20.6, 12, 69.6], [70.3, 0, 11.4, 91.5], [84.2, 52.2, 15.8, 43.4]];
+---
+
+<section class="seq detect" data-scene="studio" data-air='{"auraX":0.12,"auraY":0,"auraR":0.34,"power":0.6}' data-seq="detect">
+  <div class="seq__hold">
+    <div class="captions">
+      <div data-active>
+        <h1 class="name-big" data-reveal>{pages.eidos.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.eidos.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
+      </div>
+      {e.steps.map((s) => <div data-mood={s.mood}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
+    </div>
+    <p class="count" aria-hidden="true"><b data-count>7</b> of 7 found</p>
+    <div class="scene">
+      <Mark actor="goods" class="goods" ask={{ yaw: -4, step: 7 }} describe />
+      <Mark actor="zyren" class="watcher" enter="walk-right" ask={{ yaw: -34, look: '.finder' }} describe />
+      <ol class="boxes">{e.things.map((t, i) => <li style={`left:${still[i]![0]}%;top:${still[i]![1]}%;width:${still[i]![2]}%;height:${still[i]![3]}%`} data-on><span>{t}</span></li>)}</ol>
+      <i class="finder" aria-hidden="true"><b></b></i>
+    </div>
+    <p class="seq__note">{e.note}</p>
+  </div>
+</section>
+
+<style>
+  .detect { height: 480svh; }
+  .seq__hold { align-content: space-between; grid-template-rows: minmax(0, 1fr) auto; padding-top: calc(var(--header-h) + 3svh); padding-bottom: 3svh; }
+  .captions { max-width: 38rem; align-self: start; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
+  .count { position: absolute; right: 0; top: calc(var(--header-h) + 4svh); font-size: var(--size-body); color: var(--text-soft); }
+  .count b { font-size: var(--size-title); font-weight: 100; color: var(--turquoise); font-variant-numeric: tabular-nums; }
+  .scene { position: absolute; inset: 0; pointer-events: none; }
+  .goods { position: absolute !important; left: 0; width: 84%; bottom: 13svh; height: min(46svh, 34rem); }
+  .watcher { position: absolute !important; right: -1%; width: 14%; bottom: 12svh; height: 34svh; }
+  li, .finder { position: absolute; }
+  li { border: 1.5px solid var(--turquoise); border-radius: 0.15rem 0.7rem 0.15rem 0.7rem; box-shadow: 0 0 1.6rem rgb(44 221 203 / 0.3), inset 0 0 1.6rem rgb(44 221 203 / 0.12); }
+  li:not([data-on]) { visibility: hidden; }
+  li span { position: absolute; left: -1.5px; bottom: 100%; padding: 0.15em 0.6em; border-radius: 0.15rem 0.6rem 0 0; background: var(--turquoise); color: var(--black); font-size: var(--size-small); font-weight: var(--weight-strong); white-space: nowrap; }
+  /* The hard hat stands on the crate, so the name of the crate hangs below. */
+  li:nth-child(2) span, li:nth-child(4) span { bottom: auto; top: 100%; border-radius: 0 0 0.6rem 0.15rem; }
+  .finder { --c: var(--white); background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 1.6rem 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 1.6rem, linear-gradient(var(--c), var(--c)) 100% 0 / 1.6rem 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 1.6rem,
+    linear-gradient(var(--c), var(--c)) 0 100% / 1.6rem 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 1.6rem, linear-gradient(var(--c), var(--c)) 100% 100% / 1.6rem 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 1.6rem; background-repeat: no-repeat; opacity: 0; }
+  /* A soft sheet of light inside the frame. */
+  .finder b { position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(44 221 203 / 0.28) 49%, rgb(255 255 255 / 0.55) 50%, transparent 51%) 0 0 / 100% 200%; }
+  html:not([data-motion='reduce']) [data-alive] .finder b { animation: scan 1.6s ease-in-out infinite alternate; }
+  @keyframes scan { from { background-position: 0 100%; } to { background-position: 0 0; } }
+  .seq__note { align-self: end; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .detect { height: 380svh; }
+    .goods { width: 100%; bottom: 20svh; height: 34svh; }
+    .watcher { width: 28%; right: 0; bottom: 3svh; height: 15svh; }
+    .seq__note { max-width: 62%; }
+    .count { top: auto; bottom: 7svh; right: auto; left: 0; }
+    li span { font-size: 0.75rem; padding: 0.1em 0.45em; }
+    .finder { background-size: 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem; }
+    .captions .lead { font-size: var(--size-body); }
+  }
+  :global(html[data-motion='reduce']) .scene, :global(html:not(.js)) .scene { position: relative; inset: auto; aspect-ratio: 2.92; width: min(100%, 70rem); margin-top: var(--s5); }
+  :global(html[data-motion='reduce']) .goods, :global(html:not(.js)) .goods { inset: 0; width: 100%; height: 100%; }
+  :global(html[data-motion='reduce']) :is(.count, .watcher, .finder), :global(html:not(.js)) :is(.count, .watcher, .finder) { display: none; }
+</style>

@@ -1,4 +1,4 @@
-/** DRAFT copy for the top of each page. Replace any line freely. The Factory Automation headline has three options, in src/data/factory.ts. */
+/** DRAFT copy for the top of each page. Replace any line freely. The headline of Automation as a Service has three options, in src/data/factory.ts. */
 import { headline } from './factory';
 
 export interface PageCopy {
@@ -18,23 +18,28 @@ export const pages = define({
   },
   services: {
     title: 'Services',
-    headline: 'One factory, two ways to improve it',
-    summary: 'See your machines live on your phone, or copy them into software and test changes there first.',
+    headline: 'One factory, three ways to improve it',
+    summary: 'See your machines live, put the wiring in order, and get the app your work is missing.',
   },
-  factoryAutomation: {
-    title: 'Factory Automation',
+  automation: {
+    title: 'Automation as a Service',
     headline,
     summary: 'We fit sensors to your machines and send what they read to a mobile app and a web dashboard. Nothing is replaced.',
   },
-  digitalTwin: {
-    title: 'Digital Twin',
-    headline: 'Try it on the twin before the machine',
-    summary: 'A digital twin is a copy of your equipment, fed by its live data. Change it, break it and learn from it safely.',
+  electrical: {
+    title: 'Electrical and Instrumentation',
+    headline: 'Power and signals, in good order',
+    summary: 'Drawings, panels, cables and instruments, so that every signal arrives and every gauge can be believed.',
+  },
+  application: {
+    title: 'Application as a Service',
+    headline: 'The app your work is missing',
+    summary: 'We build it around the way you do things, for the web and for the phone, and we keep it up to date.',
   },
   products: {
     title: 'Products',
-    headline: 'Two minds on your floor',
-    summary: 'Made to work as a pair. One is built for the machines, the other for the overview.',
+    headline: 'Six products for one floor',
+    summary: 'Two minds, a sensor, a pair of eyes and a twin. One more is still under its cover.',
   },
   ayam: {
     title: 'Ayam',
@@ -44,7 +49,27 @@ export const pages = define({
   zyren: {
     title: 'Zyren',
     headline: 'Zyren',
-    summary: 'Super Admin. She hovers above the detail, keeps the whole floor in view, and helps you decide.',
+    summary: 'Super Admin. She keeps the whole floor in view, holds the options side by side, and helps you decide.',
+  },
+  nimolink: {
+    title: 'Nimolink',
+    headline: 'Nimolink',
+    summary: 'A motor sensor. It holds on to the motor and listens, so that you hear a change before it becomes a fault.',
+  },
+  eidos: {
+    title: 'Eidos',
+    headline: 'Eidos',
+    summary: 'Computer vision. It looks through a camera, finds what is in the picture, and marks where it is.',
+  },
+  guardian: {
+    title: 'Guardian',
+    headline: 'Guardian',
+    summary: 'Placeholder: what Guardian does goes here.',
+  },
+  auraflow: {
+    title: 'Auraflow',
+    headline: 'Auraflow',
+    summary: 'A digital twin: a copy of your equipment, fed by its live data. Change it, break it and learn from it safely.',
   },
   agents: {
     title: 'Agents',

@@ -10,6 +10,7 @@ const SLEEP = 30, /** Screens per second. */ RUSH = 5.5;
 
 export function company(page: string) {
   const marks = [...document.querySelectorAll<HTMLElement>('[data-mood]')], stop = new AbortController(), on = { signal: stop.signal, passive: true };
+  let frames = 0;
   let now: HTMLElement | null | undefined, wore = false, quiet = 0, asleep = false, last = scrollY, speed = 0, rested = 0;
 
   const show = () => {
@@ -33,10 +34,11 @@ export function company(page: string) {
 
   const tick = (_t: number, ms: number) => {
     const dt = Math.min(0.1, ms / 1000), H = innerHeight, moved = scrollY - last;
-    if (moved || now === undefined) {
+    // Words that take turns in one place change a moment after the scroll, so there is a look now and then too.
+    if (moved || now === undefined || ++frames % 12 === 0) {
       last = scrollY;
       let next: HTMLElement | null = null;
-      for (const el of marks) { const r = el.getBoundingClientRect(); if (r.height && r.top < H * 0.62) next = el; }
+      for (const el of marks) { if (el.closest('.captions > :not([data-active])')) continue; const r = el.getBoundingClientRect(); if (r.height && r.top < H * 0.62) next = el; }
       if (next !== now) {
         if (now && moodOf(page, now.dataset.mood!).outfit === 'sunglasses') wore = true;
         now = next;

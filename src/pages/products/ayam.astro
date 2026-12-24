@@ -2,7 +2,9 @@
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
 import Closing from '../../components/Closing.astro';
+import Company from '../../components/Company.astro';
 import Mark from '../../components/Mark.astro';
+import Turntable from '../../components/products/Turntable.astro';
 import Measure from '../../components/seq/Measure.astro';
 import PartsTree from '../../components/seq/PartsTree.astro';
 import { pages } from '../../data/pages';
@@ -10,20 +12,20 @@ import { ayam } from '../../data/products';
 ---
 
 <Base title={pages.ayam.title} description={pages.ayam.summary} page="ayam" draft="src/data/pages.ts and src/data/products.ts">
-  <!-- One continuous shot. It walks in with the title and stays while the words go by. -->
+  <!-- One continuous shot: an empty turntable, and then Ayam on it. He turns once around himself from heading to heading. -->
   <section class="shot" data-scene="studio">
-    <div class="shot__view"><div class="shot__hold" data-hold><Mark actor="ayam" class="star" enter="walk-right" ask={{ yaw: -30, pose: 'cross', pace: 0.9 }} describe /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold><Turntable /></div></div>
     <div class="shot__text" data-steps>
-      <div data-cue='{"ayam":{"yaw":-30,"zoom":1,"sit":0,"crouch":0,"pose":"cross","look":"cursor"}}'>
-        <h1 class="name" data-reveal>{pages.ayam.headline}</h1>
+      <div data-cue="{}">
+        <h1 class="name-big" data-reveal>{pages.ayam.headline}</h1>
         <p class="lead" data-rise="0.4">{pages.ayam.summary}</p>
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/zyren')}>Meet Zyren</a></div>
       </div>
-      {ayam.steps.map((step) => <div class="step" data-cue={JSON.stringify(step.cue)}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
+      {ayam.steps.map((step) => <div class="step" data-cue="{}" data-mood={step.mood}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
     </div>
   </section>
 
-  <section class="section open" data-scene="hall" data-cue-once='{"motor":{"apart":1,"yaw":-20}}'>
+  <section class="section open" data-scene="hall" data-mood="open" data-cue-once='{"motor":{"apart":1,"yaw":-20}}'>
     <div class="head"><h2 class="title" data-reveal>{ayam.openTitle}</h2><p class="lead" data-rise>{ayam.openText}</p></div>
     <Mark actor="motor" class="machine" ask={{ yaw: -30, speed: 0.35 }} describe />
     <ul class="parts" data-parts data-rise="children">
@@ -33,7 +35,8 @@ import { ayam } from '../../data/products';
 
   <Measure />
 
-  <section class="section" data-ground="light" data-scene="day">
+  <section class="section" data-ground="light" data-scene="day" data-mood="does">
+    <Company who="zyren" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" zyren={{ open: 0.6 }} describe />
     <h2 class="title" data-reveal>{ayam.doesTitle}</h2>
     <dl class="rows does" data-rise="children">{ayam.does.map((d) => <div><dt>{d.name}</dt><dd>{d.text}</dd></div>)}</dl>
   </section>
@@ -44,9 +47,6 @@ import { ayam } from '../../data/products';
 </Base>
 
 <style>
-  .shot__hold { display: grid; align-items: end; padding-bottom: 13svh; }
-  .star { height: min(80svh, 62rem); }
-  .name { font-size: min(calc(var(--size-hero) * 1.35), 24svh); line-height: 0.9; letter-spacing: -0.05em; margin-left: -0.05em; }
   .open { display: grid; gap: var(--s5); }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
   .machine { height: min(58svh, 44rem); }
@@ -58,9 +58,6 @@ import { ayam } from '../../data/products';
   .parts [aria-pressed='true'] b { color: var(--turquoise); }
   .does { margin-top: var(--s6); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .shot__hold { align-items: start; padding: calc(var(--header-h) + 2svh) 0 0; }
-    .star { height: 43svh; margin: 0 calc(var(--gutter) * -1); }
-    .name { font-size: min(26vw, 13svh); }
     .machine { height: 34svh; margin: 0 calc(var(--gutter) * -1); }
     .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }

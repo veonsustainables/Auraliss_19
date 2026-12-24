@@ -85,8 +85,8 @@ export class AyamActor extends Living {
 
   protected arrive(how: string, view: View) {
     const ask = this.ask, side = view.quick && how !== 'wait' ? 0 : how.endsWith('left') ? -1 : how.endsWith('right') ? 1 : 0;
-    Object.assign(this.at, { x: (ask.x ?? 0) + side * 1.25, z: ask.z ?? 0, yaw: side ? -side * 0.8 : this.facing(ask) });
-    Object.assign(this.goal, { x: ask.x ?? 0, z: ask.z ?? 0, yaw: this.facing(ask) });
+    Object.assign(this.at, { x: this.aim(ask) + side * 1.25, z: ask.z ?? 0, yaw: side ? -side * 0.8 : this.facing(ask) });
+    Object.assign(this.goal, { x: this.aim(ask), z: ask.z ?? 0, yaw: this.facing(ask) });
     this.velocity.set(0, 0, 0);
     this.before.set(0, 0, 0);
     this.hop.state = 'none';
@@ -172,7 +172,7 @@ export class AyamActor extends Living {
     if (ask.face === 'sleepy') o.what = 'rest';
     else if (alive && !ask.still) this.idle(t);
     const reading = ask.pose === 'read' || ask.pose === 'check' || o.what === 'read';
-    if (this.here > 0.3) Object.assign(this.goal, { x: (ask.x ?? 0) + (o.what === 'step' ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: clamp(ask.pace ?? 1, 0.7, 1.3) });
+    if (this.here > 0.3) Object.assign(this.goal, { x: this.aim(ask) + (o.what === 'step' && !ask.to ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: clamp(ask.pace ?? 1, 0.7, 1.3) });
     // Back at the top of the page he bounces out the way he came.
     if (this.leaving) Object.assign(this.goal, { x: this.outside, yaw: Math.sign(this.outside) * 0.7, pace: 1.3 });
     const far = this.here > 0.3 ? this.travel(dt, t) : 0, hopping = this.hop.state !== 'none';

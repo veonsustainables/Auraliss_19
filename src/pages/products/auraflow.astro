@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Company from '../../components/Company.astro';
+import Flow from '../../components/products/Flow.astro';
+import InStep from '../../components/seq/InStep.astro';
+import Futures from '../../components/seq/Futures.astro';
+import { pages } from '../../data/pages';
+import { twin } from '../../data/services';
+---
+
+<Base title={pages.auraflow.title} description={pages.auraflow.summary} page="auraflow" draft="src/data/pages.ts and src/data/services.ts">
+  <Flow />
+
+  <section class="section" data-ground="light" data-scene="day" data-mood="tests">
+    <Company who="zyren" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" describe />
+    <h2 class="title" data-reveal>{twin.testTitle}</h2>
+    <dl class="rows list" data-rise="children">{twin.tests.map((t) => <div><dt>{t.name}</dt><dd>{t.text}</dd></div>)}</dl>
+  </section>
+
+  <InStep />
+  <Futures />
+
+  <Closing {...twin.call} href='/contact' />
+</Base>
+
+<style>
+  .list { margin-top: var(--s6); }
+</style>

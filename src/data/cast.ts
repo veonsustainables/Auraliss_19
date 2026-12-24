@@ -50,6 +50,26 @@ export const sections: Record<string, Record<string, Entry>> = {
   post: { text: 'explain', next: 'people' },
   contact: { form: 'farewell' },
   missing: {},
+
+  products: { arrivals: 'reveal', all: 'wow', ayam: 'reveal', zyren: 'reveal', pair: 'problem', noise: { kind: 'problem', ayam: 'surprised' }, order: 'explain', repairs: 'decide', talk: { kind: 'problem', ayam: 'serious' }, orbits: 'people' },
+  ayam: {
+    looks: { kind: 'engineering', outfit: 'none' }, wonders: 'problem', works: { kind: 'engineering', ayam: 'serious' }, knows: { kind: 'reveal', ayam: 'proud' },
+    open: 'engineering', measure: { kind: 'explain' }, does: { kind: 'reveal', ayam: 'happy' }, tree: { kind: 'engineering', outfit: 'none' },
+  },
+  zyren: { walk: 'decide', day: 'explain', dial: 'explain', rule: { kind: 'alert', first: {} }, gates: 'decide' },
+  nimolink: { clamp: 'engineering', waves: { kind: 'reveal', ayam: 'focused' }, hears: 'explain', spectrum: { kind: 'research', ayam: 'puzzled', outfit: 'none' }, goes: 'people' },
+  eidos: { scan: 'research', found: 'reveal', asks: { kind: 'problem' }, edges: 'research' },
+  /** A placeholder. They are curious, because nobody has told them either. */
+  guardian: { covered: { kind: 'reveal', ayam: 'puzzled', zyren: 'thinking' }, facts: { kind: 'problem' } },
+  auraflow: { flow: 'research', push: { kind: 'alert' }, tests: { kind: 'reveal', ayam: 'happy' }, instep: 'explain', futures: 'decide' },
+
+  services: { automation: { kind: 'engineering', outfit: 'none' }, electrical: 'engineering', application: { kind: 'explain' }, layers: 'explain', first: 'problem', line: 'compare' },
+  automation: {
+    machine: { kind: 'engineering', outfit: 'none' }, sensors: 'engineering', hardware: 'engineering', software: 'explain', screens: { kind: 'reveal' },
+    connect: 'explain', signatures: { kind: 'engineering', outfit: 'none' }, views: { kind: 'reveal', ayam: 'happy' }, project: 'explain', alert: 'alert',
+  },
+  electrical: { drawing: 'explain', panel: 'engineering', gauges: { kind: 'engineering' }, care: { kind: 'engineering', outfit: 'none' }, tangle: 'compare' },
+  application: { lines: 'explain', blocks: 'explain', data: { kind: 'reveal' }, both: { kind: 'decide' }, can: 'people', sync: { kind: 'reveal', ayam: 'happy' } },
 };
 
 /** The mood of a heading. Everything unknown is a friendly welcome. */

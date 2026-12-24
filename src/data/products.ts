@@ -1,23 +1,27 @@
-/** DRAFT copy for the Products pages. Replace any line freely. */
+/** DRAFT copy for the Products pages. Replace any line freely. Names, short texts and addresses are in src/data/catalogue.ts. */
 
 export const products = {
-  ayam: { name: 'Ayam', role: 'AI Super Engineer', text: 'He leads the engineering. He reads the live data from your machines, walks over to the one that worries him, and looks until he knows why.', href: '/products/ayam', label: 'Meet Ayam' },
+  ayam: { name: 'Ayam', role: 'AI Super Engineer', text: 'He leads the engineering. He reads the live data from your machines, goes to the one that worries him, and looks until he knows why.', href: '/products/ayam', label: 'Meet Ayam' },
   zyren: { name: 'Zyren', role: 'Super Admin', text: 'She sees every station at once. She keeps the plan in order, weighs what could be done, and tells you what she would choose.', href: '/products/zyren', label: 'Meet Zyren' },
+  /** The six arrive one after the other. */
+  arrivals: { title: 'One after the other, they step into the light', together: 'There they are', choose: 'Choose one to see it up close.' },
   pairTitle: 'Same moment, two points of view',
   /** Scrolling or pointing at a line makes both characters act it out. */
   pair: [
-    { task: 'A machine makes a new noise', ayam: 'Ayam looks for the part that causes it.', zyren: 'Zyren checks what it would delay.', cue: { ayam: { crouch: 1, yaw: 35, look: 'ahead', sit: 0 }, zyren: { open: 0.5, pitch: 10, look: 'other', zoom: 1 } } },
-    { task: 'An order changes', ayam: 'Ayam works out the new settings.', zyren: 'Zyren moves the plan around it.', cue: { ayam: { crouch: 0, sit: 0, pose: 'read', yaw: -16, look: 'ahead' }, zyren: { open: 1, pitch: 0, look: 'ahead', zoom: 0.82 } } },
-    { task: 'Two repairs are due at once', ayam: 'Ayam says how long each one takes.', zyren: 'Zyren recommends which goes first.', cue: { ayam: { crouch: 0, sit: 0, pose: 'cross', yaw: -20, look: 'cursor', act: 'nod' }, zyren: { open: 0, pitch: 4, look: 'cursor', zoom: 1, act: 'nod' } } },
+    { task: 'A machine makes a new noise', ayam: 'Ayam looks for the part that causes it.', zyren: 'Zyren checks what it would delay.', cue: { ayam: { yaw: 35, look: 'ahead', pose: 'stand', act: 'surprised' }, zyren: { pose: 'read', look: 'other' } } },
+    { task: 'An order changes', ayam: 'Ayam works out the new settings.', zyren: 'Zyren moves the plan around it.', cue: { ayam: { pose: 'read', yaw: -16, look: 'ahead' }, zyren: { pose: 'point', look: 'ahead' } } },
+    { task: 'Two repairs are due at once', ayam: 'Ayam says how long each one takes.', zyren: 'Zyren recommends which goes first.', cue: { ayam: { pose: 'cross', yaw: -20, look: 'cursor', act: 'nod' }, zyren: { pose: 'cross', look: 'cursor', act: 'nod' } } },
   ],
-  call: { title: 'They work best as a pair', text: 'Tell us about your floor, and we will show you where each one helps.', label: 'Talk to us' },
+  call: { title: 'Which one would you put to work first?', text: 'Tell us about your floor, and we will show you where each one helps.', label: 'Talk to us' },
 };
 
 export const ayam = {
+  /** He turns once around himself between two headings, and his face changes while his back is turned. The faces are in src/data/cast.ts. */
   steps: [
-    { title: 'He looks before he touches', text: 'Two sharp eyes take in heat, wear and movement. The ears turn toward whatever the eye cannot see.', cue: { ayam: { zoom: 2.1, yaw: -30, look: 'cursor', pose: 'cross', sit: 0, crouch: 0, act: 'blink' } } },
-    { title: 'He gets down to the problem', text: 'He goes where the fault is: over cables, between machines, close to the floor.', cue: { ayam: { zoom: 1, crouch: 1, yaw: -64, look: 'ahead', sit: 0 } } },
-    { title: 'Then he sits and thinks', text: 'He compares what he found with every repair he has seen, and comes back with one answer and the reason for it.', cue: { ayam: { zoom: 1, crouch: 0, sit: 1, yaw: -22, look: 'cursor' } } },
+    { mood: 'looks', title: 'He looks before he touches', text: 'Two dark eyes follow heat, wear and movement. He reads the live data first, and only then comes closer.' },
+    { mood: 'wonders', title: 'Something does not add up', text: 'When a reading does not fit, he goes around the machine and looks at it from every side.' },
+    { mood: 'works', title: 'He gets down to the cause', text: 'He compares what he found with every repair he has seen. The hard hat stays on until he is sure.' },
+    { mood: 'knows', title: 'And then he knows', text: 'He comes back with one answer, and with the reason for it.' },
   ],
   openTitle: 'Show him a machine, and he opens it up',
   openText: 'Point at a part to see what it is for.',
@@ -42,11 +46,14 @@ export const ayam = {
 };
 
 export const zyren = {
-  steps: [
-    { title: 'Admin', text: 'Wings folded, everything in its place. She keeps the plan, the people and the machines in order, and notices when one of them drifts.', cue: { zyren: { open: 0, yaw: -22, pitch: 0, x: 0, look: 'ahead', zoom: 1, light: 0.9 } } },
-    { title: 'Advisor', text: 'When something has to change, she opens up. Each option is held beside the others, with what it would cost and what it would save.', cue: { zyren: { open: 1, yaw: 0, pitch: -3, look: 'cursor', zoom: 0.7, x: -0.17, light: 1.2 } } },
-    { title: 'Decision', text: 'Then she closes in on one of them, tells you why, and waits. Nothing moves until you say yes.', cue: { zyren: { open: 0, x: -0.14, yaw: -8, pitch: 7, look: 'cursor', zoom: 1.42, light: 1.7, act: 'nod' } } },
-  ],
+  /** She walks from one point to the next. `side` are the options she passes by. */
+  walk: {
+    title: 'Walk through a decision with her',
+    text: 'Nothing is decided in one jump. She goes from point to point, and each one lights up when she stands on it.',
+    points: ['A reading changes', 'What could it be?', 'What can we do?', 'What does it cost?', 'Her recommendation', 'Your yes'],
+    chosen: 'Check it today', side: ['Keep watching', 'Plan a repair'],
+    note: 'An example, written by us.',
+  },
   dayTitle: 'What she keeps an eye on',
   day: [
     { name: 'The plan', text: 'What should be running, and what is.' },
@@ -57,4 +64,57 @@ export const zyren = {
   ruleTitle: 'Nothing happens without you',
   rule: 'Zyren explains every recommendation, and waits for a person to say yes.',
   call: { title: 'She has the overview. He has the tools.', text: 'Meet the other half of the pair.', label: 'Meet Ayam', href: '/products/ayam' },
+};
+
+export const nimolink = {
+  steps: [
+    { mood: 'clamp', title: 'It clamps on', text: 'Two arms close around the motor. A ring of light says that it is listening.' },
+    { mood: 'waves', title: 'And the motor starts to talk', text: 'Vibration, temperature and current rise out of the noise, each on a line of its own.' },
+  ],
+  waves: [{ kind: 'vibration', name: 'Vibration' }, { kind: 'temperature', name: 'Temperature' }, { kind: 'current', name: 'Current' }],
+  note: 'Illustrative signals.',
+  hearsTitle: 'What it listens to',
+  hears: [
+    { name: 'Vibration', text: 'How much the motor shakes, and in which rhythm.' },
+    { name: 'Temperature', text: 'How warm it runs, and whether that is changing.' },
+    { name: 'Current', text: 'How hard it has to work.' },
+  ],
+  spectrum: { title: 'What a vibration is made of', text: 'One trembling line is many small movements at once. Pulled apart, the one that does not belong stands out.', odd: 'This one is new', note: 'Illustrative.' },
+  goesTitle: 'Where its readings go',
+  goes: [
+    { name: 'Automation as a Service', text: 'puts them on your phone and in your browser.', href: '/services/automation' },
+    { name: 'Auraflow', text: 'keeps the digital twin in step with the motor.', href: '/products/auraflow' },
+    { name: 'Ayam', text: 'reads them, and looks for the cause.', href: '/products/ayam' },
+  ],
+  call: { title: 'Which motor would you like to hear?', text: 'Tell us where it stands and what it drives.', label: 'Talk to us' },
+};
+
+export const eidos = {
+  steps: [
+    { mood: 'scan', title: 'It scans, and it finds', text: 'The frame moves across the picture. Where it recognises something, a box closes around it.' },
+    { mood: 'found', title: 'Now everything has a name', text: 'What was a picture has become a list, and a list can be counted, compared and searched.' },
+  ],
+  /** In the order of the things in src/stage/machines/goods.ts. */
+  things: ['Gear', 'Crate', 'Hard hat', 'Bolt', 'Valve', 'Gauge', 'Bearing'],
+  note: 'An example scene. The boxes are drawn by us.',
+  edges: { title: 'It starts with edges', text: 'To a camera, everything begins as small lines of light and dark. Together they become a shape, and the shape gets a name.', name: 'Valve' },
+  asksTitle: 'Three questions for every picture',
+  asks: [
+    { name: 'What is it?', text: 'It tells one thing from another.' },
+    { name: 'Where is it?', text: 'It marks the place in the picture.' },
+    { name: 'How many are there?', text: 'It counts what it has found.' },
+  ],
+  call: { title: 'What should it keep an eye on?', text: 'Tell us what you would like a camera to notice.', label: 'Talk to us' },
+};
+
+/** Everything here waits for a real description. Please do not fill it with guesses. */
+export const guardian = {
+  steps: [{ mood: 'covered', title: 'Still under its cover', text: 'Placeholder: one sentence that says what Guardian is. Until it is here, we would rather show nothing than guess.' }],
+  factsTitle: 'What will stand here',
+  facts: [
+    { name: 'What it does', text: 'Placeholder: to be described' },
+    { name: 'Who it is for', text: 'Placeholder: to be described' },
+    { name: 'What it works with', text: 'Placeholder: to be described' },
+  ],
+  call: { title: 'Would you like to know when it is ready?', text: 'Leave us a line, and we will write to you.', label: 'Talk to us' },
 };

@@ -94,6 +94,11 @@ export abstract class Living extends Actor {
     const dy = air.auraY * H - (this.floor + this.height * this.scale * 0.6), lean = clamp((air.auraX * W * 0.5 - this.spot.x) / (W * 0.5), -1, 1);
     u.uFrom.value.set(0.86 + lean * 0.12, 0.26 + clamp(dy / H) * 0.2, -0.42).normalize();
   }
+  /** Where to stand, in metres from the middle of the mark. */
+  protected aim(ask: Direction) {
+    const r = ask.to ? document.querySelector(ask.to)?.getBoundingClientRect() : null;
+    return r?.width ? (r.left + r.width / 2 - innerWidth / 2 - this.spot.x) / this.scale : (ask.x ?? 0);
+  }
   /** After the pose is set: the motes take their places on it, once. */
   protected end() {
     const b = this.body3;

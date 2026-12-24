@@ -1,5 +1,5 @@
 /**
- * DRAFT copy for Factory Automation: sensors on machines a factory already has, hardware that reads them, software, phone and web.
+ * DRAFT copy for Automation as a Service: sensors on machines a factory already has, hardware that reads them, software, phone and web.
  * The system reads data. It never controls or replaces a machine, so please keep new lines that way too.
  */
 

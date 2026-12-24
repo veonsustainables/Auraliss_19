@@ -6,14 +6,14 @@ export const about = {
 };
 
 export const work = {
-  automation: { title: 'Factory Automation', text: 'We fit sensors to the machines you already have. Their data arrives live, in an app on your phone and a dashboard in your browser.', href: '/services/factory-automation', label: 'See Factory Automation' },
-  twin: { title: 'Digital Twin', text: 'A working copy of your equipment. Change it, push it and break it, while the real one keeps running.', href: '/services/digital-twin', label: 'See Digital Twin' },
+  automation: { title: 'Automation as a Service', text: 'We fit sensors to the machines you already have. Their data arrives live, in an app on your phone and a dashboard in your browser.', href: '/services/automation', label: 'See Automation as a Service' },
+  twin: { title: 'Auraflow, the digital twin', text: 'A working copy of your equipment. Change it, push it and break it, while the real one keeps running.', href: '/products/auraflow', label: 'See Auraflow' },
   needsTitle: 'Where does it hurt?',
   needs: [
-    { text: 'Nobody notices until it stops', answer: 'Factory Automation', href: '/services/factory-automation' },
-    { text: 'Readings are written down by hand', answer: 'Factory Automation', href: '/services/factory-automation' },
-    { text: 'A wrong change would stop the line', answer: 'Digital Twin', href: '/services/digital-twin' },
-    { text: 'Nobody can see what the machine will do next', answer: 'Digital Twin', href: '/services/digital-twin' },
+    { text: 'Nobody notices until it stops', answer: 'Automation as a Service', href: '/services/automation' },
+    { text: 'Nobody trusts the wiring diagram', answer: 'Electrical and Instrumentation', href: '/services/electrical-instrumentation' },
+    { text: 'The work runs on paper and phone calls', answer: 'Application as a Service', href: '/services/application' },
+    { text: 'A wrong change would stop the line', answer: 'Auraflow', href: '/products/auraflow' },
   ],
 };
 

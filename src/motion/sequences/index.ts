@@ -5,8 +5,10 @@ import * as work from './work';
 import * as cast from './cast';
 import * as notes from './notes';
 import * as factory from './factory';
+import * as products from './products';
+import * as services from './services';
 
-const makers: Record<string, (el: HTMLElement) => void> = { ...home, ...work, ...cast, ...notes, ...factory };
+const makers: Record<string, (el: HTMLElement) => void> = { ...home, ...work, ...cast, ...notes, ...factory, ...products, ...services };
 
 export default function sequences() {
   document.querySelectorAll<HTMLElement>('[data-seq]').forEach((el) => makers[el.dataset.seq!]?.(el));

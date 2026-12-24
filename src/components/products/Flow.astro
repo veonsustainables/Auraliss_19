@@ -1,0 +1,91 @@
+---
+/** Auraflow: live readings cross from the machine to an empty floor, and its twin builds up beside it. Then the slider pushes the twin and nothing else. */
+import { link } from '../../lib/link';
+import '../../styles/sequences.css';
+import Mark from '../Mark.astro';
+import { pages } from '../../data/pages';
+import { twin } from '../../data/services';
+---
+
+<section class="seq flow" data-scene="studio" data-air='{"auraX":0.06,"auraY":-0.02,"auraR":0.32,"power":0.55}' data-seq="flow">
+  <div class="seq__hold">
+    <div class="captions">
+      <div data-active>
+        <h1 class="name-big name-big--long" data-reveal>{pages.auraflow.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.auraflow.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
+      </div>
+      <div data-mood="flow"><h2>{twin.scanTitle}</h2><p class="lead">{twin.scanText}</p></div>
+      <div class="push" data-mood="push">
+        <div><h2>{twin.pushTitle}</h2><p class="lead">{twin.pushText}</p></div>
+        <div class="control card">
+          <label for="speed">{twin.slider} <output for="speed" data-speed-value>100%</output></label>
+          <input id="speed" type="range" min="50" max="200" step="1" value="100" data-speed data-messages={JSON.stringify(twin.messages)} />
+          <p role="status" data-speed-message>{twin.messages[0]}</p>
+          <p class="small">{twin.demoNote}</p>
+        </div>
+      </div>
+    </div>
+    <div class="floor">
+      <Mark actor="motor" class="machine" id="machine" ask={{ yaw: -30, speed: 0.5, tilt: 1 }} describe />
+      <Mark actor="twin" class="machine machine--twin" id="twin" ask={{ yaw: -30, scan: 1, speed: 0.5 }} describe />
+      <Mark actor="ayam" class="watcher" enter="walk-left" ask={{ yaw: 24, look: '#machine' }} describe />
+      <svg class="stream" viewBox="0 0 300 160" aria-hidden="true">
+        {['M0 134C70 40 230 40 300 134', 'M0 112C70 4 230 4 300 112', 'M0 88C70 -34 230 -34 300 88'].map((d) => <path class="trace" d={d}></path>)}
+        {Array.from({ length: 12 }, () => <rect class="bit" x="-3.5" y="-3.5" width="7" height="7" rx="2" opacity="0"></rect>)}
+      </svg>
+      <p class="tag">{twin.real}</p><p class="tag tag--twin">{twin.copy}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow { height: 520svh; }
+  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 3svh); }
+  .captions { position: relative; z-index: 1; }
+  .captions > :not(.push) { max-width: 44rem; }
+  .actions { margin-top: var(--s2); }
+  .push { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); justify-items: stretch; width: 100%; gap: var(--s5); }
+  .push > :first-child { display: grid; gap: var(--s3); align-content: start; }
+  .control { padding: var(--s4); display: grid; gap: var(--s2); background: rgb(0 0 0 / 0.72); }
+  label { display: flex; justify-content: space-between; font-weight: var(--weight-strong); }
+  output { color: var(--turquoise); font-variant-numeric: tabular-nums; }
+  .control p { line-height: 1.45; min-height: 2.9em; }
+  .control .small { font-size: var(--size-small); color: var(--text-soft); min-height: 0; }
+  input[type='range'] { appearance: none; width: 100%; height: 2.75rem; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 100% 1px no-repeat; cursor: pointer; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--turquoise); border: 0.35rem solid var(--black); box-shadow: 0 0 0 1px var(--turquoise); }
+  input[type='range']::-moz-range-thumb { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--turquoise); border: 0.35rem solid var(--black); box-shadow: 0 0 0 1px var(--turquoise); }
+  .floor { position: absolute; inset: 0; pointer-events: none; }
+  .machine { position: absolute !important; left: -2%; width: 47%; bottom: 13svh; height: min(38svh, 30rem); }
+  .machine--twin { left: auto; right: -2%; }
+  .watcher { position: absolute !important; left: 44%; width: 12%; bottom: 9svh; height: min(18svh, 11rem); }
+  .stream { position: absolute; left: 33%; width: 34%; bottom: 33svh; aspect-ratio: 300 / 160; max-height: 24svh; overflow: visible; }
+  .bit { fill: var(--white); }
+  .tag { position: absolute; left: 0; bottom: 5svh; font-size: var(--size-body); color: var(--text-soft); }
+  .tag--twin { left: auto; right: 0; color: var(--turquoise); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .flow { height: 400svh; }
+    .seq__hold { align-content: end; padding-bottom: 4svh; }
+    .captions { height: 40svh; }
+    .captions .lead { font-size: var(--size-body); }
+    .machine { left: 6%; width: 88%; bottom: auto; top: calc(var(--header-h) + 1svh); height: 19svh; }
+    .machine--twin { top: calc(var(--header-h) + 24svh); right: 6%; }
+    .stream { left: 50%; bottom: auto; top: calc(var(--header-h) + 14svh); width: 22svh; max-height: none; translate: -50%; rotate: 90deg; scale: 0.62; }
+    .watcher { left: auto; right: -2%; width: 22%; bottom: auto; top: calc(var(--header-h) + 16svh); height: 9svh; }
+    .tag { bottom: auto; top: calc(var(--header-h) + 0.5svh); font-size: var(--size-small); }
+    .tag--twin { top: calc(var(--header-h) + 42svh); }
+    .push { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+    .push .lead { display: none; }
+    .push h2 { font-size: 1.6rem; }
+    .control { padding: var(--s3); gap: var(--s1); }
+    .control p { min-height: 0; }
+    .control [role='status'] { min-height: 2.9em; }
+  }
+  /* Short phones */
+  @media (max-width: 36rem) and (max-height: 43rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) and (max-height: 43rem) { .control .small { display: none; } .captions { height: 44svh; } .machine { height: 16svh; } .machine--twin { top: calc(var(--header-h) + 20svh); } .tag--twin { display: none; } }
+  :global(html[data-motion='reduce']) .captions, :global(html:not(.js)) .captions { height: auto; }
+  :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { position: relative; inset: auto; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  :global(html[data-motion='reduce']) .floor > *, :global(html:not(.js)) .floor > * { position: relative !important; inset: auto; width: auto; }
+  :global(html[data-motion='reduce']) .floor .tag, :global(html:not(.js)) .floor .tag { grid-row: 2; }
+  :global(html[data-motion='reduce']) .floor :is(.stream, .watcher), :global(html:not(.js)) .floor :is(.stream, .watcher) { display: none; }
+</style>

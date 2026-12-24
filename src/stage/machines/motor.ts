@@ -6,6 +6,7 @@ import type { Model } from '../shared/models';
 import { clamp, follow, mix, Spring } from '../shared/motion';
 import type { Direction } from '../score';
 import { addPart, type Finish, type PartLight } from './parts';
+import { makeSensor, type Sensor } from './sensor';
 
 /** Finish, how far the part moves when the machine opens, and whether it turns. `focus` counts these from 1. */
 export const MOTOR_PARTS: [string, Finish, number, boolean][] = [
@@ -48,6 +49,9 @@ export class MotorActor extends Actor {
   private angle = 0;
   private rate = 0;
   private scan = -9;
+  private sensor: Sensor | null = null;
+  private grip = new Spring(0, 3.4, 0.82);
+  private lens = { x: 0, y: 0 };
 
   constructor(name: 'motor' | 'twin', model: Model, env: Texture) {
     const around = makeSurroundings();
@@ -57,6 +61,7 @@ export class MotorActor extends Actor {
       if (name === 'twin') (made.mesh as Mesh).material = lightMaterial(made.light, around, this.heat);
       this.parts.push({ group: made.group, light: made.light, out, turns, shift: new Spring(0, 3.2, 0.9) });
     }
+    if (name === 'motor') { this.sensor = makeSensor(around, env); this.sensor.group.visible = false; this.machine.add(this.sensor.group); }
     this.root.add(this.machine);
   }
   protected override fit(ask: Direction) { return this.width + (ask.apart ?? 0) * 0.5; }
@@ -65,9 +70,10 @@ export class MotorActor extends Actor {
     this.yaw.set(ask.yaw ?? -28);
     this.apart.set(ask.apart ?? 0);
     this.scan = sheet(ask.scan, this.name === 'twin');
+    this.grip.set(ask.clamp ?? 0);
   }
 
-  perform(ask: Direction, { dt, time }: View) {
+  perform(ask: Direction, { dt, time, pointer, W, H }: View) {
     const s = this.scale, g = this.machine, strain = ask.strain ?? 0, apart = this.apart.to((ask.apart ?? 0) + strain * 0.16, dt), open = clamp(apart);
     this.around[0]!.uTime.value = time;
     this.heat.value += (strain - this.heat.value) * follow(3, dt);
@@ -77,7 +83,11 @@ export class MotorActor extends Actor {
     const size = s * mix(1, 0.47, open), shake = strain * 0.012 * size;
     g.scale.setScalar(size);
     g.position.set(this.spot.x - open * 0.47 * size + Math.sin(time * 61) * shake, this.floor + (0.53 + open * 0.42) * size + Math.sin(time * 73 + 1) * shake, 0);
-    g.rotation.set(0.14, this.yaw.to(ask.yaw ?? -28, dt) * (Math.PI / 180) * mix(1, 0.55, open), Math.sin(time * 67) * strain * 0.006);
+    // A product on show leans a little with the cursor, and its light never stands quite still.
+    const show = ask.tilt ?? 0;
+    this.lens.x += ((pointer.x / W - 0.5) * pointer.on * show - this.lens.x) * follow(3, dt);
+    this.lens.y += ((pointer.y / H - 0.5) * pointer.on * show - this.lens.y) * follow(3, dt);
+    g.rotation.set(0.14 + this.lens.y * 0.1, this.yaw.to(ask.yaw ?? -28, dt) * (Math.PI / 180) * mix(1, 0.55, open) + this.lens.x * 0.3 + Math.sin(time * 0.35) * 0.04 * show, Math.sin(time * 67) * strain * 0.006);
     // Shared by the motor and its twin, the sheet drifts slowly back and forth.
     const goal = ask.split ? Math.sin(time * 0.42) * 0.42 : sheet(ask.scan, this.name === 'twin');
     this.scan = Math.abs(goal) > 5 || Math.abs(this.scan) > 5 ? goal : this.scan + (goal - this.scan) * follow(7, dt);
@@ -90,6 +100,12 @@ export class MotorActor extends Actor {
       p.light.uSpot.value = this.spot.x / s;
       p.light.uSplit.value = ask.split ?? 0;
     });
+    if (this.sensor) {
+      const grip = this.grip.to(ask.clamp ?? 0, dt), beat = Math.exp(-(((time * 0.9) % 1) * 5));
+      this.sensor.place(clamp(grip), 0.7 * beat);
+      this.sensor.light.uScan.value = this.scan;
+      this.sensor.light.uSpot.value = this.spot.x / s;
+    }
     this.shadow.position.set(g.position.x + 0.1 * size, this.floor + 1, 0);
     this.shadow.rotation.set(-Math.PI / 2, 0, g.rotation.y);
     this.shadow.scale.set(size * 1.05, size * 0.55, 1);

@@ -3,6 +3,8 @@
  * the script takes it back to its beginning and lets the scroll bring it to its end. Without motion it is simply finished.
  */
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { release, type ActorName } from '../../stage/score';
 import { phone } from '../tokens';
 
 export const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
@@ -35,6 +37,25 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   const watch = new IntersectionObserver((seen) => set(seen.at(-1)!.isIntersecting));
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
+}
+/** Whoever was directed for this scene goes back to their mark when the scene has left the screen. `again` lets it start afresh. */
+export function lend(el: Element, who: ActorName[], again: () => void) {
+  const back = () => { who.forEach((w) => release(w, el)); again(); };
+  ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (!s.isActive) back(); } });
+  finals.add(back);
+}
+/** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
+export function captions(el: ParentNode) {
+  const list = all(el, '.captions > *');
+  let now = -1;
+  const set = (i: number) => { if (i === now) return; now = i; list.forEach((c, k) => c.toggleAttribute('data-active', k === i)); };
+  finals.add(() => set(0));
+  return set;
+}
+/** For a picture beside scrolling words (`.shot`): calls `draw` with the number of the step, and what lies between two of them. */
+export function steps(el: Element, draw: (f: number) => void, smooth = 0.6) {
+  const shot = el.closest<HTMLElement>('.shot')!, last = shot.querySelectorAll('[data-steps] > *').length - 1;
+  scrub(shot, (p) => draw(p * last), { smooth });
 }
 interface Course { w: number; h: number; long: number; at: { x: number; y: number; far: number }[] }
 const courses = new WeakMap<SVGPathElement, Course>(), sizes = new WeakMap<SVGSVGElement, { frame: number; w: number; h: number }>();

@@ -1,4 +1,4 @@
-/** Digital Twin: the slider drives the copy and nothing else. That is the point of having one. Ayam keeps an eye on it. */
+/** Auraflow: the slider drives the copy and nothing else. That is the point of having one. Ayam keeps an eye on it. */
 import { cue, direct } from '../../stage/score';
 
 export default function twin() {
@@ -12,7 +12,7 @@ export default function twin() {
     if (next === level) return;
     message.textContent = messages[(level = next)]!;
     // He folds his arms when it comes apart, and goes back to his readings when it is whole again.
-    direct('ayam', { pose: next === 2 ? 'cross' : 'read' });
+    direct('ayam', { pose: next === 2 ? 'cross' : 'read' }, input.closest('.flow')!);
     if (next === 0) cue('ayam', 'nod');
   };
   input.addEventListener('input', change);

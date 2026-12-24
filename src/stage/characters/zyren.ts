@@ -95,8 +95,8 @@ export class ZyrenActor extends Living {
 
   protected arrive(how: string, view: View) {
     const ask = this.ask, side = view.quick && how !== 'wait' ? 0 : how.endsWith('left') ? -1 : how.endsWith('right') ? 1 : 0;
-    Object.assign(this.at, { x: (ask.x ?? 0) + side * 0.95, z: (ask.z ?? 0) - (side ? 0.12 : 0), yaw: side ? -side * 1.25 : this.facing(ask) });
-    Object.assign(this.goal, { x: ask.x ?? 0, z: ask.z ?? 0, yaw: this.facing(ask) });
+    Object.assign(this.at, { x: this.aim(ask) + side * 0.95, z: (ask.z ?? 0) - (side ? 0.12 : 0), yaw: side ? -side * 1.25 : this.facing(ask) });
+    Object.assign(this.goal, { x: this.aim(ask), z: ask.z ?? 0, yaw: this.facing(ask) });
     this.velocity.set(0, 0, 0);
     this.turning = 0;
     this.turns = 0;
@@ -184,7 +184,7 @@ export class ZyrenActor extends Living {
     this.begin(view, ask);
     const t = this.time, alive = !this.arriving, still = !!ask.still;
     if (alive && !still) this.idle(t, ask);
-    if (this.here > 0.3) Object.assign(this.goal, { x: (ask.x ?? 0) + (o.what === 'step' ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: (ask.pace ?? 1) * 0.5 });
+    if (this.here > 0.3) Object.assign(this.goal, { x: this.aim(ask) + (o.what === 'step' && !ask.to ? o.x : 0), z: ask.z ?? 0, yaw: this.facing(ask) + (o.what === 'turn' ? o.yaw : 0), pace: (ask.pace ?? 1) * 0.5 });
     // Back at the top of the page she walks off.
     if (this.leaving) Object.assign(this.goal, { x: this.outside, yaw: Math.sign(this.outside) * 1.2, pace: 0.8 });
     const spin = this.spin.to(((ask.spin ?? 0) * Math.PI) / 180 + this.turns * Math.PI * 2, dt), speed = this.here > 0.3 ? this.walk(dt) : 0, moving = clamp(speed * 3.4 - 0.15), calm = 1 - moving, pose = this.stance(ask, moving);

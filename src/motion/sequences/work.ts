@@ -1,4 +1,4 @@
-/** Services and Digital Twin. Factory Automation has its own file. */
+/** Services and Auraflow. Automation as a Service has its own file. */
 import { all, along, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
 
 /** Three layers lift off each other. Then a signal passes down through them, and each one lights up. */

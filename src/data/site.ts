@@ -1,4 +1,6 @@
 /** Names, navigation and contact details used on every page. Text marked DRAFT is ours to replace. */
+import { products, services, type Offer } from './catalogue';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -16,23 +18,19 @@ export const site = {
     'AURALISS brings live data from the machines a factory already owns to a phone and a web dashboard, and builds digital twins from it.', // DRAFT
 };
 
+const entry = ({ name, href, kind }: Offer): NavItem => ({ label: name, href, note: kind });
+
 export const nav: NavItem[] = [
   { label: 'Home', href: '/' },
   {
     label: 'Services',
     href: '/services',
-    children: [
-      { label: 'Factory Automation', href: '/services/factory-automation', note: 'Live data from your machines' }, // DRAFT
-      { label: 'Digital Twin', href: '/services/digital-twin', note: 'A working copy to test on' }, // DRAFT
-    ],
+    children: services.map(entry),
   },
   {
     label: 'Products',
     href: '/products',
-    children: [
-      { label: 'Ayam', href: '/products/ayam', note: 'The engineer on the floor' },
-      { label: 'Zyren', href: '/products/zyren', note: 'Admin, advisor, decision' },
-    ],
+    children: products.map(entry),
   },
   { label: 'Agents', href: '/agents' },
   { label: 'Research', href: '/research' },

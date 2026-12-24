@@ -1,0 +1,50 @@
+---
+/** The same eight wires: first as they grew over the years, then one after the other in order, each with its number at both ends. */
+import '../../styles/sequences.css';
+import Company from '../Company.astro';
+import { electrical } from '../../data/services';
+import { WIRES, wire } from '../../lib/wires';
+const t = electrical.tangle, list = Array.from({ length: WIRES }, (_, i) => i);
+---
+
+<section class="seq tangle" data-ground="light" data-scene="day" data-seq="tangle" data-mood="tangle">
+  <div class="seq__hold">
+    <div class="head"><h2>{t.title}</h2><p class="lead">{t.text}</p></div>
+    <div class="loom" id="loom">
+      <ol aria-hidden="true">{list.map((i) => <li data-tag={i}>{i + 1}</li>)}</ol>
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+        {list.map((i) => <path class:list={['trace', { bright: i % 3 === 1, deep: i % 3 === 2 }]} data-wire d={wire(i, 1)}></path>)}
+        {list.map(() => <path class="trace spark" data-spark d="M0 0"></path>)}
+      </svg>
+      <ol aria-hidden="true">{list.map((i) => <li data-tag={i}>{i + 1}</li>)}</ol>
+    </div>
+    <p class="state"><span data-before>{t.before}</span><span data-after>{t.after}</span></p>
+    <Company at="right: calc(var(--gutter) + 1vw); bottom: 3svh; width: 21vw; height: 21svh" small="right: 0; top: auto; bottom: 1svh; height: 12svh; width: 11rem" ayam={{ look: '#loom' }} zyren={{ look: '#loom' }} describe />
+  </div>
+</section>
+
+<style>
+  .tangle { height: 330svh; }
+  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 5svh); gap: 4svh; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s3) var(--s5); }
+  .head .lead { max-width: 26rem; }
+  .loom { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: 45svh; }
+  svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+  ol { display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)); z-index: 1; }
+  li { display: grid; place-items: center; width: 3.4rem; margin: 0.35svh 0; border-radius: 0.2rem; background: var(--black); color: transparent; font-size: var(--size-small); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; transition: background-color 0.4s, color 0.4s; }
+  li[data-tag] { color: var(--white); }
+  li[data-loose] { color: transparent; background: rgb(0 0 0 / 0.62); }
+  .trace { stroke: var(--black); stroke-width: 4; }
+  .bright { stroke: var(--turquoise); } .deep { stroke: color-mix(in srgb, var(--turquoise) 45%, var(--black)); }
+  .spark { stroke: var(--turquoise); stroke-width: 10; opacity: 0; }
+  .state { position: relative; font-size: var(--size-heading); font-weight: var(--weight-display); display: grid; }
+  .state span { grid-area: 1 / 1; }
+  [data-before] { opacity: 0; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .tangle { height: 270svh; }
+    .loom { height: 36svh; }
+    li { width: 2rem; }
+    .trace { stroke-width: 3; }
+  }
+  :global(html[data-motion='reduce']) [data-before], :global(html:not(.js)) [data-before] { display: none; }
+</style>

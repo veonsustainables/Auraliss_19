@@ -8,7 +8,7 @@ const points = Array.from({ length: N + 1 }, (_, i) => { const t = Math.max(0, M
 const d = points.map(([x, y], i) => { if (!i) return `M${x} ${y!.toFixed(1)}`; const [px, py] = points[i - 1]!, m = (px! + x!) / 2; return `C${m.toFixed(1)} ${py!.toFixed(1)} ${m.toFixed(1)} ${y!.toFixed(1)} ${x!.toFixed(1)} ${y!.toFixed(1)}`; }).join('');
 ---
 
-<section class="band line" data-ground="light" data-scene="day" data-seq="throughput">
+<section class="band line" data-ground="light" data-scene="day" data-seq="throughput" data-mood="line">
   <h2 data-reveal>{l.title}</h2>
   <div class="chart">
     <svg class="plot" viewBox="0 0 1000 360" preserveAspectRatio="none" role="img" aria-label={`${l.title}. ${l.note}`}>

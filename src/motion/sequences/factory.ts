@@ -1,10 +1,10 @@
-/** Factory Automation: sensors on an existing machine, hardware, software, phone and web. Nothing here controls a machine. */
+/** Automation as a Service: sensors on an existing machine, hardware, software, phone and web. Nothing here controls a machine. */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bar, needle, plot, type Signal } from '../../lib/live';
 import { cue, direct, type Direction } from '../../stage/score';
 import { ease, time } from '../tokens';
-import { alive, all, along, atEnd, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
+import { alive, all, along, atEnd, lend, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
 
 /* ---------- living charts ---------- */
 
@@ -94,11 +94,12 @@ export function journey(el: HTMLElement) {
     if (now !== told) {
       told = now;
       const poses: Direction[] = [{ pose: 'cross', look: '[data-rig]', yaw: 30, away: 0 }, { pose: 'stand', look: '[data-rig]', yaw: 40, away: 0 }, { pose: 'check', look: '[data-sensor="5"]', yaw: 48, away: 0 }, { pose: 'read', look: '[data-unit]', yaw: 18, away: 0 }, { pose: 'stand', look: '[data-rig]', yaw: 40, away: 1 }];
-      direct('ayam', poses[now]!);
+      direct('ayam', poses[now]!, shot);
       if (now === 3) cue('ayam', 'nod');
     }
   };
   const breathe = live(el);
+  lend(shot, ['ayam'], () => { told = -1; });
   ScrollTrigger.addEventListener('refreshInit', size);
   atEnd(() => {
     ScrollTrigger.removeEventListener('refreshInit', size);
@@ -175,6 +176,7 @@ export function alert(el: HTMLElement) {
   };
   let shown = 0;
   view(phone, 0);
+  lend(el, ['zyren'], () => { rung = false; });
   atEnd(() => { gsap.killTweensOf([place, marker]); marker.style.cssText = ''; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === chosen)); [hit, toast, ...rings].forEach((e) => { e.style.opacity = ''; e.style.transform = ''; }); view(phone, 3); });
   scrub(el, (v) => {
     p = v;
@@ -190,7 +192,7 @@ export function alert(el: HTMLElement) {
     if (ring !== rung) {
       rung = ring;
       // Zyren turns to the phone, and only then opens her wings a little: she has understood.
-      direct('zyren', ring ? { yaw: -34, look: '#alert-phone', open: 0.55 } : { yaw: 18, look: 'ahead', open: 0.15 });
+      direct('zyren', ring ? { yaw: -34, look: '#alert-phone', open: 0.55 } : { yaw: 18, look: 'ahead', open: 0.15 }, el);
     }
     // The message first, then the view behind it.
     const behind = p > 0.6 ? 3 : 0;

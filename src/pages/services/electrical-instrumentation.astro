@@ -1,0 +1,42 @@
+---
+import { link } from '../../lib/link';
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Company from '../../components/Company.astro';
+import Cabinet from '../../components/services/Cabinet.astro';
+import Tangle from '../../components/services/Tangle.astro';
+import { pages } from '../../data/pages';
+import { electrical } from '../../data/services';
+---
+
+<Base title={pages.electrical.title} description={pages.electrical.summary} page="electrical" draft="src/data/pages.ts and src/data/services.ts">
+  <!-- One cabinet, in one shot: its drawing, its panel, its gauges. -->
+  <section class="shot" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold><Cabinet /></div></div>
+    <div class="shot__text" data-steps>
+      <div data-cue="{}">
+        <h1 class="long" data-reveal data-quiet>{pages.electrical.headline}</h1>
+        <p class="lead" data-rise="0.4">{pages.electrical.summary}</p>
+        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/services')}>All services</a></div>
+      </div>
+      {electrical.steps.map((s) => <div class="step" data-cue="{}" data-mood={s.mood}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
+    </div>
+  </section>
+
+  <Tangle />
+
+  <section class="section" data-scene="still" data-mood="care">
+    <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+    <h2 class="title" data-reveal>{electrical.careTitle}</h2>
+    <dl class="rows list" data-rise="children">{electrical.care.map((c) => <div><dt>{c.name}</dt><dd>{c.text}</dd></div>)}</dl>
+  </section>
+
+  <Closing {...electrical.call} href="/contact" />
+</Base>
+
+<style>
+  .list { margin-top: var(--s6); }
+  .step .lead { max-width: 25rem; }
+  .long { font-size: min(calc(var(--size-hero) * 0.72), 12svh); line-height: 1; letter-spacing: -0.04em; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .long { font-size: min(11.2vw, 6svh); } }
+</style>

@@ -1,0 +1,42 @@
+---
+/** Eidos: a hundred short strokes find their places until they are the outline of a valve. */
+import '../../styles/sequences.css';
+import Company from '../Company.astro';
+import { eidos } from '../../data/products';
+import { dice } from '../../lib/dice';
+const { title, text, name } = eidos.edges, random = dice(47), TAU = Math.PI * 2;
+/** Ends of each stroke in the finished drawing. */
+const strokes: [number, number, number, number][] = [];
+const arc = (cx: number, cy: number, r: number, n: number, from = 0, to = TAU) => { for (let i = 0; i < n; i++) { const a = from + ((to - from) * (i + 0.1)) / n, b = from + ((to - from) * (i + 0.9)) / n; strokes.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(b) * r, cy + Math.sin(b) * r]); } };
+const line = (x0: number, y0: number, x1: number, y1: number, n: number) => { for (let i = 0; i < n; i++) { const a = (i + 0.08) / n, b = (i + 0.92) / n; strokes.push([x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b]); } };
+arc(300, 190, 138, 34); arc(300, 190, 112, 28); arc(300, 190, 26, 9);
+for (let i = 0; i < 4; i++) { const a = 0.5 + (i * TAU) / 4, s = Math.sin(a), c = Math.cos(a); line(300 + c * 28 - s * 7, 190 + s * 28 + c * 7, 300 + c * 110 - s * 7, 190 + s * 110 + c * 7, 3); line(300 + c * 28 + s * 7, 190 + s * 28 - c * 7, 300 + c * 110 + s * 7, 190 + s * 110 - c * 7, 3); }
+line(282, 330, 282, 470, 4); line(318, 330, 318, 470, 4); line(236, 470, 364, 470, 4); line(236, 494, 364, 494, 4); line(236, 470, 236, 494, 1); line(364, 470, 364, 494, 1); line(252, 330, 348, 330, 3); line(252, 348, 348, 348, 3); line(252, 330, 252, 348, 1); line(348, 330, 348, 348, 1);
+const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, l: Math.hypot(x1 - x0, y1 - y0) / 2, a: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, dx: -330 + random() * 1000, dy: -40 + random() * 600, da: random() * 540 - 270, wait: random() }));
+---
+
+<section class="seq edges" data-scene="still" data-air='{"auraX":0.45,"auraY":0.05,"power":0.34}' data-seq="edges" data-mood="edges">
+  <div class="seq__hold">
+    <div class="words"><h2>{title}</h2><p class="lead">{text}</p></div>
+    <div class="picture">
+      <svg viewBox="0 0 600 520" aria-hidden="true">
+        {set.map((s) => <g data-stroke data-x={s.x.toFixed(1)} data-y={s.y.toFixed(1)} data-a={s.a.toFixed(1)} data-dx={s.dx.toFixed(0)} data-dy={s.dy.toFixed(0)} data-da={s.da.toFixed(0)} data-wait={s.wait.toFixed(2)} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.a.toFixed(1)})`}><path class="trace" d={`M${-s.l.toFixed(1)} 0H${s.l.toFixed(1)}`}></path></g>)}
+        <rect class="lock" x="140" y="32" width="320" height="482" rx="6"></rect>
+      </svg>
+      <p class="name">{name}</p>
+    </div>
+    <Company who="zyren" from="left" at="left: 0; bottom: 6svh; width: 12vw; height: 27svh" small="top: auto; bottom: 1svh; left: 0; height: 15svh" zyren={{ yaw: 38, look: '.picture .name', pose: 'check' }} />
+  </div>
+</section>
+
+<style>
+  .edges { height: 280svh; overflow-x: clip; }
+  .seq__hold { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+  .words { display: grid; gap: var(--s4); max-width: 32rem; padding-bottom: 16svh; }
+  .picture { position: relative; justify-self: center; height: 72svh; aspect-ratio: 600 / 520; max-width: 100%; }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  .trace { stroke-width: 2.25; }
+  .lock { fill: rgb(44 221 203 / 0.05); stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .name { position: absolute; left: 23.4%; bottom: calc(93.9% + 1px); padding: 0.15em 0.7em; border-radius: 0.15rem 0.6rem 0 0; background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .edges { height: 220svh; } .seq__hold { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: calc(var(--header-h) + 4svh); } .words { padding: 0; gap: var(--s3); } .picture { height: 40svh; margin-top: 4svh; } }
+</style>

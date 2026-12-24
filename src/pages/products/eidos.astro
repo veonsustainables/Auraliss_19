@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import Closing from '../../components/Closing.astro';
+import Company from '../../components/Company.astro';
+import Detect from '../../components/products/Detect.astro';
+import Edges from '../../components/products/Edges.astro';
+import { pages } from '../../data/pages';
+import { eidos } from '../../data/products';
+---
+
+<Base title={pages.eidos.title} description={pages.eidos.summary} page="eidos" draft="src/data/pages.ts and src/data/products.ts">
+  <Detect />
+
+  <section class="section" data-ground="light" data-scene="day" data-mood="asks">
+    <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" describe />
+    <h2 class="title" data-reveal>{eidos.asksTitle}</h2>
+    <dl class="rows list" data-rise="children">{eidos.asks.map((r) => <div><dt>{r.name}</dt><dd>{r.text}</dd></div>)}</dl>
+  </section>
+
+  <Edges />
+
+  <Closing {...eidos.call} href="/contact" />
+</Base>
+
+<style>
+  .list { margin-top: var(--s6); }
+</style>

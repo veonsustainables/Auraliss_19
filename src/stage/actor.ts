@@ -115,7 +115,7 @@ export abstract class Actor {
     }
     if (!this.entered) {
       // The entrance waits until there is something to see. On a fast jump down the page the actor is simply there.
-      const seen = rect.top < H * 0.82 && rect.bottom > H * 0.1;
+      const seen = (rect.top < H * 0.82 || rect.bottom <= H) && rect.bottom > H * 0.1;
       this.enter(seen ? (view.quick ? 'here' : this.mark.enter) : 'wait', view);
       if (seen) this.entered = true;
       // Nobody should see it waiting in the wings.

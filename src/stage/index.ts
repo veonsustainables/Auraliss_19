@@ -66,6 +66,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
       const [{ MotorActor }, model] = await Promise.all([import('./machines/motor'), loadModel('motor')]);
       return new MotorActor(name, model, env);
     }
+    if (name === 'goods') return new (await import('./machines/goods')).GoodsActor(env);
+    if (name === 'veil') return new (await import('./machines/veil')).VeilActor(env, small);
     if (name === 'kiln') return new (await import('./agents/kiln')).KilnActor(env, small);
     return new (await import('./agents/murmur')).MurmurActor(small);
   }

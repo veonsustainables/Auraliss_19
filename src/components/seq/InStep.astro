@@ -8,7 +8,7 @@ const beat = (x: number) => { const t = (x % 125) / 125; return 110 - 78 * Math.
 const d = Array.from({ length: 251 }, (_, i) => `${i ? 'L' : 'M'}${i * 4} ${beat(i * 4).toFixed(1)}`).join('');
 ---
 
-<section class="seq instep" data-scene="silk" data-air='{"power":0.22,"silk":0.5}' data-seq="inStep">
+<section class="seq instep" data-scene="silk" data-air='{"power":0.22,"silk":0.5}' data-seq="inStep" data-mood="instep">
   <div class="seq__hold">
     <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
     <div class="scope">
