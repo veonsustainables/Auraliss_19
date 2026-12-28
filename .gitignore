@@ -23,3 +23,5 @@ qa/**/*.jpg
 CLAUDE_CODE_PROMPT.md
 GEMINI_PROMPTS.md
 /qa/characters/
+AURALISS_Fix_Prompt*.md
+/size-reference.png
