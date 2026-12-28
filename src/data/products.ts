@@ -107,14 +107,36 @@ export const eidos = {
   call: { title: 'What should it keep an eye on?', text: 'Tell us what you would like a camera to notice.', label: 'Talk to us' },
 };
 
-/** Everything here waits for a real description. Please do not fill it with guesses. */
+/**
+ * DRAFT copy. It says only what we have been told: a company management and work platform for owners of two or more companies.
+ * No features, numbers or clients beyond that. Please check every line before it is final, then shorten `note` to "Illustrative."
+ */
 export const guardian = {
-  steps: [{ title: 'Still under its cover', text: 'Placeholder: one sentence that says what Guardian is. Until it is here, we would rather show nothing than guess.' }],
-  factsTitle: 'What will stand here',
-  facts: [
-    { name: 'What it does', text: 'Placeholder: to be described' },
-    { name: 'Who it is for', text: 'Placeholder: to be described' },
-    { name: 'What it works with', text: 'Placeholder: to be described' },
+  note: 'Draft copy. The picture is illustrative.',
+  steps: [
+    { title: 'You cannot be everywhere', text: 'You run several companies. Going to each of them just to hand out work is hard.' },
+    { title: 'Guardian is the bridge', text: 'It stands between you and your companies, so you can assign work without the journey.' },
+    { title: 'Work goes out from one place', text: 'Assign a task, give a work order or arrange a meeting, in whichever company it belongs.' },
+    { title: 'Everyone has an agent', text: 'Yours is a personal assistant that automates work for you. Each employee has an agent of their own.' },
+    { title: 'And the status comes back', text: 'What is done, what is under way and what is arranged, in one overview.' },
   ],
-  call: { title: 'Would you like to know when it is ready?', text: 'Leave us a line, and we will write to you.', label: 'Talk to us' },
+  picture: {
+    label: 'One owner is connected with five companies by lines of light. Tasks, work orders and meetings travel out to them, and their status comes back into one overview.',
+    you: 'You', company: 'Company', overview: 'All companies',
+    /** What goes to company A, B, C, D and E, and what comes back. Examples. */
+    sent: [
+      { kind: 'task', name: 'Task', status: 'Done' },
+      { kind: 'order', name: 'Work order', status: 'Under way' },
+      { kind: 'meeting', name: 'Meeting', status: 'Arranged' },
+      { kind: 'order', name: 'Work order', status: 'Done' },
+      { kind: 'task', name: 'Task', status: 'Under way' },
+    ] as { kind: 'task' | 'order' | 'meeting'; name: string; status: string }[],
+  },
+  factsTitle: 'Made for owners of more than one company',
+  facts: [
+    { name: 'For you', text: 'A personal assistant: an AI agent that automates work.' },
+    { name: 'For each company', text: 'Its tasks, work orders and meetings, assigned from one place.' },
+    { name: 'For each employee', text: 'An agent of their own.' },
+  ],
+  call: { title: 'How many companies do you run?', text: 'Tell us about them, and we will talk about Guardian.', label: 'Talk to us' },
 };

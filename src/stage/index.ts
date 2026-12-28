@@ -69,8 +69,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
       const [{ MotorActor }, model] = await Promise.all([import('./machines/motor'), loadModel('motor')]);
       return new MotorActor(name, model, env);
     }
-    if (name === 'goods') return new (await import('./machines/goods')).GoodsActor(env);
-    return new (await import('./machines/veil')).VeilActor(env, small);
+    return new (await import('./machines/goods')).GoodsActor(env);
   }
   function need(name: ActorName) {
     let job = making.get(name);

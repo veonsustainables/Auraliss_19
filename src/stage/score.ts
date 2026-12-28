@@ -2,7 +2,7 @@
  * The link between pages and the stage. Pages describe what they want in plain values, the stage reads them.
  * Nothing here loads Three.js, so pages work the same when the stage is off.
  */
-export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'goods' | 'veil';
+export type ActorName = 'zyren' | 'ayam' | 'motor' | 'twin' | 'goods';
 
 /** What a scene asks of a machine. Every value eases toward its target, so it can change at any time. Characters take no orders: their moments are in src/data/moments.ts. */
 export interface Direction {

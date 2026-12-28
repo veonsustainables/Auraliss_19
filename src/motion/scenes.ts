@@ -13,12 +13,16 @@ const tell = (text: string | undefined, by?: Element) => { for (const [who, dire
 
 /** Phones: the words rest under the picture. They come up from below and are gone before they reach it, so they never cross a character. The scroll alone says how much of them is seen. */
 const small = matchMedia(phone);
+/** Where the pictures end on a phone, as a share of the window. */
+const FOOT = 0.6;
 function fade(steps: HTMLElement[]) {
-  for (const step of steps) {
-    if (!small.matches) { step.style.removeProperty('--rise'); continue; }
-    const left = resting(step, true) / innerHeight;
-    step.style.setProperty('--rise', Math.min(1, Math.max(0, left < 0 ? 1 + (left + 0.01) / 0.06 : 1 - (left - 0.1) / 0.2)).toFixed(3));
-  }
+  steps.forEach((step, i) => {
+    if (!small.matches) { step.style.removeProperty('--rise'); return; }
+    const H = innerHeight, left = resting(step, true) / H, clear = ((step.firstElementChild?.getBoundingClientRect().top ?? 0) / H - FOOT) / 0.05;
+    // The last words leave together with their picture, so nothing has to hide them.
+    const seen = left >= 0 ? 1 - (left - 0.1) / 0.2 : i === steps.length - 1 ? 1 : Math.max(1 + (left + 0.01) / 0.06, clear);
+    step.style.setProperty('--rise', Math.min(1, Math.max(0, seen)).toFixed(3));
+  });
 }
 
 export function scenes() {

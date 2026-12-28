@@ -39,7 +39,7 @@ export const pages = define({
   products: {
     title: 'Products',
     headline: 'Six products for one floor',
-    summary: 'Two minds, a sensor, a pair of eyes and a twin. One more is still under its cover.',
+    summary: 'Two minds, a sensor, a pair of eyes, a bridge and a twin.',
   },
   ayam: {
     title: 'Ayam',
@@ -64,7 +64,7 @@ export const pages = define({
   guardian: {
     title: 'Guardian',
     headline: 'Guardian',
-    summary: 'Placeholder: what Guardian does goes here.',
+    summary: 'A work platform for owners who run two or more companies. It is the bridge between you and each of them.',
   },
   auraflow: {
     title: 'Auraflow',

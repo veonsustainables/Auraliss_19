@@ -20,7 +20,6 @@ const shots = {
   twin: { ask: { yaw: -28, scan: 1, split: 0 }, box: [1300, 760] },
   nimolink: { actor: 'motor', ask: { yaw: -28, clamp: 1, tilt: 1 }, box: [1300, 760] },
   goods: { ask: { yaw: -4 }, box: [1560, 620] },
-  veil: { ask: { yaw: 20, light: 0.5 }, box: [900, 1000] },
 };
 
 mkdirSync('public/stills', { recursive: true });

@@ -38,7 +38,7 @@ export const agents = {
       { id: 'nimolink', ayam: 'reads its three signals.' },
       { id: 'eidos', ayam: 'looks at what it has marked.' },
       { id: 'auraflow', ayam: 'tries a repair there first.', zyren: 'compares the options there.' },
-      { id: 'guardian', open: 'Placeholder: to be described' },
+      { id: 'guardian', open: 'Here every owner and every employee has an agent of their own.' },
       { id: 'automation', ayam: 'gets the live readings from it.', zyren: 'puts her advice into its alerts.' },
       { id: 'electrical', ayam: 'follows its drawings.' },
       { id: 'application', zyren: 'shows her suggestion in it.' },

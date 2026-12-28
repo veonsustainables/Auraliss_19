@@ -85,9 +85,20 @@ export function rack(el: HTMLElement) {
   });
 }
 
-/** Guardian, "What will stand here": the covers slide off the words. */
-export function uncover(el: HTMLElement) {
-  each(el, rowsOf(el), (r, k) => all(r, '.bar').forEach((b, i) => { b.style.transform = `scaleX(${(1 - soft(part(k, 0.25 + i * 0.3, 0.7 + i * 0.3))).toFixed(4)})`; }));
+/** Guardian, "Made for owners": a card leaves the name, crosses over, and opens as the sentence. */
+export function hand(el: HTMLElement) {
+  const rows = rowsOf(el).map((r) => ({ r, dt: r.querySelector('dt')!, dd: r.querySelector('dd')!, card: r.querySelector<HTMLElement>('.parcel')!, from: 0, to: 0, y0: 0, y1: 0 }));
+  const measure = () => { for (const q of rows) { const range = document.createRange(); range.selectNodeContents(q.dt); const o = q.r.getBoundingClientRect(), a = range.getBoundingClientRect(), b = q.dd.getBoundingClientRect(), line = parseFloat(getComputedStyle(q.dd).lineHeight) || 24; q.from = a.right - o.left + 16; q.y0 = a.top + a.height / 2 - o.top; q.to = b.left - o.left; q.y1 = b.top + parseFloat(getComputedStyle(q.dd).paddingTop) + line / 2 - o.top; } };
+  measure();
+  ScrollTrigger.addEventListener('refresh', measure);
+  atEnd(() => { ScrollTrigger.removeEventListener('refresh', measure); rows.forEach((q) => { q.dd.style.clipPath = ''; q.card.style.cssText = ''; q.r.style.opacity = ''; }); });
+  each(el, rows.map((q) => q.r), (r, k, i) => {
+    const q = rows[i]!, go = soft(part(k, 0.12, 0.62)), open = soft(part(k, 0.62, 1));
+    q.card.style.transform = `translate(${mix(q.from, q.to, go).toFixed(1)}px, ${(mix(q.y0, q.y1, go) - Math.sin(Math.PI * go) * 18).toFixed(1)}px)`;
+    q.card.style.opacity = (part(k, 0.04, 0.14) * (1 - part(open, 0, 0.35))).toFixed(3);
+    q.dd.style.clipPath = open >= 1 ? '' : `inset(-0.2em ${((1 - open) * 100).toFixed(1)}% -0.2em 0)`;
+    dim(r, part(k, 0, 0.12));
+  });
 }
 
 /** Nimolink, "What it listens to": each name moves the way its signal does. It shakes, it swells, it steps. */

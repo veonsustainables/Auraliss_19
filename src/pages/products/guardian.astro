@@ -1,17 +1,17 @@
 ---
-/** A placeholder on purpose. Nobody has said yet what Guardian does, so this page does not guess. The texts are in src/data/products.ts. */
+/** DRAFT copy, in src/data/products.ts and src/data/pages.ts. No characters here: one owner, several companies, and the bridges between them. */
 import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
-import Cover from '../../components/products/Cover.astro';
+import Bridge from '../../components/products/Bridge.astro';
 import { pages } from '../../data/pages';
 import { guardian } from '../../data/products';
 ---
 
 <Base title={pages.guardian.title} description={pages.guardian.summary} page="guardian" draft="src/data/pages.ts and src/data/products.ts">
-  <section class="shot" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
-    <div class="shot__view"><div class="shot__hold" data-hold><Cover /></div></div>
+  <section class="shot shot--short crossing" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
+    <div class="shot__view"><div class="shot__hold" data-hold><Bridge /></div></div>
     <div class="shot__text" data-steps>
       <div data-cue="{}">
         <h1 class="name-big name-big--long" data-reveal data-quiet>{pages.guardian.headline}</h1>
@@ -24,11 +24,13 @@ import { guardian } from '../../data/products';
 
   <section class="section" data-scene="still">
     <h2 class="title" data-reveal>{guardian.factsTitle}</h2>
-    <Rows kind="uncover" items={guardian.facts} />
+    <Rows kind="hand" items={guardian.facts} />
   </section>
 
   <Closing {...guardian.call} href="/contact" />
 </Base>
 
 <style>
+  .crossing { --gap: 64svh; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .crossing { --gap: 54svh; } }
 </style>

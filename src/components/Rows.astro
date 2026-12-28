@@ -5,7 +5,7 @@
  */
 import { link } from '../lib/link';
 import '../styles/lists.css';
-interface Props { kind: 'plugs' | 'undo' | 'loupe' | 'rack' | 'uncover' | 'tremble' | 'pluck' | 'eyes' | 'unfold' | 'switches'; items: readonly { name: string; text: string; href?: string }[] }
+interface Props { kind: 'plugs' | 'undo' | 'loupe' | 'rack' | 'hand' | 'tremble' | 'pluck' | 'eyes' | 'unfold' | 'switches'; items: readonly { name: string; text: string; href?: string }[] }
 const { kind, items } = Astro.props;
 ---
 
@@ -24,8 +24,9 @@ const { kind, items } = Astro.props;
           </svg>
         )}
         {kind === 'switches' && <i class="sign switch" aria-hidden="true"><b></b></i>}
-        <dt>{r.name}{kind === 'uncover' && <i class="bar" aria-hidden="true"></i>}</dt>
-        <dd>{r.href ? <><a href={link(r.href)}>{r.name}</a> {r.text}</> : r.text}{kind === 'uncover' && <i class="bar" aria-hidden="true"></i>}</dd>
+        <dt>{r.name}</dt>
+        <dd>{r.href ? <><a href={link(r.href)}>{r.name}</a> {r.text}</> : r.text}</dd>
+        {kind === 'hand' && <i class="parcel" aria-hidden="true"></i>}
       </div>
     ))}
   </dl>

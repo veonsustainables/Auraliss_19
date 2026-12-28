@@ -8,7 +8,7 @@ import { direct, seen } from '../../stage/score';
 import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, together, trace } from './kit';
 
 /** A sheet of light passes over a thing once, in its own time. */
-function sweep(who: 'motor' | 'goods' | 'veil', seconds = 2.2, delay = 0) {
+function sweep(who: 'motor' | 'goods', seconds = 2.2, delay = 0) {
   const s = { v: 0 };
   gsap.killTweensOf(s);
   gsap.to(s, { v: 1, duration: seconds, delay, ease: 'power1.inOut', onStart: () => direct(who, { scan: 0 }), onUpdate: () => direct(who, { scan: s.v }), onComplete: () => direct(who, { scan: undefined }) });
@@ -123,13 +123,34 @@ export function edges(el: HTMLElement) {
 
 /* ---------- Guardian ---------- */
 
-export function cover(el: HTMLElement) {
-  sweep('veil', 3, 0.8);
-  let lit = false;
+/** Companies rise, the owner tries to visit them all, bridges take over, work goes out, agents light up, and the status comes home. Each step is finished when its words stand in the middle. */
+export function bridge(el: HTMLElement) {
+  const stage = el.querySelector<HTMLElement>('.stage')!, arcs = all<SVGPathElement>(el, '[data-arc]'), companies = all<SVGGElement>(el, '[data-company]'), marks = all<SVGCircleElement>(el, '[data-mark]'), cards = all(el, '[data-card]'), agents = companies.map((c) => all<SVGGElement>(c, '[data-agent]')), backs = all<SVGCircleElement>(el, '[data-back]'), rows = all(el, '[data-row]');
+  const you = el.querySelector<SVGGElement>('[data-you]')!, mine = el.querySelector<SVGGElement>('[data-mine]')!, name = el.querySelector<SVGGElement>('[data-name]')!, sheet = el.querySelector<HTMLElement>('.sheet')!, home = { x: 450, y: 112 };
+  const ends = arcs.map((a) => { const p = a.getPointAtLength(a.getTotalLength()); return { x: p.x, y: p.y }; }), stops = marks.map((m) => ({ x: Number(m.getAttribute('cx')), y: Number(m.getAttribute('cy')) }));
+  const fade = (n: SVGElement | HTMLElement, k: number) => { n.style.opacity = k >= 1 ? '' : k.toFixed(3); };
+  /** The order in which the companies are visited, from left to right and back up. */
+  const turn = [0, 2, 4, 1, 3];
+  atEnd(() => { [...companies, ...marks, ...cards, ...agents.flat(), ...backs, ...rows, mine, name, sheet].forEach((n) => { n.style.opacity = ''; n.style.transform = ''; }); arcs.forEach((a) => trace(a, 1)); you.setAttribute('transform', `translate(${home.x} ${home.y})`); });
   steps(el, (f) => {
-    direct('veil', { yaw: mix(-30, 75, soft(f)), light: mix(0.35, 1, soft(part(f, 0.5, 1))) });
-    const now = f > 0.6;
-    if (now !== lit) { lit = now; if (now) sweep('veil', 3); }
+    const unit = stage.clientWidth / 900, gone = part(f, 0.5, 0.97), back = soft(part(f, 1.04, 1.3)), far = gone * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(far)), a = stops[i]!, b = stops[i + 1]!, x = mix(mix(a.x, b.x, far - i), home.x, back), y = mix(mix(a.y, b.y, far - i), home.y, back);
+    companies.forEach((c, n) => { const k = soft(part(f, 0.08 + turn[n]! * 0.07, 0.28 + turn[n]! * 0.07)); fade(c, k); c.style.transform = k >= 1 ? '' : `translateY(${((1 - k) * 46).toFixed(1)}px)`; });
+    you.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+    fade(name, gone <= 0 ? 1 : soft(part(f, 1.24, 1.34)));
+    marks.forEach((m, n) => { m.style.opacity = gone > 0 && far >= n ? (0.75 * (1 - back)).toFixed(2) : '0'; });
+    arcs.forEach((l, n) => trace(l, soft(part(f, 1.32 + turn[n]! * 0.06, 1.68 + turn[n]! * 0.06))));
+    cards.forEach((c, n) => {
+      const k = soft(part(f, 2.08 + turn[n]! * 0.1, 2.52 + turn[n]! * 0.1)), p = k >= 1 ? ends[n]! : along(arcs[n]!, k), e = ends[n]!;
+      fade(c, part(k, 0, 0.12));
+      c.style.transform = k >= 1 ? '' : `translate(${((p.x - e.x) * unit).toFixed(1)}px, ${((p.y - e.y) * unit).toFixed(1)}px) scale(${mix(0.55, 1, k).toFixed(3)})`;
+    });
+    fade(mine, soft(part(f, 3.06, 3.2)));
+    agents.forEach((list, n) => list.forEach((g, m) => { const k = settle(part(f, 3.2 + turn[n]! * 0.12 + m * 0.03, 3.34 + turn[n]! * 0.12 + m * 0.03)); fade(g, k); g.style.transform = k >= 1 ? '' : `translateY(${((1 - k) * 14).toFixed(1)}px)`; }));
+    backs.forEach((c, n) => { const k = part(f, 4.08 + n * 0.09, 4.42 + n * 0.09), p = along(arcs[n]!, 1 - soft(k)); c.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); c.style.opacity = k > 0 && k < 1 ? Math.min(1, k * 8, (1 - k) * 8).toFixed(2) : '0'; });
+    const open = settle(part(f, 4.26, 4.5));
+    fade(sheet, part(open, 0, 0.4));
+    sheet.style.transform = open >= 1 ? '' : `scale(${mix(0.3, 1, open).toFixed(3)})`;
+    rows.forEach((r, n) => show(r, soft(part(f, 4.42 + n * 0.09, 4.52 + n * 0.09)), 8));
   });
 }
 

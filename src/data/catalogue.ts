@@ -15,8 +15,7 @@ export const products = [
   { id: 'zyren', name: 'Zyren', kind: 'Super Admin', text: 'She keeps the overview, weighs what could be done, and tells you what she would choose.', href: '/products/zyren', label: 'Meet Zyren' },
   { id: 'nimolink', name: 'Nimolink', kind: 'Motor sensor', text: 'It clamps on to a motor and listens to its vibration, temperature and current.', href: '/products/nimolink', label: 'See Nimolink' },
   { id: 'eidos', name: 'Eidos', kind: 'Computer vision', text: 'It looks through a camera, finds what is in the picture, and marks where it is.', href: '/products/eidos', label: 'See Eidos' },
-  // Guardian is a placeholder until somebody says what it does. Nothing on the site guesses.
-  { id: 'guardian', name: 'Guardian', kind: 'Placeholder: short description', text: 'Placeholder: what Guardian does goes here.', href: '/products/guardian', label: 'See Guardian' },
+  { id: 'guardian', name: 'Guardian', kind: 'Company management', text: 'The bridge between an owner and their companies: tasks, work orders and meetings, from one place.', href: '/products/guardian', label: 'See Guardian' },
   { id: 'auraflow', name: 'Auraflow', kind: 'Digital twin', text: 'Live data flows into a working copy of your machine. Try a change there first.', href: '/products/auraflow', label: 'See Auraflow' },
 ] as const satisfies Offer[];
 
