@@ -1,19 +1,16 @@
 ---
 /** One tap on the phone, one row on the desk. Four times, each a little quicker than the last. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
 import { application } from '../../data/services';
 const s = application.sync;
 ---
 
-<section class="seq sync" data-scene="silk" data-seq="sync" data-mood="sync">
+<section class="seq sync" data-scene="silk" data-seq="sync">
   <div class="seq__hold">
     <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
     <div class="table">
-      <Mark actor="ayam" class="left" enter="walk-left" ask={{ yaw: 34, look: '.handy' }} describe />
       <div class="handy"><h3>{s.phone}</h3><ul>{s.items.map((item) => <li data-done><b></b><span>{item}</span></li>)}</ul></div>
       <div class="desk"><header><h3>{s.desk}</h3><i class="bar"><b></b></i></header><ul>{s.items.map((item) => <li data-done><span>{item}</span><em><b>{s.open}</b><b>{s.done}</b></em></li>)}</ul></div>
-      <Mark actor="zyren" class="right" enter="walk-right" ask={{ yaw: -30, look: '.desk' }} describe />
       <i class="spark" aria-hidden="true"></i>
     </div>
     <p class="seq__note">{s.note}</p>
@@ -24,8 +21,7 @@ const s = application.sync;
   .sync { height: 340svh; overflow-x: clip; }
   .seq__hold { gap: 5svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s3) var(--s5); }
-  .table { position: relative; display: grid; grid-template-columns: 11% minmax(0, 0.62fr) minmax(0, 1.5fr) 12%; gap: 4.5vw; align-items: center; height: 48svh; }
-  .left { height: 24svh; align-self: end; } .right { height: 36svh; align-self: end; }
+  .table { position: relative; display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr); gap: 4.5vw; align-items: center; height: 48svh; }
   h3 { font-size: var(--size-lead); }
   .handy { justify-self: end; width: min(100%, 27svh); height: 48svh; padding: 1.4rem 1rem; border-radius: 1.8rem; background: var(--black); box-shadow: 0 0 0 5px color-mix(in srgb, var(--white) 88%, var(--black)), 0 0 5rem rgb(44 221 203 / 0.3); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; }
   .handy ul { display: grid; gap: 0.6rem; }
@@ -57,9 +53,6 @@ const s = application.sync;
     .handy ul { gap: 0.4rem; } .handy li { min-height: 4svh; }
     .desk { height: auto; padding: 1rem; gap: 0.6rem; } .desk li { min-height: 4.6svh; }
     em { height: 1.6rem; width: 4.4rem; }
-    .left { position: absolute !important; right: 0; top: 12svh; width: 28%; height: 12svh; }
-    .right { position: absolute !important; right: 0; top: 0; width: 28%; height: 12svh; display: none; }
   }
   :global(html[data-motion='reduce']) .table, :global(html:not(.js)) .table { height: auto; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr); }
-  :global(html[data-motion='reduce']) .table :is(.left, .right), :global(html:not(.js)) .table :is(.left, .right) { display: none; }
 </style>

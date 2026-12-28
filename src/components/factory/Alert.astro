@@ -1,13 +1,12 @@
 ---
-/** Automation as a Service: a reading crosses its limit, the phone hears it, Zyren turns to it and a recommendation settles. People decide. */
+/** Automation as a Service: a reading crosses its limit, the phone hears it, and a recommendation settles. People decide. */
 import '../../styles/sequences.css';
 import Device from './Device.astro';
-import Mark from '../Mark.astro';
 import { alert as a, dashboards as d } from '../../data/factory';
 const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 162 545 128S610 110 650 78S740 58 800 50';
 ---
 
-<section class="seq alert" data-scene="dusk" data-air='{"auraX":0.55,"floor":0.8,"horizon":-0.3}' data-seq="alert" data-mood="alert">
+<section class="seq alert" data-scene="dusk" data-air='{"auraX":0.55,"floor":0.8,"horizon":-0.3}' data-seq="alert">
   <div class="seq__hold">
     <div class="left">
       <div class="words"><h2>{a.title}</h2><p class="lead">{a.text}</p></div>
@@ -24,7 +23,6 @@ const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 1
     </div>
     <div class="right">
       <div class="call"><i class="ping" aria-hidden="true"></i><i class="ping" aria-hidden="true"></i><i class="ping" aria-hidden="true"></i><Device kind="phone" class="app" id="alert-phone" view={3}><div class="toast"><b></b><span>{d.alert}</span></div></Device></div>
-      <Mark actor="zyren" class="figure" ask={{ yaw: 18, look: 'ahead', open: 0.15 }} describe />
     </div>
   </div>
 </section>
@@ -47,18 +45,16 @@ const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 1
   li { min-height: 3rem; display: grid; place-items: center; padding: 0 var(--s2); text-align: center; line-height: 1.2; color: var(--text-soft); transition: color var(--t-ui); }
   li[data-chosen] { color: var(--black); font-weight: var(--weight-strong); }
   .marker { position: absolute; left: calc(100% / 3); top: 0; bottom: 0; width: calc(100% / 3); border-radius: inherit; background: var(--turquoise); }
-  .right { position: relative; height: 78svh; display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); align-items: center; }
-  .call { position: relative; width: min(100%, 29svh); justify-self: center; }
+  .right { position: relative; height: 78svh; display: grid; align-items: center; }
+  .call { position: relative; width: min(100%, 34svh); justify-self: center; }
   .ping { position: absolute; left: 50%; top: 30%; width: 100%; aspect-ratio: 1; margin: -50% 0 0 -50%; border-radius: 50%; border: 1.5px solid var(--turquoise); opacity: 0; }
-  .figure { height: 70svh; }
   .toast { opacity: 0; position: absolute; z-index: 2; left: 5%; right: 5%; top: 7%; display: flex; align-items: center; gap: 0.6em; padding: 0.9em 1em; border-radius: 0.3em 1em 0.3em 1em; background: var(--white); color: var(--black); font-size: 6.4cqw; line-height: 1.2; font-weight: var(--weight-strong); box-shadow: 0 1em 2.5em rgb(0 0 0 / 0.6); }
   .toast b { flex: none; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--turquoise); box-shadow: 0 0 0 0.25em rgb(44 221 203 / 0.35); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .alert { height: 260svh; }
     .seq__hold { grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: space-between; }
-    .right { order: -1; height: 33svh; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); }
+    .right { order: -1; height: 33svh; }
     .call { width: 15.5svh; }
-    .figure { height: 28svh; align-self: start; }
     .chart svg { height: 14svh; }
     .left { gap: var(--s3); }
     .lead { font-size: var(--size-body); }

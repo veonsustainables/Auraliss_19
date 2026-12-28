@@ -1,10 +1,11 @@
 /** Nimolink, Eidos, Guardian and Auraflow. The things themselves are on the stage. What the scroll asks of them is here. */
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { walkWay } from '../../data/moments';
 import { joined, strand } from '../../lib/fan';
 import { plot, type Signal } from '../../lib/live';
-import { cue, direct, seen, type Direction } from '../../stage/score';
-import { alive, all, along, atEnd, captions, lend, mix, onPhone, part, scrub, settle, show, soft, steps, trace } from './kit';
+import { glide } from '../../lib/moment';
+import { direct, seen } from '../../stage/score';
+import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, together, trace } from './kit';
 
 /** A sheet of light passes over a thing once, in its own time. */
 function sweep(who: 'motor' | 'goods' | 'veil', seconds = 2.2, delay = 0) {
@@ -17,19 +18,16 @@ function sweep(who: 'motor' | 'goods' | 'veil', seconds = 2.2, delay = 0) {
 
 export function clamp(el: HTMLElement) {
   const machine = el.querySelector<HTMLElement>('.machine')!, rows = all(el, '.waves li').map((li) => { const line = li.querySelector<SVGPathElement>('path')!; return { li, line, kind: line.dataset.signal as Signal, span: Number(line.dataset.span), rest: line.getAttribute('d')!, k: 0 }; }), small = onPhone();
-  const owner = el.closest('.shot')!;
-  let held = false, clock = 0, talking = false;
+  let held = false, clock = 0;
   atEnd(() => { machine.style.transform = ''; rows.forEach((r) => { r.li.style.cssText = ''; r.line.setAttribute('d', r.rest); }); });
   sweep('motor', 2.4, 0.6);
-  lend(owner, ['ayam'], () => { talking = false; });
   steps(el, (f) => {
     // The camera goes slowly around the motor while the sensor comes down.
     const up = soft(part(f, 1.12, 1.5));
     direct('motor', { yaw: mix(mix(-66, -26, soft(part(f, 0, 0.95))), -34, up), clamp: part(f, 0.3, 0.92), tilt: 1 });
     machine.style.transform = `translateY(${(-up * (small ? 15 : 30)).toFixed(2)}svh) scale(${mix(1, small ? 0.62 : 0.68, up).toFixed(3)})`;
-    const now = f > 0.93, talk = f > 1.3;
-    if (now !== held) { held = now; if (now) { sweep('motor', 1.1); cue('ayam', 'nod'); } }
-    if (talk !== talking) { talking = talk; direct('ayam', talk ? { pose: 'read', look: 'ahead', yaw: -20 } : { pose: 'stand', look: '#nimolink', yaw: -34 }, owner); }
+    const now = f > 0.93;
+    if (now !== held) { held = now; if (now) sweep('motor', 1.1); }
     rows.forEach((r, i) => { r.k = soft(part(f, 1.3 + i * 0.16, 1.66 + i * 0.16)); r.li.style.opacity = r.k.toFixed(3); r.li.style.transform = `translateY(${((1 - r.k) * 5).toFixed(2)}svh)`; });
   });
   alive(el.closest('.shot')!, (_t, dt) => { clock += dt; for (const r of rows) if (r.k > 0.01) r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n: (r.kind === 'vibration' ? 260 : 110) * (small ? 0.6 : 1), span: r.span, grow: 0.9 * r.k })); });
@@ -37,7 +35,7 @@ export function clamp(el: HTMLElement) {
 
 export function spectrum(el: HTMLElement) {
   const sum = el.querySelector<SVGPathElement>('[data-sum]')!, strands = all<SVGPathElement>(el, '[data-strand]'), pane = el.querySelector<HTMLElement>('.pane')!, odd = el.querySelector<HTMLElement>('.odd-name')!, rest = [sum, ...strands].map((l) => l.getAttribute('d')!), small = onPhone();
-  let p = 0, t = 0, told = false;
+  let p = 0, t = 0;
   atEnd(() => { [sum, ...strands].forEach((l, i) => { l.setAttribute('d', rest[i]!); l.style.cssText = ''; }); pane.style.cssText = ''; odd.style.cssText = ''; });
   const draw = () => {
     const come = soft(part(p, 0.02, 0.24)), open = soft(part(p, 0.32, 0.72)), n = small ? 130 : 260;
@@ -52,7 +50,6 @@ export function spectrum(el: HTMLElement) {
     pane.style.opacity = k.toFixed(3);
     pane.style.transform = `skewY(-6deg) scaleY(${mix(0.2, 1, k).toFixed(3)})`;
     show(odd, found, 10);
-    if (found > 0.5 !== told) { told = !told; if (told) cue('ayam', 'surprised'); }
     draw();
   });
   alive(el, (_t, dt) => { t += dt; draw(); });
@@ -87,7 +84,7 @@ export function detect(el: HTMLElement) {
       b.style.opacity = Math.min(1, c * 1.6).toFixed(2);
     });
     const now = Math.min(n, i + (f > 0.6 ? 1 : 0)) * (p > 0.15 ? 1 : 0);
-    if (now !== found) { if (now > found && found >= 0) { if (now === n) cue('zyren', 'proud'); else if (now % 3 === 1) cue('zyren', 'nod'); } found = now; count.textContent = String(now); direct('goods', { step: now }); }
+    if (now !== found) { found = now; count.textContent = String(now); direct('goods', { step: now }); }
   };
   boxes.forEach((b) => { b.style.left = '0'; b.style.top = '0'; });
   scrub(el, (v) => {
@@ -140,11 +137,9 @@ export function cover(el: HTMLElement) {
 
 export function flow(el: HTMLElement) {
   const lines = all<SVGPathElement>(el, '.stream path'), bits = all<SVGRectElement>(el, '.bit'), twinTag = el.querySelector<HTMLElement>('.tag--twin')!, words = captions(el);
-  const owner = el;
-  let p = 0, said = -1;
+  let p = 0;
   atEnd(() => { lines.forEach((l) => { trace(l, 1); l.style.opacity = ''; }); bits.forEach((b) => b.setAttribute('opacity', '0')); twinTag.style.cssText = ''; });
   sweep('motor', 2.4, 0.6);
-  lend(el, ['ayam'], () => { said = -1; });
   scrub(el, (v) => {
     p = v;
     const built = soft(part(p, 0.2, 0.6));
@@ -153,9 +148,6 @@ export function flow(el: HTMLElement) {
     direct('twin', { scan: built, yaw: mix(-44, -24, soft(p)) });
     direct('motor', { yaw: mix(-44, -24, soft(p)) });
     twinTag.style.opacity = soft(part(p, 0.24, 0.36)).toFixed(2);
-    // He follows the readings: first the machine, then the air above him, then the copy.
-    const now = p < 0.2 ? 0 : p < 0.42 ? 1 : p < 0.68 ? 2 : 3;
-    if (now !== said) { said = now; direct('ayam', [{ look: '#machine', yaw: -30, pose: 'stand' }, { look: '.stream', yaw: 0, pose: 'read' }, { look: '#twin', yaw: 34, pose: 'stand' }, { look: '#twin', yaw: 24, pose: 'read' }][now] as Direction, owner); if (now === 3) cue('ayam', 'nod'); }
   });
   // Readings never travel in step.
   alive(el, (t) => {
@@ -166,99 +158,61 @@ export function flow(el: HTMLElement) {
 
 /* ---------- Ayam ---------- */
 
+/** The table turns under him: a quarter for each of the four lines. */
 export function turntable(el: HTMLElement) {
   const wheel = el.querySelector<SVGGElement>('[data-wheel]')!;
-  const owner = el.closest('.shot')!;
-  let turn = 0;
   atEnd(() => { wheel.style.transform = ''; });
-  lend(owner, ['ayam'], () => {});
-  steps(el, (f) => {
-    // One full turn from heading to heading. He faces you while you read, and his face changes behind his back.
-    const i = Math.floor(f), k = part(f - i, 0.16, 0.84);
-    turn = 360 * (i + soft(k));
-    direct('ayam', { spin: turn, yaw: -12 }, owner);
-  });
-  alive(el.closest('.shot')!, () => { wheel.style.transform = `rotate(${turn.toFixed(1)}deg)`; });
+  together(el.querySelector('.figure')!, (p) => { wheel.style.transform = `rotate(${(p * 90).toFixed(2)}deg)`; });
 }
 
 /* ---------- Zyren ---------- */
 
+/** The page and the clip read the same numbers (walkWay in src/data/moments.ts), so the light is always where she is. */
 export function walk(el: HTMLElement) {
-  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, out = all<SVGPathElement>(el, '[data-branch]'), back = all<SVGPathElement>(el, '[data-back]'), options = all(el, '.options li'), at = points.map((li) => parseFloat(li.style.left) / 100), small = onPhone();
-  let goal = -1;
-  atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...out, ...back].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { o.style.cssText = o.style.cssText.replace(/(opacity|transform|background|color)[^;]*;?/g, ''); }); });
-  lend(el, ['zyren'], () => { goal = -1; });
-  scrub(el, (p) => {
-    const k = part(p, 0.05, 0.95) * 5, i = Math.min(4, Math.floor(k)), f = Math.min(1, k - i), x = mix(at[i]!, at[i + 1]!, soft(part(f, 0.12, 0.78)));
-    trace(way, (x - at[0]!) / (at[5]! - at[0]!));
-    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * 0.62))).toFixed(1)}px)`;
-    points.forEach((li, n) => li.toggleAttribute('data-lit', k > n - 0.24));
-    // From the third point three options open. Two of them fade before she has reached the next one.
-    const fan = soft(part(k, 2, 2.5)), choose = soft(part(k, 2.62, 3));
+  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [one, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
+  atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...branches].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { ['opacity', 'transform', 'background', 'color', 'boxShadow'].forEach((k) => { o.style[k as 'opacity'] = ''; }); }); });
+  together(el.querySelector('.walker')!, (p) => {
+    const t = Math.min(1, p) * walkWay.ends, x = t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over)), arrived = soft(part(t, 9, 9.8));
+    // The light runs a little ahead of her, and at the end on to the point that is yours.
+    trace(way, mix(Math.max(0, (Math.min(at[4]!, x + 0.02) - at[0]!) / (at[5]! - at[0]!)), 1, arrived));
+    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.3, soft(part(t, 3, open))) : mix(0.3, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;
+    points.forEach((li, n) => li.toggleAttribute('data-lit', n === 5 ? arrived > 0.6 : x > at[n]! - 0.02));
+    // Three options open beside her. Two of them fade, the chosen one goes up and stays there, and the way is free again.
+    const leave = soft(part(t, choose + 0.35, gone));
     options.forEach((o, n) => {
-      const mine = o.hasAttribute('data-chosen'), there = soft(part(k, 2.28 + n * 0.07, 2.52 + n * 0.07));
-      trace(out[n]!, fan);
-      trace(back[n]!, mine ? choose : 0);
-      out[n]!.style.opacity = mine || k < 2.62 ? '' : mix(1, 0.25, choose).toFixed(2);
-      o.style.opacity = (there * (mine ? 1 : mix(1, 0.35, choose))).toFixed(2);
-      o.style.background = mine && choose < 0.5 ? 'rgb(0 0 0 / 0.75)' : '';
-      o.style.color = mine && choose < 0.5 ? 'var(--white)' : '';
+      const mine = o.hasAttribute('data-chosen'), there = soft(part(t, open + 0.25 + n * 0.14, open + 0.7 + n * 0.14)), picked = soft(part(t, choose - 0.15, choose + 0.2));
+      trace(branches[n]!, soft(part(t, open + n * 0.1, open + 0.5 + n * 0.1)));
+      branches[n]!.style.opacity = (1 - leave).toFixed(3);
+      o.style.opacity = (there * (mine ? 1 : 1 - Math.max(picked * 0.6, leave))).toFixed(3);
+      o.style.transform = mine ? `translateY(${(-leave * innerHeight * (small ? 0 : 0.34)).toFixed(1)}px)` : '';
+      if (mine && small) o.style.opacity = (there * (1 - leave)).toFixed(3);
+      o.style.background = mine && picked < 0.5 ? 'rgb(0 0 0 / 0.75)' : '';
+      o.style.color = mine && picked < 0.5 ? 'var(--white)' : '';
     });
-    // She sets off a little after the light, and she never steps on the last point: that one is yours.
-    const next = k > 4.45 ? 5 : Math.min(4, Math.floor(k + 0.62));
-    if (next !== goal) {
-      goal = next;
-      direct('zyren', next === 5 ? { to: '#walk-4', look: 'cursor', open: 0.6, yaw: 20, pose: undefined } : { to: `#walk-${next}`, look: next === 2 ? '.options' : `#walk-${Math.min(5, next + 1)}`, open: next === 4 ? 0.6 : 0, yaw: 24, pose: next === 1 || next === 3 ? 'check' : undefined }, el);
-      if (next === 5) cue('zyren', 'nod');
-    }
   });
 }
 
 /* ---------- all six ---------- */
 
+/** A light passes along the row. Each panel comes forward as the light reaches it and steps back into its place. None of them is ever hidden. */
 export function arrivals(el: HTMLElement) {
   const box = el.querySelector<HTMLElement>('.plates')!, cone = el.querySelector<HTMLElement>('.cone')!, words = captions(el), small = onPhone();
-  const plates = all(box, 'li').map((li) => ({ li, lines: all<SVGPathElement>(li, '.trace'), beam: li.querySelector<HTMLElement>('.sweep')!, dx: 0, dy: 0 })), n = plates.length;
-  /** What the two think of each one. The names are in src/data/expressions.ts. */
-  const react: { ayam: string; zyren: string }[] = [{ ayam: 'hop', zyren: 'pleased' }, { ayam: 'happy', zyren: 'flare' }, { ayam: 'excited', zyren: 'nod' }, { ayam: 'surprised', zyren: 'pleased' }, { ayam: 'puzzled', zyren: 'thinking' }, { ayam: 'spin', zyren: 'proud' }];
-  let front = -2, big = 1.5;
-  const measure = () => {
-    // Where each panel would stand if it were in the middle, a little higher than the row.
-    const w = box.clientWidth, h = box.clientHeight;
-    big = small ? 1.9 : Math.min(1.5, (innerHeight * 0.62) / plates[0]!.li.offsetHeight);
-    for (const q of plates) { q.dx = w / 2 - (q.li.offsetLeft + q.li.offsetWidth / 2); q.dy = h / 2 - (q.li.offsetTop + q.li.offsetHeight / 2) - innerHeight * (small ? 0 : 0.02); }
-  };
-  measure();
-  ScrollTrigger.addEventListener('refreshInit', measure);
-  atEnd(() => { ScrollTrigger.removeEventListener('refreshInit', measure); plates.forEach((q) => { q.li.style.cssText = ''; q.li.dataset.lit = ''; delete q.li.dataset.front; q.beam.style.removeProperty('--sweep'); q.lines.forEach((l) => { l.style.strokeDashoffset = ''; }); }); cone.style.opacity = ''; });
-  lend(el, ['ayam', 'zyren'], () => { front = -2; });
+  const plates = all(box, 'li').map((li) => ({ li, beam: li.querySelector<HTMLElement>('.sweep')! })), n = plates.length;
+  atEnd(() => { plates.forEach((q) => { q.li.style.cssText = ''; q.li.dataset.lit = ''; delete q.li.dataset.front; q.beam.style.removeProperty('--sweep'); }); cone.style.cssText = ''; });
   scrub(el, (p) => {
-    const k = part(p, 0.02, 0.9) * n;
-    let now = -1, light = 0;
-    plates.forEach((q, i) => {
-      const t = k - i, come = settle(part(t, 0.02, 0.44)), go = i === n - 1 && k >= n ? 1 : soft(part(t, 0.68, 0.98)), lit = t > 0.36;
-      // Out of the dark and turned away, then into the light, and then to its place, leaning a little toward the middle.
-      const s = mix(mix(0.42, big, come), 1, go), side = small ? 0 : (i - (n - 1) / 2) / ((n - 1) / 2), turn = mix(mix(-82, 0, come), side * -13, go);
-      q.li.style.visibility = t <= 0.02 ? 'hidden' : '';
-      q.li.style.opacity = Math.min(1, come * 1.4).toFixed(3);
-      q.li.style.zIndex = t > 0 && t < 1 ? '2' : '1';
-      q.li.style.transform = go >= 1 && small ? '' : `translate3d(${(q.dx * (1 - go)).toFixed(1)}px, ${(q.dy * (1 - go)).toFixed(1)}px, ${((1 - come) * -500).toFixed(0)}px) rotateY(${turn.toFixed(2)}deg) scale(${s.toFixed(3)})`;
-      q.li.toggleAttribute('data-lit', lit);
-      q.li.toggleAttribute('data-front', lit && t < 0.8);
-      q.beam.style.setProperty('--sweep', part(t, 0.38, 0.72).toFixed(3));
-      q.lines.forEach((l, j) => { l.style.strokeDashoffset = (1 - soft(part(t, 0.26 + j * 0.035, 0.52 + j * 0.035))).toFixed(3); });
-      if (lit && t < 1) now = i;
-      if (t > 0 && t < 1) light = Math.max(light, soft(part(t, 0.2, 0.42)) * (1 - soft(part(t, 0.72, 0.95))));
+    const k = part(p, 0.04, 0.94) * n;
+    plates.forEach(({ li, beam }, i) => {
+      const t = k - i, near = soft(part(t, -0.35, 0.4)) * (1 - soft(part(t, 0.65, 1.35))), side = small ? 0 : (i - (n - 1) / 2) / ((n - 1) / 2);
+      li.style.transform = `translateY(${(-near * innerHeight * (small ? 0.012 : 0.05)).toFixed(1)}px) rotateY(${(side * -9 * (1 - near)).toFixed(2)}deg) scale(${mix(1, small ? 1.05 : 1.12, near).toFixed(3)})`;
+      li.style.zIndex = near > 0.5 ? '2' : '1';
+      li.toggleAttribute('data-lit', t > 0.12);
+      li.toggleAttribute('data-front', near > 0.6);
+      beam.style.setProperty('--sweep', part(t, 0.05, 0.75).toFixed(3));
     });
-    cone.style.opacity = light.toFixed(3);
-    words(k >= n - 0.02 ? 1 : 0);
-    if (now !== front) {
-      const forward = now > front && front > -2;
-      front = now;
-      const look = now >= 0 ? `.plates li:nth-child(${now + 1})` : 'cursor';
-      direct('ayam', { look, yaw: 34 }, el);
-      direct('zyren', { look, yaw: -30, open: now === 1 ? 0.6 : 0 }, el);
-      if (now >= 0 && forward) { cue('ayam', react[now]!.ayam); cue('zyren', react[now]!.zyren); }
-    }
-  });
+    // The light stands over the panel that is in front.
+    const at = Math.min(n - 1, Math.max(0, k - 0.5)), a = plates[Math.floor(at)]!.li, b = plates[Math.ceil(at)]!.li, middle = (li: HTMLElement) => li.offsetLeft + li.offsetWidth / 2;
+    cone.style.transform = `translateX(${(mix(middle(a), middle(b), at % 1) - box.clientWidth / 2).toFixed(1)}px)`;
+    cone.style.opacity = (soft(part(k, 0, 0.5)) * (1 - soft(part(k, n - 0.5, n)))).toFixed(3);
+    words(k >= n - 0.3 ? 1 : 0);
+  }, { from: 'top 45%' });
 }

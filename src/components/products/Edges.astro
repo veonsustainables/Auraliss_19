@@ -1,7 +1,6 @@
 ---
 /** Eidos: a hundred short strokes find their places until they are the outline of a valve. */
 import '../../styles/sequences.css';
-import Company from '../Company.astro';
 import { eidos } from '../../data/products';
 import { dice } from '../../lib/dice';
 const { title, text, name } = eidos.edges, random = dice(47), TAU = Math.PI * 2;
@@ -15,7 +14,7 @@ line(282, 330, 282, 470, 4); line(318, 330, 318, 470, 4); line(236, 470, 364, 47
 const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, l: Math.hypot(x1 - x0, y1 - y0) / 2, a: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, dx: -330 + random() * 1000, dy: -40 + random() * 600, da: random() * 540 - 270, wait: random() }));
 ---
 
-<section class="seq edges" data-scene="still" data-air='{"auraX":0.45,"auraY":0.05,"power":0.34}' data-seq="edges" data-mood="edges">
+<section class="seq edges" data-scene="still" data-air='{"auraX":0.45,"auraY":0.05,"power":0.34}' data-seq="edges">
   <div class="seq__hold">
     <div class="words"><h2>{title}</h2><p class="lead">{text}</p></div>
     <div class="picture">
@@ -25,7 +24,6 @@ const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) 
       </svg>
       <p class="name">{name}</p>
     </div>
-    <Company who="zyren" from="left" at="left: 0; bottom: 6svh; width: 12vw; height: 27svh" small="top: auto; bottom: 1svh; left: 0; height: 15svh" zyren={{ yaw: 38, look: '.picture .name', pose: 'check' }} />
   </div>
 </section>
 

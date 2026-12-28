@@ -198,9 +198,9 @@ export function vinyl(look: BodyLook, env: Texture, params: MeshPhysicalMaterial
   return material;
 }
 /** A part of a body. */
-export function part(geometry: BufferGeometry, material: ConstructorParameters<typeof Mesh>[1], motes = false) {
+export function part(geometry: BufferGeometry, material: ConstructorParameters<typeof Mesh>[1]) {
   const m = new Mesh(geometry, material);
+  // The shader moves the points, so the box around the resting shape says nothing about where it is seen.
   m.frustumCulled = false;
-  m.userData.motes = motes;
   return m;
 }

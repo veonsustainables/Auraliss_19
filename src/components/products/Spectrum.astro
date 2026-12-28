@@ -1,13 +1,12 @@
 ---
 /** Nimolink: one trembling line passes a pane of light and comes out as the six movements it is made of. One of them does not belong. */
 import '../../styles/sequences.css';
-import Company from '../Company.astro';
 import { nimolink } from '../../data/products';
 import { FAN, joined, strand } from '../../lib/fan';
 const s = nimolink.spectrum;
 ---
 
-<section class="seq spectrum" data-scene="silk" data-air='{"power":0.24,"silk":0.45}' data-seq="spectrum" data-mood="spectrum">
+<section class="seq spectrum" data-scene="silk" data-air='{"power":0.24,"silk":0.45}' data-seq="spectrum">
   <div class="seq__hold">
     <div class="head"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>
     <div class="scope">
@@ -19,7 +18,6 @@ const s = nimolink.spectrum;
       <p class="odd-name">{s.odd}</p>
     </div>
     <p class="seq__note">{s.note}</p>
-    <Company who="ayam" from="left" at="left: 0; bottom: 7svh; width: 13vw; height: 22svh" small="top: auto; bottom: 1svh; left: 0; height: 12svh" ayam={{ yaw: 34, look: '.odd-name' }} />
   </div>
 </section>
 

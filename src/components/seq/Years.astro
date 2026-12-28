@@ -1,13 +1,11 @@
 ---
 /** Research: a marker slides along a row of years and each step lights up. Placeholder data. */
 import '../../styles/sequences.css';
-import Company from '../Company.astro';
 import { research } from '../../data/sequences';
 const { title, note, items } = research.years;
 ---
 
-<section class="band years" data-scene="still" data-air='{"auraX":-0.3}' data-seq="years" data-mood="years">
-  <Company who="zyren" at="right: calc(var(--gutter) + 3vw); top: 5svh; width: 13vw; height: 24svh" zyren={{ pose: 'point' }} />
+<section class="band years" data-scene="still" data-air='{"auraX":-0.3}' data-seq="years">
   <div class="head"><h2 data-reveal>{title}</h2><p class="seq__note" data-rise>{note}</p></div>
   <div class="rule">
     <i class="bar" aria-hidden="true"><u></u></i>

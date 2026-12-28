@@ -3,7 +3,7 @@ import { link } from '../lib/link';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Closing from '../components/Closing.astro';
-import Company from '../components/Company.astro';
+import Figure from '../components/Figure.astro';
 import Mark from '../components/Mark.astro';
 import Motif from '../components/factory/Motif.astro';
 import PostCard from '../components/PostCard.astro';
@@ -20,7 +20,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
 ---
 
 <Base title={pages.home.title} description={pages.home.summary} page="home" draft="src/data/home.ts, src/data/pages.ts and src/data/research.ts">
-  <!-- First light: an eclipse over a mirror floor. Ayam and Zyren come in once you scroll past it. -->
+  <!-- First light: an eclipse over a mirror floor. Nobody is on the first screen. Zyren welcomes you in the next section. -->
   <section class="hero" data-scene="dawn">
     <div class="words">
       <h1 class="huge" data-reveal data-quiet>{site.sloganLines.map((line) => <><span class="line">{line}</span>{' '}</>)}</h1>
@@ -29,15 +29,15 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </div>
   </section>
 
-  <section class="section about" data-ground="light" data-scene="day" data-mood="about">
-    <Company at="right: calc(var(--gutter) + 2vw); top: calc(var(--space-section) - 3svh); width: calc(86vw - 14.4 * (1rem + 3.5vw)); height: 36svh" describe />
+  <section class="section about" data-ground="light" data-scene="day">
     <h2 class="statement" data-reveal data-seq="decode">{about.statement}</h2>
     <p class="lead" data-rise>{about.note}</p>
+    <Figure who="zyren" moment="home/about" right="1.5vw" describe />
   </section>
 
-  <section class="section work" data-scene="hall" data-mood="automation">
-    <Company who="ayam" at="right: calc(var(--gutter) + 7vw); bottom: 13svh; width: 15vw; height: 22svh" ayam={{ yaw: -50 }} />
+  <section class="section work" data-scene="hall">
     <Motif class="machine" label="Sensors on an existing pump, the AURALISS unit that reads them, and a phone that shows the live data" />
+    <Figure who="ayam" moment="home/automation" column describe />
     <div class="words">
       <h2 class="title" data-reveal>{work.automation.title}</h2>
       <p class="lead" data-rise>{work.automation.text}</p>
@@ -45,8 +45,8 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </div>
   </section>
 
-  <section class="section work work--twin" data-scene="studio" data-mood="twin">
-    <Company who="zyren" from="left" at="left: calc(var(--gutter) + 6vw); bottom: 12svh; width: 13vw; height: 28svh" zyren={{ yaw: 46, pose: 'check' }} />
+  <section class="section work work--twin" data-scene="studio">
+    <Figure who="zyren" moment="home/twin" column />
     <div class="pair" data-cue-once='{"motor":{"scan":1},"twin":{"scan":1}}'>
       <Mark actor="motor" ask={{ yaw: -32, scan: 0 }} describe />
       <Mark actor="twin" ask={{ yaw: -32, scan: 0 }} describe />
@@ -58,8 +58,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </div>
   </section>
 
-  <section class="section needs" data-scene="still" data-mood="needs">
-    <Company who="ayam" at="right: calc(var(--gutter) + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+  <section class="section needs" data-scene="still">
     <h2 class="title" data-reveal>{work.needsTitle}</h2>
     <ul class="rows" data-seq="mend">
       {work.needs.map((need) => <li><i class="half half--a" aria-hidden="true"></i><i class="half half--b" aria-hidden="true"></i><i class="spark" aria-hidden="true"></i><a href={link(need.href)}><h3>{need.text}</h3><p>{need.answer}</p></a></li>)}
@@ -69,15 +68,17 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <Ground />
 
   <!-- The full-screen scene: clips from public/videos play here when there are any. -->
-  <section class="showcase" data-scene="dusk" data-mood="showcase" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`}>
+  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`}>
     <Iris />
     <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
-    <Mark actor="ayam" class="walker" enter="walk-left" ask={{ yaw: 26, look: 'other' }} />
-    <Mark actor="zyren" class="glider" enter="walk-right" ask={{ yaw: -26, look: 'other' }} />
+    <!-- They have one full screen of this section to themselves. -->
+    <div class="both" data-room>
+      <Figure who="ayam" moment="home/showcase" left="17vw" smallLeft="4vw" held />
+      <Figure who="zyren" moment="home/showcase" right="19vw" smallRight="4vw" held />
+    </div>
   </section>
 
-  <section class="section quotes" data-ground="light" data-scene="day" data-mood="quotes">
-    <Company who="zyren" walks={false} at="right: calc(var(--gutter) + 20rem); top: calc(var(--space-section) + var(--size-title) + var(--s5) - 20svh); width: 9rem; height: 20svh" zyren={{ open: 0.6 }} />
+  <section class="section quotes" data-ground="light" data-scene="day">
     <div class="head"><h2 class="title" data-reveal>{testimonials.title}</h2><p data-rise>{testimonials.note}</p></div>
     <ul>
       {testimonials.items.map((item, i) => (
@@ -86,8 +87,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </ul>
   </section>
 
-  <section class="section research" data-scene="silk" data-mood="research">
-    <Company who="ayam" from="left" at="left: calc(var(--gutter) + 2vw); bottom: calc(var(--space-section) - 4svh); width: 20vw; height: 27svh" ayam={{ yaw: 34, pose: 'read' }} />
+  <section class="section research" data-scene="silk">
     <h2 class="title" data-reveal>{researchPreview.title}</h2>
     <div>
       <ul class="rows" data-rise="children">{researchTopics.map((topic) => <li><h3>{topic.title}</h3><p>{topic.text}</p></li>)}</ul>
@@ -97,14 +97,12 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
 
   <Graph />
 
-  <section class="section blog" data-scene="still" data-mood="blog">
-    <Company who="ayam" walks={false} at="right: calc(var(--gutter) + 10rem + 9vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+  <section class="section blog" data-scene="still">
     <div class="head"><h2 class="title" data-reveal>{blogPreview.title}</h2><div data-rise><a class="button button--line" href={link('/blog')}>{blogPreview.label}</a></div></div>
     <ul data-seq="books">{posts.map((post) => <li><PostCard post={post} /></li>)}</ul>
   </section>
 
-  <section class="section team" data-ground="light" data-scene="day" data-mood="team">
-    <Company who="zyren" walks={false} at="right: calc(var(--gutter) + 24.5rem); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 9rem; height: 21svh" />
+  <section class="section team" data-ground="light" data-scene="day">
     <div class="head"><h2 class="title" data-reveal>{team.title}</h2><p data-rise>{team.note}</p></div>
     <ul data-rise="children" data-seq="sweep">
       {team.people.map((person) => (
@@ -132,12 +130,11 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   /* Statement */
   .about { display: grid; gap: var(--s6); }
   .statement { font-size: clamp(2rem, 1rem + 3.5vw, 6.25rem); line-height: 1.06; max-width: 21ch; text-wrap: pretty; }
-  .about .lead { justify-self: end; }
 
   /* Work */
-  .work { min-height: 118svh; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: center; gap: var(--s5); }
+  .work { min-height: 118svh; display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: var(--s5) var(--s4); }
   .machine { height: min(76svh, 54rem); margin-left: calc(var(--gutter) * -0.7); }
-  .work--twin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .work--twin { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.35fr); }
   .work--twin .words { order: -1; }
   .pair { display: grid; gap: 2svh; }
   .pair > :global(.mark) { height: min(38svh, 25rem); }
@@ -156,8 +153,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   .big { max-width: none; font-size: min(10.5vw, 19svh); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
   .big span:nth-child(2) { justify-self: center; }
   .big span:nth-child(3) { justify-self: end; }
-  .walker { position: absolute; left: 14vw; bottom: 13svh; width: 28vw; height: min(58svh, 46rem); }
-  .glider { position: absolute; right: 15vw; bottom: 13svh; width: 32vw; height: min(70svh, 56rem); }
+  .both { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; }
 
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s6); }
   .head p { color: var(--text-soft); max-width: 22rem; }
@@ -183,7 +179,6 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     .hero { min-height: 100svh; padding-bottom: var(--s5); }
     .hero .huge { font-size: clamp(2.1rem, min(12.2vw, 7.4svh), 5rem); }
     .hero .words { gap: var(--s3); }
-    .about .lead { justify-self: start; }
     .work, .work--twin { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
     .machine { height: 46svh; margin: 0 calc(var(--gutter) * -0.6); }
     .pair > :global(.mark) { height: 24svh; }
@@ -191,8 +186,6 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     .needs a { grid-template-columns: 1fr; }
     .showcase { min-height: 130svh; }
     .big { font-size: min(13.4vw, 10svh); }
-    .walker { left: 2vw; width: 56vw; height: 28svh; bottom: 12svh; }
-    .glider { right: 5vw; width: 44vw; height: 40svh; bottom: 13svh; }
     .quotes ul { grid-template-columns: 1fr; gap: var(--s6); }
     .research { grid-template-columns: 1fr; }
     .research .title { position: static; }

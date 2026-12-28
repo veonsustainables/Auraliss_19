@@ -1,6 +1,6 @@
 /** The gear motor that runs through the site, and its digital twin: the same parts, drawn in light. */
 import { AdditiveBlending, Group, Mesh, ShaderMaterial, type Texture } from 'three';
-import { Actor, type View } from '../actor';
+import { Machine, type View } from '../actor';
 import { makeSurroundings } from '../shared/materials';
 import type { Model } from '../shared/models';
 import { clamp, follow, mix, Spring } from '../shared/motion';
@@ -40,7 +40,7 @@ function lightMaterial(light: PartLight, around: ReturnType<typeof makeSurroundi
 /** A scan position from 0 to 1 as metres across the machine. Undefined means there is no scan. */
 const sheet = (scan: number | undefined, twin: boolean) => (scan === undefined ? (twin ? 9 : -9) : mix(-1.45, 1.45, scan));
 
-export class MotorActor extends Actor {
+export class MotorActor extends Machine {
   private machine = new Group();
   private parts: { group: Group; light: PartLight; out: number; turns: boolean; shift: Spring }[] = [];
   private yaw = new Spring(-28, 2.4, 1);

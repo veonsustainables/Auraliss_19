@@ -1,0 +1,43 @@
+---
+/**
+ * The place of Ayam or Zyren in a section: beside the words, never over them, always at the same size and on the same floor line.
+ * What they do there is one moment (src/data/moments.ts). On phones they stand below the words, on a floor of their own.
+ */
+import Mark from './Mark.astro';
+
+interface Props {
+  who: 'ayam' | 'zyren';
+  /** An address in src/data/moments.ts, such as "home/about". */
+  moment: string;
+  /** The place from left to right on wide screens. */
+  left?: string; right?: string;
+  /** The same on phones, in scenes that hold still. */
+  smallLeft?: string; smallRight?: string;
+  /** A column of the layout is theirs. */
+  column?: boolean;
+  /** The scene holds still, or fills the window by itself (data-room). */
+  held?: boolean;
+  /** Only the Ayam page may go up to 1.2. */
+  grow?: number;
+  describe?: boolean;
+  id?: string;
+  class?: string;
+}
+const { who, moment, left, right, smallLeft, smallRight, column, held, grow, describe, id, class: cls } = Astro.props;
+const vars = Object.entries({ '--l': left, '--r': right, '--sl': smallLeft, '--sr': smallRight, '--grow': grow }).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}:${v}`).join(';');
+---
+
+<Mark actor={who} moment={moment} id={id} describe={describe} style={vars || undefined} class:list={['figure', `figure--${who}`, { 'figure--column': column, 'figure--held': held }, cls]} />
+
+<style is:global>
+  .mark.figure { --tall: calc(var(--stature) * var(--grow, 1)); position: absolute; left: var(--l, auto); right: var(--r, auto); height: var(--tall); width: calc(var(--stature) * var(--grow, 1) * 0.6); top: calc(50% + var(--floor) - 50svh - var(--tall)); }
+  .mark.figure--ayam { --tall: calc(var(--stature) * var(--grow, 1) * var(--ayam)); width: calc(var(--stature) * var(--grow, 1) * 0.5); }
+  .mark.figure--held { top: calc(var(--stand, var(--floor)) - var(--tall)); }
+  .mark.figure--column { position: relative; align-self: center; top: calc(var(--floor) - 50svh - var(--tall) / 2); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
+    .mark.figure { left: var(--sl, auto); right: var(--sr, auto); }
+    .mark.figure:not(.figure--held) { position: relative; inset: auto; order: 9; justify-self: center; align-self: end; margin: 0 auto; }
+  }
+  /* Without motion the still picture stands in the flow of the page. */
+  :is(html[data-motion='reduce'], html:not(.js)) .mark.figure--held { position: relative; inset: auto; margin: 0 auto; }
+</style>

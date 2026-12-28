@@ -1,23 +1,25 @@
 /** Products, Ayam, Zyren and Agents. */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cue, direct, release } from '../../stage/score';
-import { ease, time } from '../tokens';
-import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
+import { direct } from '../../stage/score';
+import { time } from '../tokens';
+import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, together, trace } from './kit';
 
-/** Every line is said once, runs across, and the other one reacts. */
+/** Every line is said, and runs across to the other one. All of it keeps step with the two who speak. */
 export function talk(el: HTMLElement) {
-  all(el, 'li').forEach((li) => {
-    const right = li.dataset.who === 'zyren', words = li.querySelector('p')!, line = li.querySelector<SVGPathElement>('path')!, spark = li.querySelector<HTMLElement>('i')!, state = { k: 0 }, svg = li.querySelector('svg')!;
-    const draw = () => { trace(line, state.k); spark.style.transform = `translateX(${(right ? 1 - state.k : state.k) * svg.clientWidth - 5}px)`; spark.style.opacity = state.k > 0.01 && state.k < 0.99 ? '1' : '0'; };
-    draw();
-    atEnd(() => { state.k = 1; draw(); });
-    gsap.set(words, { opacity: 0, x: right ? 26 : -26 });
-    const tl = gsap.timeline({ paused: true, onStart: () => cue(right ? 'zyren' : 'ayam', right ? 'nod' : 'blink') })
-      .to(words, { opacity: 1, x: 0, duration: time.reveal, ease: ease.settle })
-      .to(state, { k: 1, duration: 0.9, ease: ease.move, onUpdate: draw, onComplete: () => cue(right ? 'ayam' : 'zyren', right ? 'nod' : 'blink') }, 0.3);
-    ScrollTrigger.create({ trigger: li, start: 'top 70%', once: true, onEnter: () => tl.play() });
-  });
+  const lines = all(el, 'li').map((li) => ({ li, right: li.dataset.who === 'zyren', words: li.querySelector('p')!, line: li.querySelector<SVGPathElement>('path')!, spark: li.querySelector<HTMLElement>('i')!, svg: li.querySelector('svg')! })), n = lines.length;
+  atEnd(() => lines.forEach((q) => { q.words.style.cssText = q.spark.style.cssText = ''; trace(q.line, 1); }));
+  const say = (q: (typeof lines)[number], p: number) => {
+    const come = settle(part(p, 0, 0.6)), run = soft(part(p, 0.35, 1));
+    q.words.style.opacity = come.toFixed(3);
+    q.words.style.transform = come >= 1 ? '' : `translateX(${((1 - come) * (q.right ? 26 : -26)).toFixed(1)}px)`;
+    trace(q.line, run);
+    q.spark.style.transform = `translateX(${((q.right ? 1 - run : run) * q.svg.clientWidth - 5).toFixed(1)}px)`;
+    q.spark.style.opacity = run > 0.01 && run < 0.99 ? '1' : '0';
+  };
+  // On phones the two stand below the words, so each line counts for itself.
+  if (onPhone()) lines.forEach((q) => scrub(q.li, (p) => say(q, p), { from: 'top 86%', to: 'top 52%' }));
+  else together(el.querySelector('.figure--zyren')!, (p) => lines.forEach((q, i) => say(q, part(p, 0.08 + (i * 0.8) / n, 0.08 + ((i + 1.15) * 0.8) / n))));
 }
 
 export function orbits(el: HTMLElement) {
@@ -60,22 +62,20 @@ export function measure(el: HTMLElement) {
 }
 
 export function tree(el: HTMLElement) {
-  // Further up he turns around himself. Here he stands beside the list.
-  ScrollTrigger.create({ trigger: el, start: 'top bottom', onToggle: (s) => { if (s.isActive) direct('ayam', { yaw: 34, pose: 'check', look: '#parts-tree' }, el); else release('ayam', el); } });
   const nodes = all(el, '[data-node]'), lines = all(el, '[data-line]'), box = el.querySelector<HTMLElement>('.tree')!, second = el.querySelectorAll<HTMLElement>('.tree > ul > li');
   // The second branch reaches back to the first one, however tall the list between them is.
   const reach = () => { if (second[0] && second[1]) box.style.setProperty('--up', `${second[1].offsetTop - second[0].offsetTop - 28}px`); };
   reach();
   ScrollTrigger.addEventListener('refresh', reach);
   atEnd(() => { ScrollTrigger.removeEventListener('refresh', reach); [...nodes, ...lines].forEach((n) => { n.style.clipPath = ''; n.style.opacity = ''; n.style.transform = ''; }); });
-  let told = false;
-  scrub(box, (p) => {
+  const grow = (p: number) => {
     nodes.forEach((n, i) => { const k = settle(part(p, 0.04 + i * 0.08, 0.2 + i * 0.08)); n.style.opacity = String(Math.min(1, k * 1.4)); n.style.transform = k >= 1 ? '' : `translateX(${((1 - k) * -16).toFixed(1)}px)`; });
     // First down, then across.
     lines.forEach((l, i) => { const k = soft(part(p, 0.07 + i * 0.085, 0.17 + i * 0.085)), down = Math.min(1, k * 2), across = Math.max(0, k * 2 - 1); l.style.clipPath = k >= 1 ? '' : `inset(-2px ${(100 - Math.max(8, across * 100)).toFixed(0)}% ${(100 - down * 100).toFixed(0)}% -2px)`; });
-    if (p > 0.97 && !told) { told = true; cue('ayam', 'nod'); direct('ayam', { pose: 'cross' }, el); }
-    if (p < 0.5) told = false;
-  }, { from: 'top 72%', to: 'bottom 72%' });
+  };
+  // Beside him the tree keeps step with what he looks at. On phones he stands below it.
+  if (onPhone()) scrub(box, grow, { from: 'top 78%', to: 'bottom 76%' });
+  else together(el.querySelector('.figure')!, grow);
 }
 
 /** The wheel follows the scroll only a little. At each third it jumps to the next role and springs into place. */

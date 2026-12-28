@@ -123,6 +123,8 @@ export function createAtmosphere(videos: string[]) {
   return {
     material, uniforms, air,
     setVideo(strength: number) { wanted = strength; },
+    /** For tests: the air as it is at the first second. */
+    rest() { uniforms.uTime.value = 0; },
     update(dt: number): void {
       uniforms.uTime.value += dt;
       if (!clips.length) return;

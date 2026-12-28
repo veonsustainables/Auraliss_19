@@ -1,7 +1,6 @@
 ---
 /** Application as a Service: an app lands layer by layer on a lying screen. Lines, then parts, then data. Then the screen stands up, and the same app is on the phone. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
 import { application } from '../../data/services';
 const s = application.sync;
 /** Left, top, width and height in percent of the screen. */
@@ -34,7 +33,6 @@ const bars = [38, 62, 48, 82, 66, 94, 74];
       <div class="block list" style={at(phone.list)}>{s.items.map((item, i) => <p><b data-tick={i < 3 ? '' : undefined}></b><span>{item}</span></p>)}</div>
     </div>
   </div>
-  <Mark actor="zyren" class="watcher" enter="walk-right" ask={{ yaw: -30, look: '#rig' }} describe />
   <p class="seq__note">{s.note}</p>
 </div>
 
@@ -68,15 +66,13 @@ const bars = [38, 62, 48, 82, 66, 94, 74];
   .base { position: absolute; left: -6%; right: -6%; top: 100%; height: 5.5%; border-radius: 0.1rem 0.1rem 1.4rem 1.4rem; background: linear-gradient(var(--white), color-mix(in srgb, var(--white) 45%, var(--black))); }
   .phone { position: absolute; right: -14%; bottom: -10%; width: calc(var(--w) * 0.245); height: calc(var(--w) * 0.5); border-radius: calc(var(--w) * 0.03); background: var(--black); box-shadow: 0 0 0 calc(var(--w) * 0.008) color-mix(in srgb, var(--white) 88%, var(--black)), 0 0 4rem rgb(0 0 0 / 0.7), 0 0 5rem rgb(44 221 203 / 0.35); font-size: calc(var(--w) * 0.0205); }
   .phone .num span { font-size: 2em; }
-  .watcher { position: absolute !important; right: -4%; width: 17%; bottom: 7svh; height: min(38svh, 25rem); }
   .seq__note { position: absolute; left: 0; bottom: 5svh; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .yard { height: 52svh; }
     .rig { --w: min(70vw, 48svh); left: var(--gutter); bottom: 14svh; }
     .phone { right: -12%; }
-    .watcher { right: -2%; width: 22%; bottom: 0; height: 15svh; }
     .seq__note { left: var(--gutter); bottom: 0; max-width: 60%; }
   }
   :global(html[data-motion='reduce']) .yard, :global(html:not(.js)) .yard { height: auto; min-height: 60svh; }
-  :global(html[data-motion='reduce']) .watcher, :global(html:not(.js)) .watcher { display: none; }
+  :global(html[data-motion='reduce']) :global(html:not(.js)) 
 </style>

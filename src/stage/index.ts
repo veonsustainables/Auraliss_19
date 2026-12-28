@@ -5,6 +5,7 @@
  */
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from 'three';
 import gsap from 'gsap';
+import { momentOf } from '../data/moments';
 import type { Actor, MarkData, View } from './actor';
 import { phone } from '../motion/tokens';
 import { createAtmosphere, MAX_QUIET } from './atmosphere';
@@ -13,6 +14,7 @@ import { createPicture, MAX_LIGHT } from './picture';
 import { loadModel } from './shared/models';
 import { clamp, follow, mix, smooth } from './shared/motion';
 import { makeStudio, TURQUOISE } from './shared/studio';
+import { howFar } from '../lib/moment';
 import { mood, seen, type ActorName } from './score';
 import { rests } from './shared/rest';
 import { weather, weatherKeys, type Weather, type WeatherName } from './weather';
@@ -89,28 +91,28 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     }
     return job;
   }
-  /** How far each actor has faded in since it was ready. */
+  /** How far each machine has faded in since it was ready. The characters never fade: the scroll alone says where they are. */
   const fresh = new Map<ActorName, number>();
 
   interface Section { el: HTMLElement; /** The part that stays in view, if the section has one. */ hold: HTMLElement; air: Weather; video: number }
   let sections: Section[] = [], lights: HTMLElement[] = [], quiets: HTMLElement[] = [], marks: MarkData[] = [];
-  const now: Weather = { ...weather.still, power: 0, floor: 0 };
-  let first = true, lastScroll = scrollY, quick = false, past = false;
+  /** The weather of this place on the page, and the weather on the stage, which follows it slowly. */
+  const place: Weather = { ...weather.still }, now: Weather = { ...weather.still, power: 0, floor: 0 };
+  let first = true, lastScroll = scrollY, quick = false;
 
   /** Reads the sections and marks of the current page. Returns when its actors are ready. */
   function setPage() {
     sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => ({ el, hold: el.querySelector<HTMLElement>('[data-hold]') ?? el, air: { ...weather[el.dataset.scene as WeatherName], ...JSON.parse(el.dataset.air ?? '{}') }, video: Number(el.dataset.video ?? 0) }));
     lights = [...document.querySelectorAll<HTMLElement>('[data-ground="light"]')];
     quiets = [...document.querySelectorAll<HTMLElement>('[data-quiet]')];
-    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].map((el) => ({ el, section: el.closest('section') ?? el, ask: JSON.parse(el.dataset.ask ?? '{}'), enter: el.dataset.enter ?? 'here' }));
+    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].map((el) => ({ el, section: el.closest('section') ?? el, ask: JSON.parse(el.dataset.ask ?? '{}'), enter: el.dataset.enter ?? 'here', moment: !el.dataset.moment ? undefined : el.dataset.moment.startsWith('{') ? JSON.parse(el.dataset.moment) : momentOf(el.dataset.moment, el.dataset.actor as 'ayam' | 'zyren'), at: el.dataset.at ? Number(el.dataset.at) : undefined }));
     lastScroll = scrollY;
     for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
     const names = [...new Set(marks.map((m) => m.el.dataset.actor as ActorName))];
-    const opening = names.filter((name) => marks.some((m) => m.el.dataset.actor === name && m.el.getBoundingClientRect().top < H * 0.98));
-    // What the first screen shows comes first, the rest follows in a quiet moment.
-    const ready = Promise.all(opening.map(need));
-    void ready.then(() => names.forEach((name) => void need(name)));
-    return ready.then(() => {});
+    const near = (name: ActorName) => marks.some((m) => { const r = m.el.getBoundingClientRect(); return m.el.dataset.actor === name && r.top < H * 0.98 && r.bottom > 0; });
+    // What this screen shows comes first. The rest follows at once, long before its section arrives. `all` tells when everybody is there.
+    const ready = Promise.all(names.filter(near).map(need)), all = ready.then(() => Promise.all(names.map(need)));
+    return { ready: ready.then(() => {}), all: all.then(() => {}) };
   }
 
   /** How far a section has moved from its place, in screen heights. Characters, floor and horizon move by the same amount. */
@@ -134,9 +136,9 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     if (i === sections.length - 1) t = 0;
     const a = sections[i]!, b = sections[Math.min(i + 1, sections.length - 1)]!, k = smooth(t);
     shift = mix(moved(a), moved(b), k);
-    const ease = first ? 1 : follow(1.9, dt);
+    const ease = first || held ? 1 : follow(1.9, dt);
     for (const name of weatherKeys) {
-      const goal = mix(a.air[name], b.air[name], k);
+      const goal = (place[name] = mix(a.air[name], b.air[name], k));
       // A floor never rises through the picture: it fades in where it belongs.
       if (name === 'horizon' && (now.floor < 0.03 || first)) now.horizon = goal;
       else now[name] += (goal - now[name]) * ease;
@@ -156,7 +158,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
       const r = el.getBoundingClientRect();
       if (r.bottom < -H * 0.3 || r.top > H * 1.3 || i >= MAX_LIGHT) continue;
       u[i++]!.set(r.top / H, r.bottom / H);
-      if (r.top < H / 2 && r.bottom > H / 2) day = 1;
+      // It turns to day while the edge of the section crosses the middle of the screen.
+      day = Math.max(day, smooth((H * 0.68 - r.top) / (H * 0.36)) * smooth((r.bottom - H * 0.32) / (H * 0.36)));
     }
     const q = atmosphere.uniforms.uQuiet.value, aspect = W / H;
     q.forEach((v) => v.set(0, 0, 0, 0));
@@ -176,17 +179,14 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     document.documentElement.addEventListener('pointerleave', () => { cursor.on = 0; });
   }
 
-  let running = false, last = 0, slow = 0, checked = 0, time = 0, day = 0, shown = 0;
+  let running = false, last = 0, slow = 0, checked = 0, time = 0, shown = 0, held = false;
   const tick = (seconds: number) => {
-    const raw = seconds - last, dt = clamp(raw, 0.001, 0.05);
+    const raw = seconds - last, dt = held ? 0 : clamp(raw, 0.001, 0.05);
     last = seconds;
     time += dt;
     const moved = scrollY - lastScroll;
     lastScroll = scrollY;
     quick = Math.abs(moved) > H * 0.5;
-    // Past the first screen: most of it is gone, or a short page has come to its end.
-    const most = document.documentElement.scrollHeight - H;
-    past = scrollY > Math.max(60, Math.min(H * (past ? 0.52 : 0.68), most * (past ? 0.8 : 0.93)));
     motes.uniforms.uScroll.value += clamp(moved, -H, H) / H;
 
     const k = follow(6, dt);
@@ -196,7 +196,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     lean.set((pointer.x / W - 0.5) * 2 * pointer.on, (0.5 - pointer.y / H) * 2 * pointer.on);
 
     forecast(dt);
-    day += (readPage() - day) * follow(3, dt);
+    const day = readPage();
     const air = atmosphere.air;
     for (const name of weatherKeys) air[name].value = now[name];
     air.horizon.value = now.horizon + shift;
@@ -204,28 +204,30 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     atmosphere.uniforms.uPointer.value.copy(lean);
     atmosphere.update(dt);
 
-    // Characters take their light from the aura behind them.
-    const view: View = { W, H, dt, time, pointer, actors: cast, quick, narrow: narrow.matches, air: now, ratio, past };
-    key.intensity = now.key * 1.5;
-    rim.intensity = now.rim * 1.7;
-    rim.position.set(now.auraX * (W / H) * 0.5 + 0.12, now.auraY + shift * 0.45 + 0.35, -0.75);
+    // Characters and machines take their light from this place on the page. It depends on the scroll position and on nothing else.
+    const view: View = { W, H, dt, time, pointer, quick, narrow: narrow.matches, air: place, day, ratio };
+    key.intensity = place.key * 1.5;
+    rim.intensity = place.rim * 1.7;
+    rim.position.set(place.auraX * (W / H) * 0.5 + 0.12, place.auraY + shift * 0.45 + 0.35, -0.75);
     fill.intensity = day * 1.3;
     let any = 0;
     for (const [name, actor] of cast) {
+      if (held && name !== 'ayam' && name !== 'zyren') { actor.root.visible = actor.shadow.visible = false; continue; }
       actor.update(view);
-      if (actor.visible) { fresh.set(name, Math.min(1, (fresh.get(name) ?? 0) + dt / 1.1)); any = Math.max(any, smooth(fresh.get(name)!)); }
+      if (actor.visible && (name === 'ayam' || name === 'zyren')) any = 1;
+      else if (actor.visible) { fresh.set(name, Math.min(1, (fresh.get(name) ?? 0) + dt / 1.1)); any = Math.max(any, smooth(fresh.get(name)!)); }
     }
     shown = any;
 
     picture.air(atmosphere.material);
-    const u = picture.uniforms;
+    const u = picture.uniforms, dark = held ? 0 : mood.dark;
     u.uActors.value = shown;
-    u.uLimit.value = Math.min(9, ...[...cast.values()].map((a) => a.limit / H));
     u.uTime.value = motes.uniforms.uTime.value = time;
-    u.uDark.value = mood.dark * 0.82;
-    u.uDay.value = motes.uniforms.uDay.value = 1 - smooth(mood.dark);
-    u.uShow.value = 1 - smooth(mood.dark * 1.3);
-    motes.uniforms.uMotes.value = now.motes * (1 - mood.dark);
+    u.uDark.value = dark * 0.82;
+    u.uDay.value = motes.uniforms.uDay.value = 1 - smooth(dark);
+    // Characters and machines only sink with the light when a page is left. On a new page they are there at once, wherever the visitor lands.
+    u.uShow.value = mood.leaving ? 1 - smooth(mood.dark * 1.3) : 1;
+    motes.uniforms.uMotes.value = held ? 0 : now.motes * (1 - mood.dark);
     motes.uniforms.uAura.value.set(now.auraX * (W / H) * 0.5, now.auraY + shift * 0.45);
     motes.uniforms.uPointer.value.copy(lean);
     const reflect = !small && now.floor > 0.05;
@@ -245,8 +247,10 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     setPage,
     start() { if (running) return; running = true; last = gsap.ticker.time; gsap.ticker.add(tick); },
     stop() { running = false; gsap.ticker.remove(tick); },
+    /** For tests: the background holds still and the machines are gone, so that two pictures can be compared. The characters are not told. */
+    hold(on: boolean) { held = on; if (on) { time = 0; atmosphere.rest(); } },
     /** For tests and for the still pictures (scripts/stills.mjs). */
-    renderer, layer: picture.layer,
+    renderer, layer: picture.layer, howFar,
     inspect: () => ({ ratio, time, seen, air: { ...now }, actors: Object.fromEntries([...cast].map(([name, a]) => [name, { visible: a.visible, spot: a.spot.toArray(), scale: a.scale, floor: a.floor, mark: a.mark?.el.className ?? null }])) }),
     actors: cast,
   };

@@ -5,7 +5,6 @@ import Lenis from 'lenis';
 import { hasChosen, setSound } from '../audio/sound';
 import { mood, resetScore } from '../stage/score';
 import type { Stage } from '../stage';
-import { company } from './cast';
 import { startCursor } from './cursor';
 import { startForm } from './form';
 import { isReduced } from './preference';
@@ -21,7 +20,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const extras: Record<string, () => Promise<{ default: () => void | (() => void) }>> = {
   auraflow: () => import('./pages/twin'),
   ayam: () => import('./pages/ayam'),
-  contact: () => import('./pages/contact'),
 };
 
 const root = document.documentElement;
@@ -79,14 +77,14 @@ function startStage() {
   })();
   return starting;
 }
-/** Shows the stage for the current page. Resolves when the first screen's characters are ready. */
+/** Shows the stage for the current page. `ready`: what the first screen shows is there. `all`: so is everybody the page needs further down. */
 function showStage() {
   root.classList.remove('stage-wait');
-  if (!stage) return Promise.resolve();
+  if (!stage) return { ready: Promise.resolve(), all: Promise.resolve() };
   root.classList.add('stage-on');
-  const ready = stage.setPage();
+  const { ready, all } = stage.setPage(), warn = (error: unknown) => console.warn('A model could not be loaded.', error);
   stage.start();
-  return ready.catch((error) => console.warn('A model could not be loaded.', error));
+  return { ready: ready.catch(warn), all: all.catch(warn) };
 }
 
 /* ---------- loader ---------- */
@@ -98,11 +96,9 @@ function runLoader() {
   return async () => {
     if (!el || !root.classList.contains('loading')) return;
     await gsap.to(shown, { value: 100, duration: 0.35, ease: 'power2.out', overwrite: true, onUpdate: draw });
-    const asked = !hasChosen();
-    if (asked) await choose(el);
+    if (!hasChosen()) await choose(el);
     root.classList.remove('loading');
     el.remove();
-    return asked;
   };
 }
 /** "Enter with sound" or "Enter muted". The click is what allows the sound to start. */
@@ -138,6 +134,7 @@ async function build() {
   const mine = ++visit, first = mine === 1;
   page?.revert();
   page = null;
+  mood.leaving = false;
   const name = document.querySelector<HTMLElement>('main')?.dataset.page ?? '';
   if (isReduced()) {
     stopSmoothScroll();
@@ -161,15 +158,13 @@ async function build() {
   const [extra, sequences] = await Promise.all([extras[name]?.(), document.querySelector('[data-seq]') ? import('./sequences') : null, document.fonts.ready]);
   if (mine !== visit) return;
 
-  const shown = stage ? showStage() : startStage().then(() => showStage());
+  const shown = stage ? Promise.resolve(showStage()) : startStage().then(showStage), ready = shown.then((s) => s.ready), all = shown.then((s) => s.all);
   if (finish) {
-    // Never hold a visitor on the loader for long: the characters can join a moment later.
-    await Promise.race([shown, new Promise((r) => setTimeout(r, 4500))]);
+    // The loader waits for everybody the page needs, so that nobody is late further down. It never holds a visitor for long.
+    await Promise.race([all, new Promise((r) => setTimeout(r, 4500))]);
     if (mine !== visit) return;
-    const waited = await finish();
+    await finish();
     if (mine !== visit) return;
-    // Whoever came in while the visitor was choosing comes in again, now that somebody is watching.
-    if (waited && root.classList.contains('stage-on')) void stage?.setPage();
     lockScroll(false);
   }
   page = gsap.context(() => {
@@ -177,15 +172,17 @@ async function build() {
     scenes();
     reveal();
     const finish = sequences?.default();
-    const alone = company(name);
-    return () => { alone(); finish?.(); leave?.(); };
+    return () => { finish?.(); leave?.(); };
   });
   onScreen.disconnect();
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));
   if (first) gsap.from('[data-header] .brand, [data-sound-slot], [data-header] .item, [data-header] [data-menu-button]', { autoAlpha: 0, y: -14, duration: time.reveal, ease: ease.settle, stagger: 0.04, clearProps: 'all' });
+  // In the order of the page, and measured again once everything has arrived.
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
+  void all.then(() => { if (mine === visit) ScrollTrigger.refresh(); });
   // The light comes up once everything is in place.
-  void shown.then(() => { if (mine === visit) gsap.to(mood, { dark: 0, duration: first ? 2.6 : 1.5, ease: 'power2.out', overwrite: true }); });
+  void ready.then(() => { if (mine === visit) gsap.to(mood, { dark: 0, duration: first ? 2.6 : 1.5, ease: 'power2.out', overwrite: true }); });
 }
 
 /* Leaving a page: the words lift away and the light sinks. The next page rises out of the same dark. */
@@ -193,6 +190,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   if (isReduced()) return;
   const load = event.loader;
   event.loader = async () => {
+    mood.leaving = true;
     gsap.to(mood, { dark: 1, duration: 0.55, ease: 'power2.inOut', overwrite: true });
     await Promise.all([load(), gsap.to('main, footer', { opacity: 0, y: -24, duration: 0.5, ease: 'power2.in' })]);
   };

@@ -1,5 +1,5 @@
 /**
- * The expressions of Ayam and Zyren, as numbers. The eyes blend from one to the next in about 0.2 seconds, so no picture is ever swapped.
+ * The expressions of Ayam and Zyren, as numbers. The eyes blend from one to the next, so no picture is ever swapped.
  * Lengths are shares of half the width of Ayam's body, and of half the width of Zyren's face.
  */
 import type { AyamFace, ZyrenFace } from '../../data/expressions';
@@ -45,3 +45,7 @@ export const zyrenFaces: Record<ZyrenFace, InkFace> = {
   proud: pair({ open: 0.07, lift: 0.012, slant: 0.035, curve: 0.03 }, { wide: 0.094, smile: 0.034, tilt: 0.012 }),
   wink: { eyes: [{ ...ink, open: 0.115, lift: 0.014, slant: 0.04 }, { ...ink, arc: 1, lift: -0.004, slant: 0.035, curve: 0.012 }], mouth: { ...lips, wide: 0.088, smile: 0.034, tilt: 0.014, side: 0.04 } },
 };
+
+/** The faces as rows of numbers, so that they can be blended and written down. */
+export const gelRow = ({ eyes, blush, side, ridge }: GelFace) => [...eyes.flatMap((e) => EYE_KEYS.map((k) => e[k])), blush, side, ridge];
+export const inkRow = ({ eyes, mouth }: InkFace) => [...eyes.flatMap((e) => INK_KEYS.map((k) => e[k])), mouth.wide, mouth.smile, mouth.side, mouth.tilt, mouth.open];

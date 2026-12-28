@@ -3,7 +3,7 @@ import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
-import Company from '../../components/Company.astro';
+import Figure from '../../components/Figure.astro';
 import Walk from '../../components/products/Walk.astro';
 import Dial from '../../components/seq/Dial.astro';
 import Gates from '../../components/seq/Gates.astro';
@@ -25,26 +25,28 @@ import { zyren } from '../../data/products';
 
   <Walk />
 
-  <section class="section" data-ground="light" data-scene="day" data-mood="day">
-    <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" describe />
+  <section class="section day" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{zyren.dayTitle}</h2>
     <Rows kind="eyes" items={zyren.day} />
+    <Figure who="ayam" moment="zyren/day" right="calc(var(--gutter) * 0.6)" describe />
   </section>
 
   <Dial />
 
-  <section class="section rule" data-scene="silk" data-mood="rule">
-    <Company who="zyren" at="right: calc(var(--gutter) + 6vw); bottom: 16svh; width: 20vw; height: 52svh" small="top: auto; bottom: 4svh; width: 9rem; height: 22svh" zyren={{ yaw: -20 }} describe />
+  <section class="section rule" data-scene="silk">
     <h2 class="huge" data-seq="yours" data-quiet>{zyren.ruleTitle}</h2><p class="lead" data-rise>{zyren.rule}</p>
+    <Figure who="zyren" moment="zyren/rule" right="calc(var(--gutter) + 3vw)" />
   </section>
 
   <Gates />
 
-  <Closing {...zyren.call} />
+  <Closing {...zyren.call}><Figure who="ayam" moment="zyren/closing" left="3vw" /></Closing>
 </Base>
 
 <style>
   .rule { display: grid; gap: var(--s5); align-content: center; min-height: 110svh; }
   .rule h2 { max-width: 10ch; }
-  .rule > :not(.company) { position: relative; }
+  /* The rows end where he stands. */
+  .day { padding-right: calc(var(--gutter) * 0.6 + var(--stature) * 0.5 + 2vw); }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .day { display: grid; padding-right: var(--gutter); } .rule { min-height: 0; } }
 </style>

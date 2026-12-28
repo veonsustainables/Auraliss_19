@@ -28,7 +28,7 @@ export function hardHat(look: BodyLook, env: Texture, small: boolean) {
     way.set(x / (A * A), y / (B * B), z / (C * C)).normalize();
     return [x + way.x * h, y + way.y * h, z + way.z * h];
   };
-  hat.add(part(skin(dome, small ? 160 : 300, small ? 48 : 96, true, 0.0035), white, true));
+  hat.add(part(skin(dome, small ? 160 : 300, small ? 48 : 96, true, 0.0035), white));
   // The brim: out, over the rolled edge, and back in underneath. A little longer at the front.
   const lip = 0.035, section: [number, number][] = [[-0.012, 0.085], [0.002, 0.045], [0.014, 0.018], [0.034, 0.002], [0.054, -0.008]];
   for (let i = 0; i <= 8; i++) { const a = Math.PI * 0.62 - (i / 8) * Math.PI * 1.45; section.push([0.066 + Math.cos(a) * lip, -0.03 + Math.sin(a) * lip * 1.25]); }

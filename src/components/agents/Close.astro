@@ -1,28 +1,28 @@
 ---
-/** Ayam goes close. The camera follows him, the signal in front of him grows, and one beat turns out to be wrong. */
+/** Ayam goes close. The readings in front of him are points of light. From far away they are only a glow; as he comes nearer they part, and one of them turns out to be wrong. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
-import { beats } from '../../lib/beats';
+import Figure from '../Figure.astro';
+import { dice } from '../../lib/dice';
+const random = dice(23), n = 26, wrong = 9;
+/** Placed like the seeds of a sunflower, so that no two of them stand in a line. */
+const points = Array.from({ length: n }, (_, i) => { const r = Math.sqrt((i + 0.6) / n) * 44, a = i * 2.39996; return { x: 50 + Math.cos(a) * r, y: 50 + Math.sin(a) * r, r: 0.9 + random() * 0.9, far: random() }; });
+const odd = points[wrong]!;
 ---
 
 <div class="close" data-seq="near">
-  <Mark actor="ayam" class="star" enter="walk-right" ask={{ yaw: -10, look: '.beats' }} />
-  <svg class="beats" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="trace" data-line d={beats(1, 0).line}></path><path class="trace odd" data-odd d={beats(1, 0).odd}></path></svg>
-  <i class="ring" aria-hidden="true"></i>
+  <Figure who="ayam" moment="agents/close" left="0" smallLeft="0" class="goer" held />
+  <svg class="lights" viewBox="0 0 100 100" aria-hidden="true">
+    {points.map((p, i) => i !== wrong && <circle class="light" data-light={p.far.toFixed(2)} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.r.toFixed(2)}></circle>)}
+    <g data-odd><circle class="light light--odd" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="2.1"></circle><circle class="ring" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="7"></circle></g>
+  </svg>
 </div>
 
 <style>
   .close { position: relative; height: 100%; }
-  .star { position: absolute !important; left: 6%; width: 88%; bottom: 17svh; height: min(50svh, 38rem); }
-  .beats { position: absolute; left: -6%; width: 112%; bottom: 7svh; height: 24svh; overflow: visible; mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
-  .trace { stroke-width: 2.5; filter: drop-shadow(0 0 0.7rem rgb(44 221 203 / 0.8)); }
-  .odd { stroke: var(--white); stroke-width: 4.5; filter: drop-shadow(0 0 1rem var(--white)); }
-  .ring { position: absolute; left: 50%; bottom: 19svh; width: 21svh; height: 21svh; translate: -50% 50%; border-radius: 50%; border: 1.5px solid var(--white); box-shadow: 0 0 2rem rgb(255 255 255 / 0.3), inset 0 0 2rem rgb(44 221 203 / 0.4); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .close { height: 53svh; }
-    .star { bottom: 11svh; height: 31svh; }
-    .beats { left: 0; width: 100%; bottom: 1svh; height: 13svh; }
-    .ring { bottom: 7.5svh; width: 13svh; height: 13svh; }
-  }
-  :global(html[data-motion='reduce']) .close, :global(html:not(.js)) .close { height: 74svh; }
+  .lights { position: absolute; right: 0; width: min(46%, 50svh); aspect-ratio: 1; top: calc(var(--stand, var(--floor)) - 62svh); overflow: visible; }
+  .light { fill: var(--turquoise); filter: drop-shadow(0 0 1.2px var(--turquoise)); transform-box: fill-box; }
+  .light--odd { fill: var(--white); filter: drop-shadow(0 0 2px var(--white)); }
+  .ring { fill: none; stroke: var(--white); stroke-width: 0.35; transform-box: fill-box; transform-origin: center; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .lights { width: 46%; top: calc(var(--stand) - 36svh); } }
+  :global(html[data-motion='reduce']) .close, :global(html:not(.js)) .close { min-height: 60svh; }
 </style>

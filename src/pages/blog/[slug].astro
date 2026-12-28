@@ -2,7 +2,6 @@
 import { link } from '../../lib/link';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Company from '../../components/Company.astro';
 import Rail from '../../components/seq/Rail.astro';
 
 export async function getStaticPaths() {
@@ -17,7 +16,7 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
 
 <Base title={post.data.title} description={post.data.summary} page="post" draft={`src/content/blog/${post.id}.md`}>
   <!-- Reading is quiet: the light stays low and far away, and nothing else moves. -->
-  <article data-scene="still" data-mood="text">
+  <article data-scene="still">
     <header>
       <h1 class="huge" data-reveal>{post.data.title}</h1>
       <p data-rise="0.4"><time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{post.data.placeholder && ', placeholder post'}</p>
@@ -26,8 +25,7 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
     <div class="prose" data-rise="0.5"><Content /></div>
   </article>
 
-  <section class="section next" data-seq="peel" data-ground="light" data-scene="day" data-mood="next">
-    <Company at="right: calc(var(--gutter) + 2vw); top: calc(var(--space-section) - 4svh); width: 24vw; height: 31svh" describe />
+  <section class="section next" data-seq="peel" data-ground="light" data-scene="day">
     <a href={link(`/blog/${next.id}`)}><p data-rise>Read next</p><h2 data-reveal>{next.data.title}</h2></a>
     <i class="corner" aria-hidden="true"></i>
     <div data-rise><a class="button button--line" href={link('/blog')}>All posts</a></div>

@@ -1,7 +1,7 @@
 /** Eidos: a few things on a floor, for the camera to find. Where each one is on the screen goes to `seen`, and the page draws the boxes. */
 import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Mesh, Path, Shape, SphereGeometry, TorusGeometry, Vector2, Vector3, type BufferGeometry, type Texture } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { Actor, type View } from '../actor';
+import { Machine, type View } from '../actor';
 import { seen, type Direction } from '../score';
 import { glowColor, makeSurroundings, surface } from '../shared/materials';
 import { follow, mix, Spring } from '../shared/motion';
@@ -26,7 +26,7 @@ function gear(teeth: number, r: number, tooth: number, hole: number, depth: numb
   return g;
 }
 
-export class GoodsActor extends Actor {
+export class GoodsActor extends Machine {
   private bench = new Group();
   private things: Thing[] = [];
   private yaw = new Spring(0, 2, 1);

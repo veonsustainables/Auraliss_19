@@ -5,7 +5,6 @@
  */
 import '../../styles/sequences.css';
 import Device from './Device.astro';
-import Mark from '../Mark.astro';
 import Rig from './Rig.astro';
 import { journey as j } from '../../data/factory';
 import { plot } from '../../lib/live';
@@ -28,7 +27,6 @@ import { plot } from '../../lib/live';
       </g>
     </g>
   </svg>
-  <Mark actor="ayam" class="lead" ask={{ yaw: 34, look: '[data-rig]', pose: 'cross' }} describe />
   <div class="front">
     <Device kind="laptop" class="web" view={0} data-from="laptop" />
     <Device kind="phone" class="app" view={3} data-from="phone" />
@@ -48,7 +46,6 @@ import { plot } from '../../lib/live';
   .s-note { fill: rgb(44 221 203 / 0.1); }
   .s-note--on { fill: var(--white); }
   .s-dark { fill: var(--black); }
-  .lead { position: absolute !important; left: -5%; bottom: 12svh; width: 20%; height: 60svh; }
   .front { position: absolute; inset: 0; pointer-events: none; }
   .web { position: absolute !important; left: 4%; top: 50%; width: 80%; translate: 0 -56%; }
   .app { position: absolute !important; right: 1%; bottom: 13svh; width: 23%; }
@@ -62,9 +59,8 @@ import { plot } from '../../lib/live';
     :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { height: 48svh; }
     :global(html[data-motion='reduce']) .front, :global(html:not(.js)) .front { width: auto; height: 34svh; }
   }
-  :global(html[data-motion='reduce']) :is([data-software], [data-stream], .lead), :global(html:not(.js)) :is([data-software], [data-stream], .lead) { display: none; }
+  :global(html[data-motion='reduce']) :is([data-software], [data-stream]), :global(html:not(.js)) :is([data-software], [data-stream]) { display: none; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .lead { display: none; }
     .web { left: 3%; width: 82%; }
     .app { width: 25%; bottom: 4%; right: 2%; }
     /* Only the newest sensor carries its name, so nothing overlaps. */

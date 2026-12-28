@@ -1,41 +1,38 @@
 ---
-/** Zyren steps back. The camera goes away from her until the whole floor is in the picture, and the floor starts to make sense. */
+/** Zyren steps back. She goes back until she has the whole floor in view, and the floor starts to make sense. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
+import Figure from '../Figure.astro';
 import { dice } from '../../lib/dice';
-const random = dice(7), W = 9, H = 6;
-const tiles = Array.from({ length: W * H }, (_, i) => ({ x: i % W, y: Math.floor(i / W), high: random() })).filter((t) => !(t.x >= 3 && t.x <= 5 && t.y <= 4));
+const random = dice(7), W = 11, H = 6;
+const tiles = Array.from({ length: W * H }, (_, i) => ({ x: i % W, y: Math.floor(i / W), high: random() })).filter((t) => !(t.x >= 3 && t.x <= 7 && t.y <= 4));
 /** The way the work takes across the floor. */
-const way = 'M0.5 0.5H2.5V3.5H1.5V5.5H7.5V3.5H6.5V1.5H8.5';
-const stops = [[0.5, 0.5], [2.5, 3.5], [1.5, 5.5], [7.5, 5.5], [6.5, 3.5], [8.5, 1.5]];
+const way = 'M0.5 0.5H2.5V3.5H1.5V5.5H9.5V3.5H8.5V1.5H10.5';
+const stops = [[0.5, 0.5], [2.5, 3.5], [1.5, 5.5], [9.5, 5.5], [8.5, 3.5], [10.5, 1.5]];
 ---
 
 <div class="far" data-seq="far">
   <div class="plan" aria-hidden="true">
     <div class="ground">
       <svg viewBox={`0 0 ${W} ${H}`}>
-        {tiles.map((t) => <rect x={t.x + 0.12} y={t.y + 0.12} width="0.76" height="0.76" rx="0.08" style={`--at:${(Math.hypot(t.x - 4, t.y - 3) / 5).toFixed(2)};--high:${(0.12 + t.high * 0.4).toFixed(2)}`}></rect>)}
+        {tiles.map((t) => <rect x={t.x + 0.12} y={t.y + 0.12} width="0.76" height="0.76" rx="0.08" style={`--at:${(Math.hypot(t.x - 5, t.y - 3) / 6).toFixed(2)};--high:${(0.12 + t.high * 0.4).toFixed(2)}`}></rect>)}
         <path class="way" d={way} pathLength="1"></path>
         {stops.map(([x, y], i) => <circle cx={x} cy={y} r="0.17" style={`--i:${i / (stops.length - 1)}`}></circle>)}
       </svg>
     </div>
   </div>
-  <Mark actor="zyren" class="star" enter="walk-left" ask={{ yaw: 14, look: 'ahead' }} />
+  <Figure who="zyren" moment="agents/far" left="calc(50% - var(--stature) * 0.3)" smallLeft="calc(50% - var(--stature) * 0.3)" held />
 </div>
 
 <style>
   .far { position: relative; height: 100%; --lit: 1; --way: 1; }
-  .star { position: absolute !important; left: 6%; width: 88%; bottom: 31svh; height: min(33svh, 25rem); }
-  .plan { position: absolute; left: 50%; bottom: 31svh; width: min(50vw, 94svh); translate: -50% 50%; perspective: 62rem; perspective-origin: 50% -10%; }
+  .plan { position: absolute; left: 50%; top: calc(var(--stand, var(--floor)) - 2svh); width: min(54vw, 100svh); translate: -50% -50%; perspective: 62rem; perspective-origin: 50% -10%; }
   .ground { transform: rotateX(66deg); }
   svg { width: 100%; display: block; overflow: visible; mask: radial-gradient(closest-side, #000 62%, transparent); }
   rect { fill: var(--turquoise); fill-opacity: calc(var(--high) * clamp(0, (var(--lit) - var(--at)) * 6, 1)); stroke: var(--turquoise); stroke-width: 0.016; stroke-opacity: calc(0.6 * clamp(0, (var(--lit) - var(--at)) * 6, 1)); }
   .way { fill: none; stroke: var(--white); stroke-width: 0.07; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--way)); opacity: clamp(0, var(--way) * 40, 1); }
   circle { fill: var(--white); opacity: clamp(0, (var(--way) - var(--i) * 0.98) * 30, 1); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .far { height: 53svh; }
-    .star { bottom: 12svh; height: 21svh; }
-    .plan { bottom: 12svh; width: 120vw; perspective: 34rem; }
+    .plan { width: 118vw; perspective: 34rem; }
   }
-  :global(html[data-motion='reduce']) .far, :global(html:not(.js)) .far { height: 70svh; overflow-y: clip; }
+  :global(html[data-motion='reduce']) .far, :global(html:not(.js)) .far { height: 90svh; overflow-y: clip; }
 </style>

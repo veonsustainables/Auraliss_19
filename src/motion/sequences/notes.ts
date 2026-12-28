@@ -31,7 +31,7 @@ export function years(el: HTMLElement) {
     knob.style.opacity = String(part(p, 0.01, 0.06));
     knob.style.transform = small ? `translateY(${k * rule.clientHeight}px)` : `translateX(${k * rule.clientWidth}px)`;
     items.forEach((i, n) => i.toggleAttribute('data-lit', k >= n / items.length + 0.02));
-  }, { from: 'top 72%', to: small ? 'bottom 55%' : 'top 24%', smooth: 0.6 });
+  }, { from: 'top 72%', to: small ? 'bottom 55%' : 'top 24%' });
 }
 
 export function deck(el: HTMLElement) {
@@ -53,7 +53,7 @@ export function topics(el: HTMLElement) {
   let pull = 0;
   const loose = () => ({ w: board.clientWidth * (small ? 0.12 : 0.42), h: small ? 26 : 150 });
   posts.forEach((q) => { const l = loose(); q.x = q.fx * l.w; q.y = q.fy * l.h; });
-  scrub(board, (p) => { pull = part(p, 0.35, 0.9); }, { from: 'top 85%', to: 'center 60%', smooth: 0.2 });
+  scrub(board, (p) => { pull = part(p, 0.35, 0.9); }, { from: 'top 85%', to: 'center 60%' });
   alive(board, (t, dt) => {
     const l = loose();
     for (const q of posts) {

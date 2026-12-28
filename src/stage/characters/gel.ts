@@ -3,8 +3,8 @@
  * Everything here is measured in half the width of the drop, with the middle of the drop at zero.
  */
 import { BufferAttribute, BufferGeometry, FrontSide, Group, Mesh, ShaderMaterial, SphereGeometry, Vector2, Vector3, Vector4 } from 'three';
-import { clamp, follow } from '../shared/motion';
-import { EYE_KEYS, type GelEye, type GelFace } from './faces';
+import { clamp } from '../shared/motion';
+import { EYE_KEYS } from './faces';
 import { common, TURQ, type BodyLook } from './look';
 
 const OUTLINE = [0.991, -0.1201, 0.0885, 0.1502, -0.1336, -0.0283, 0.0246] as const;
@@ -73,7 +73,7 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   precision highp float;
   varying vec3 vRest, vPlace, vNormal1, vSkin;
-  uniform float uSide, uBlush, uRidge, uMotePixels;
+  uniform float uSide, uBlush, uRidge, uPixels;
   ${common}
   ${shape}
   vec3 s(float r, float g, float b) { return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
@@ -127,7 +127,7 @@ const fragment = /* glsl */ `
       if (e.z < 0.2) continue;
       vec4 a = uEye[i * 4], b = uEye[i * 4 + 1], d1 = uEye[i * 4 + 2], x = uEye[i * 4 + 3];
       vec2 q = e.xy - uGaze - vec2(0.0, a.z);
-      float shut = uShut[i], o = q.x * side, px = 1.5 / (uUnit * uMotePixels * 0.5);
+      float shut = uShut[i], o = q.x * side, px = 1.5 / (uUnit * uPixels * 0.5);
       vec2 size = vec2(a.x * (1.0 + shut * 0.1), a.y * (1.0 - 0.93 * shut));
       // The open eye: round, or a rounded box, cut by the two lids.
       float n1 = mix(2.0, 3.1, a.w); vec2 r2 = abs(q) / size; float r = pow(pow(r2.x, n1) + pow(r2.y, n1), 1.0 / n1), open = (r - 1.0) * min(size.x, size.y);
@@ -188,14 +188,15 @@ const fragment = /* glsl */ `
     gl_FragColor = vec4(c, 1.0) * a * remains(vPlace);
   }`;
 
-/** Small bubbles in the skin. They lie along it, so at the edge they are seen from the side, and they rise very slowly. */
+/** Small bubbles in the skin. They lie along it, so at the edge they are seen from the side, and they rise a little while he performs. */
 function bubbles(look: BodyLook, own: GelUniforms, count: number) {
   const g = new BufferGeometry(), corner = new Float32Array(count * 12), seed = new Float32Array(count * 16), index: number[] = [];
   // The larger ones have fixed places, taken from the picture.
-  const large = [[-0.51, -0.68, 0.058, 0.55], [0.115, 0.445, 0.024, 0.2], [0.165, 0.43, 0.029, 0.8], [0.585, -0.375, 0.037, 0.4], [0.32, -0.755, 0.027, 0.7], [-0.785, -0.305, 0.031, 0.1], [0.52, -0.48, 0.027, 0.9], [0.105, -0.505, 0.02, 0.3], [-0.35, -0.75, 0.014, 0.6], [-0.085, -0.71, 0.018, 0.5], [0.77, -0.375, 0.03, 0.75], [-0.62, -0.575, 0.016, 0.25]];
+  let last = 7;
+  const random = () => { last = (last * 16807) % 2147483647; return last / 2147483647; }, large = [[-0.51, -0.68, 0.058, 0.55], [0.115, 0.445, 0.024, 0.2], [0.165, 0.43, 0.029, 0.8], [0.585, -0.375, 0.037, 0.4], [0.32, -0.755, 0.027, 0.7], [-0.785, -0.305, 0.031, 0.1], [0.52, -0.48, 0.027, 0.9], [0.105, -0.505, 0.02, 0.3], [-0.35, -0.75, 0.014, 0.6], [-0.085, -0.71, 0.018, 0.5], [0.77, -0.375, 0.03, 0.75], [-0.62, -0.575, 0.016, 0.25]];
   for (let i = 0; i < count; i++) {
-    const big = large[i], around = big ? 0 : Math.random() * Math.PI * 2, x = big ? big[0]! : 0, y = big ? big[1]! : 0, size = big ? big[2]! : 0.005 + 0.016 * Math.random() ** 2.2;
-    const turn = big ? Math.atan2(x, Math.sqrt(Math.max(0.02, 0.98 - x * x - y * y))) : around, h = big ? clamp(y / reach(y), -0.96, 0.96) : Math.random() * 1.9 - 0.95, own = big ? -1 - big[3]! : Math.random();
+    const big = large[i], around = big ? 0 : random() * Math.PI * 2, x = big ? big[0]! : 0, y = big ? big[1]! : 0, size = big ? big[2]! : 0.005 + 0.016 * random() ** 2.2;
+    const turn = big ? Math.atan2(x, Math.sqrt(Math.max(0.02, 0.98 - x * x - y * y))) : around, h = big ? clamp(y / reach(y), -0.96, 0.96) : random() * 1.9 - 0.95, own = big ? -1 - big[3]! : random();
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], k) => { corner.set([a!, b!, 0], i * 12 + k * 3); seed.set([turn, h, size, own], i * 16 + k * 4); });
     index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   }
@@ -240,30 +241,20 @@ function bubbles(look: BodyLook, own: GelUniforms, count: number) {
 export class Gel {
   readonly group = new Group();
   readonly own = gelUniforms();
-  /** The skin at rest, for the motes to gather on. */
-  readonly skin: Mesh;
-  private now: GelFace | null = null;
 
   constructor(look: BodyLook, small: boolean) {
     const g = new SphereGeometry(1, small ? 96 : 176, small ? 72 : 128), p = g.attributes.position!;
     for (let i = 0; i < p.count; i++) { const r = reach(p.getY(i)); p.setXYZ(i, p.getX(i) * r, p.getY(i) * r, p.getZ(i) * r); }
-    this.skin = new Mesh(g, new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: { ...look, ...this.own }, side: FrontSide }));
-    this.skin.frustumCulled = false;
-    this.skin.userData.motes = true;
-    this.group.add(this.skin, bubbles(look, this.own, small ? 80 : 190));
+    const skin = new Mesh(g, new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms: { ...look, ...this.own }, side: FrontSide }));
+    skin.frustumCulled = false;
+    this.group.add(skin, bubbles(look, this.own, small ? 80 : 190));
   }
 
-  /** Blends toward an expression. `fast` is 1 for the usual 0.2 seconds. */
-  face(to: GelFace, dt: number, fast = 1) {
-    if (!this.now) this.now = structuredClone(to);
-    const k = follow(15 * fast, dt), n = this.now, u = this.own;
-    n.eyes.forEach((e, i) => {
-      for (const key of EYE_KEYS) e[key] += (to.eyes[i]![key] - e[key]) * k;
-      const v = EYE_KEYS.map((key) => e[key as keyof GelEye]);
-      for (let j = 0; j < 4; j++) u.uEye.value[i * 4 + j]!.fromArray(v, j * 4);
-    });
-    for (const key of ['blush', 'side', 'ridge'] as const) n[key] += (to[key] - n[key]) * k;
-    u.uBlush.value = n.blush; u.uSide.value = n.side; u.uRidge.value = n.ridge;
+  /** Shows a face from a row of numbers (see `gelRow`), starting at `from`. */
+  face(row: ArrayLike<number>, from: number) {
+    const u = this.own, n = EYE_KEYS.length;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) { const k = from + i * n + j * 4; u.uEye.value[i * 4 + j]!.set(row[k]!, row[k + 1]!, row[k + 2]!, row[k + 3]!); }
+    u.uBlush.value = row[from + n * 2]!; u.uSide.value = row[from + n * 2 + 1]!; u.uRidge.value = row[from + n * 2 + 2]!;
   }
 
   /** Where a point of the skin is now, for a direction. Follows the same rules as the shader, without the eyes. */

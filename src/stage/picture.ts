@@ -31,13 +31,13 @@ export function createPicture(renderer: WebGLRenderer, samples: number) {
     uAir: { value: air.texture }, uWorld: { value: world.texture }, uMirror: { value: mirror.texture },
     uGlowA: { value: glow[0]![0].texture }, uGlowB: { value: glow[1]![0].texture }, uGlowC: { value: glow[2]![0].texture },
     uSize: { value: new Vector2(1, 1) },
-    uTime: { value: 0 }, uActors: { value: 0 }, uShow: { value: 1 }, uDark: { value: 0 }, uReflect: { value: 1 }, uLimit: { value: 9 },
+    uTime: { value: 0 }, uActors: { value: 0 }, uShow: { value: 1 }, uDark: { value: 0 }, uReflect: { value: 1 },
   };
   const compose = make(uniforms, /* glsl */ `
     precision highp float;
     uniform sampler2D uAir, uWorld, uMirror, uGlowA, uGlowB, uGlowC;
     uniform vec2 uSections[${MAX_LIGHT}], uSize;
-    uniform float uDay, uTime, uActors, uShow, uDark, uReflect, uLimit;
+    uniform float uDay, uTime, uActors, uShow, uDark, uReflect;
     in vec2 vUv; out vec4 color;
     ${noise}
     /** Keeps hue while bright parts roll off to white. */
@@ -63,24 +63,26 @@ export function createPicture(renderer: WebGLRenderer, samples: number) {
       // Where night meets day the fog glows in the colour of the aura.
       c = mix(c, TURQ, day * (1.0 - day) * 2.1 * (0.55 + 0.45 * mist));
 
+      // Only the place itself rises out of the dark on a new page. Who stands in it is there at once.
+      c *= 1.0 - uDark;
+
       if (uActors > 0.001) {
         // Polished floor: the reflection is softened more the further it is from the feet.
-        vec3 back = vec3(0.0); float a = 0.0, keep = 1.0 - smoothstep(uLimit - 0.13, uLimit, y);
+        vec3 back = vec3(0.0); float a = 0.0;
         if (uReflect > 0.0) {
-          float j = hash(gl_FragCoord.xy + fract(uTime) * 61.0) - 0.5;
+          float j = hash(gl_FragCoord.xy) - 0.5;
           for (int i = 0; i < 7; i++) { float k = (float(i) - 3.0 + j) / 3.0; vec4 m = texture(uMirror, vUv + vec2(k * 0.0016, k * 0.0095)); back += m.rgb; a += m.a; }
           back /= 7.0; a /= 7.0;
           vec3 shown = screen(tone(back / max(a, 0.001)));
-          c = mix(c, shown, clamp(a, 0.0, 1.0) * mix(0.5, 0.2, day) * keep * uActors * uShow);
+          c = mix(c, shown, clamp(a, 0.0, 1.0) * mix(0.5, 0.2, day) * uActors * uShow);
         }
         vec4 w = texture(uWorld, vUv);
         vec3 solid = screen(tone(w.rgb / max(w.a, 0.001)));
-        c = mix(c, solid, clamp(w.a, 0.0, 1.0) * keep * uActors * uShow);
+        c = mix(c, solid, clamp(w.a, 0.0, 1.0) * uActors * uShow);
         vec3 halo = texture(uGlowA, vUv).rgb * 0.45 + texture(uGlowB, vUv).rgb * 0.55 + texture(uGlowC, vUv).rgb * 0.6;
-        halo = (1.0 - exp(-halo * 0.62)) * keep;
-        c += halo * (1.0 - c) * (1.0 - day * 0.82);
+        halo = 1.0 - exp(-halo * 0.62);
+        c += halo * (1.0 - c) * (1.0 - day * 0.82) * uShow;
       }
-      c *= 1.0 - uDark;
       // Grain hides banding in the dark and gives the light some texture.
       c += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 173.0) - 0.5) * mix(0.02, 0.009, day);
       color = vec4(c, 1.0);

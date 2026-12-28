@@ -1,153 +1,164 @@
-/** What Ayam and Zyren have in common: they notice things, they arrive in motes of light, and nothing they do repeats exactly. */
-import { Group, Vector3 } from 'three';
-import { Actor, type View } from '../actor';
-import { clamp, follow, wander } from '../shared/motion';
-import { mood, watching, type ActorName, type Direction } from '../score';
-import { makeMotes, type BodyLook } from './look';
+/**
+ * What Ayam and Zyren have in common. A moment of theirs is acted once, out of sight, and written down as a clip.
+ * On the page the scroll position says which second of the clip is shown. No clock, no chance and no cursor has a part in it.
+ */
+import { Group, Mesh, PlaneGeometry, ShaderMaterial, AdditiveBlending } from 'three';
+import type { Beat, Moment } from '../../data/moments';
+import { glide, howFar } from '../../lib/moment';
+import { Actor, type MarkData, type View } from '../actor';
+import type { ActorName } from '../score';
+import { clamp, mix } from '../shared/motion';
+import { Clip } from './clip';
+import type { BodyLook } from './look';
 
-export const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** 0 at a, 1 at b, soft at both ends. Also works when a is larger than b. */
 export const ramp = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** How far the lids are down, `t` seconds after a blink began: quick to close, slower to open. */
+export const lids = (t: number) => (t < 0 ? 0 : t < 0.075 ? ramp(0, 0.075, t) : t < 0.11 ? 1 : 1 - ramp(0.11, 0.29, t));
 
-/** Something that happens now and then, never in a rhythm. */
-export class Whim {
-  private next: number;
-  constructor(private least: number, private most: number, first = between(least, most)) { this.next = first; }
-  due(t: number) { if (t < this.next) return false; this.next = t + between(this.least, this.most); return true; }
-  wait(t: number, seconds: number) { this.next = Math.max(this.next, t + seconds); }
+/** The room a moment has, in metres: the width of its mark, and how far it is from the middle of the mark to just outside the window. */
+export interface Room { wide: number; out: number }
+
+/** A way from one place to the next, with a soft start and a soft end. */
+class Way {
+  private from = { x: 0, z: 0 }; private to = { x: 0, z: 0 }; private start = 0; private over = 1;
+  readonly at = { x: 0, z: 0 }; readonly speed = { x: 0, z: 0 };
+  constructor(x: number, z: number) { this.at.x = this.from.x = this.to.x = x; this.at.z = this.from.z = this.to.z = z; }
+  go(x: number, z: number, start: number, over: number) { Object.assign(this.from, this.at); Object.assign(this.to, { x, z }); this.start = start; this.over = over; }
+  step(t: number, dt: number) {
+    const k = glide((t - this.start) / this.over), x = mix(this.from.x, this.to.x, k), z = mix(this.from.z, this.to.z, k);
+    this.speed.x = (x - this.at.x) / dt; this.speed.z = (z - this.at.z) / dt;
+    this.at.x = x; this.at.z = z;
+    return Math.hypot(this.to.x - x, this.to.z - z);
+  }
+  /** The place at the end of the way. */
+  get goal() { return this.to; }
 }
 
-/** Blinks: quick to close, slower to open, sometimes two in a row. */
-export class Blink {
-  private whim: Whim;
-  private start = -9;
-  private again = 0;
-  private slow = 1;
-  /** `calm`: 1 is usual. Higher blinks less often and more slowly. */
-  constructor(private calm = 1) { this.whim = new Whim(2 * calm, 6 * calm); }
-  now(t: number, slow = this.calm) { this.start = t; this.slow = slow; this.again = Math.random() < 0.22 ? t + 0.3 * slow : 0; }
-  at(t: number) {
-    if (this.whim.due(t)) this.now(t, (Math.random() < 0.14 ? 2.6 : between(0.9, 1.15)) * this.calm);
-    if (this.again && t > this.again) { this.start = this.again; this.again = 0; }
-    const k = (t - this.start) / this.slow;
-    return k < 0.075 ? ramp(0, 0.075, k) : k < 0.11 ? 1 : 1 - ramp(0.11, 0.29, k);
+/** Reads a moment like a part in a play: what counts now, and what begins at this second. */
+export class Part {
+  readonly now;
+  readonly way: Way;
+  /** Which side they come from: -1, 1, or 0. */
+  readonly side: number;
+  private next = 0;
+  private readonly beats: Beat[];
+  constructor(moment: Moment, private room: Room, /** How far they come in from the side, in metres, and the seconds it takes. */ near: number, over: number) {
+    this.now = { yaw: moment.yaw ?? 0, look: moment.look ?? ([0, 0] as readonly [number, number]), pose: moment.pose ?? 'rest', face: moment.face, tilt: 0, sunglasses: false };
+    this.beats = [...(moment.beats ?? [])].sort((a, b) => a.at - b.at);
+    this.side = moment.from === 'left' ? -1 : moment.from === 'right' ? 1 : 0;
+    this.way = new Way(moment.start !== undefined ? this.place(moment.start) : this.side * (moment.far ? room.out : near), 0);
+    if (this.side) this.way.go(0, 0, moment.wait ?? 0.1, moment.far ? Math.max(over, room.out * 1.1) : over);
+  }
+  private place(share: number) { return (share - 0.5) * this.room.wide; }
+  /** Everything that begins at this second. */
+  begin(t: number) {
+    const from = this.next;
+    while (this.next < this.beats.length && this.beats[this.next]!.at <= t) {
+      const b = this.beats[this.next++]!, n = this.now;
+      if (b.yaw !== undefined) n.yaw = b.yaw;
+      if (b.look) n.look = b.look;
+      if (b.pose) n.pose = b.pose;
+      if (b.face) n.face = b.face;
+      if (b.tilt !== undefined) n.tilt = b.tilt;
+      if (b.outfit === 'sunglasses') n.sunglasses = true;
+      if (b.x !== undefined || b.z !== undefined || b.share !== undefined) this.way.go(b.share !== undefined ? this.place(b.share) : (b.x ?? this.way.at.x), b.z ?? this.way.at.z, t, b.over ?? 1.4);
+    }
+    return this.beats.slice(from, this.next);
   }
 }
 
 export abstract class Living extends Actor {
   /** Everything that turns and walks, in metres. */
   readonly body3 = new Group();
-  private motes: ReturnType<typeof makeMotes>;
-  private scattered = false;
-  protected time = 0;
-  /** So that no two visits move alike. */
-  protected readonly phase = between(0, 100);
-  /** 0: light motes. 1: all there. */
-  protected here = 0;
-  private lastDark = 1;
-  private gone = false;
-  protected override readonly shy = true;
-  private parting = 0;
-  /** Where they go when they leave: past the nearer edge, in metres from the mark. */
-  protected get outside() { return (this.spot.x < 0 ? -1 : 1) * 1.1; }
-  /** Where the eyes go, from -1 to 1: to the right and up. */
-  protected readonly eye = { x: 0, y: 0 };
-  private glance = { until: 0, x: 0, y: 0, whim: new Whim(5, 11, between(2.5, 5)) };
-  private mouse = { x: 0, y: 0, at: -99 };
+  protected readonly pool;
+  /** Every value of the picture shown now. */
+  protected abstract readonly now: Float32Array;
+  private clips = new WeakMap<Moment, Map<string, Clip>>();
+  /** For tests: which moment, how far it has come, and its second. */
+  readonly shown = { moment: null as Moment | null, far: 0, second: 0 };
 
-  constructor(name: ActorName, readonly look: BodyLook, height: number, width: number, motes: number) {
+  constructor(name: ActorName, readonly look: BodyLook, height: number, width: number, pool: string) {
     super(name, [look], height, width);
-    this.motes = makeMotes(look, motes);
-    this.root.add(this.body3);
-    this.body3.add(this.motes.points);
+    this.pool = lightPool(pool);
+    this.root.add(this.body3, this.pool);
+  }
+  /** Acts the whole moment and writes it down. */
+  protected abstract record(moment: Moment, room: Room): Clip;
+  /** Shows the values in `now`. */
+  protected abstract show(moment: Moment, view: View): void;
+
+  private clip(moment: Moment, room: Room) {
+    let mine = this.clips.get(moment);
+    if (!mine) this.clips.set(moment, (mine = new Map()));
+    // Only a moment that uses the room is different in another window.
+    const free = moment.far || moment.start !== undefined || moment.beats?.some((b) => b.share !== undefined), key = free ? `${room.wide.toFixed(2)} ${room.out.toFixed(2)}` : '';
+    let clip = mine.get(key);
+    if (!clip) { if (mine.size > 6) mine.clear(); mine.set(key, (clip = this.record(moment, room))); }
+    return clip;
+  }
+  /** Writes down every moment of the page, so that nothing has to be worked out while scrolling. */
+  override setMarks(marks: MarkData[]) { super.setMarks(marks); for (const m of marks) if (m.moment) { const r = m.el.getBoundingClientRect(); if (r.height) this.clip(m.moment, this.space(r)); } }
+  private space(r: DOMRect): Room {
+    const s = r.height / this.height, middle = r.left + r.width / 2;
+    return { wide: r.width / s, out: (Math.min(Math.max(0, middle), Math.max(0, innerWidth - middle)) / s) + this.width * 0.6 };
   }
 
-  /** True while the light has not yet become a body. */
-  protected get arriving() { return this.here < 0.62; }
-  enter(how: string, view: View) {
-    this.here = view.quick && how !== 'wait' ? 1 : 0;
-    this.gone = false;
-    this.scattered = false;
-    this.arrive(how === 'wait' ? 'here' : how, view);
+  update(view: View) {
+    const { W, H } = view;
+    let mark: MarkData | null = null, rect: DOMRect | null = null;
+    // They are never in two places. Who has not left the window yet stays, and the next place waits until then.
+    for (const m of this.marks) {
+      const r = m.el.getBoundingClientRect();
+      // Hops, hats and the reflection under the feet reach a little further than the mark.
+      if (!r.height || !m.moment || r.bottom < -r.height * 0.3 || r.top > H + r.height * 0.05) continue;
+      if (mark && rect!.bottom > 0) break;
+      mark = m; rect = r;
+    }
+    const p = mark ? (mark.at ?? howFar(mark.el)) : 0;
+    this.mark = mark;
+    this.present(p > 0);
+    if (!p || !mark || !rect) return;
+    const moment = mark.moment!, { ends } = moment, i = Math.min(ends.length - 1, Math.floor(p)), second = mix(i ? ends[i - 1]! : 0, ends[i]!, clamp(p - i));
+    Object.assign(this.shown, { moment, far: p, second });
+    this.scale = rect.height / this.height;
+    this.floor = H / 2 - rect.bottom;
+    this.spot.set(rect.left + rect.width / 2 - W / 2, this.floor, 0);
+    this.clip(moment, this.space(rect)).setTime(second, this.now);
+    this.light(view, second);
+    this.show(moment, view);
+    this.ground(H, (mark.section as HTMLElement).dataset.ground === 'light');
   }
-  protected abstract arrive(how: string, view: View): void;
 
-  /** Time, light and presence. Every performance begins with it. */
-  protected begin(view: View, ask: Direction) {
-    const { dt, air, W, H } = view, u = this.look;
-    this.time += dt;
-    u.uTime.value = this.time;
-    u.uMotePixels.value = view.ratio;
-    // On the way to another page the body lets go of its light first.
-    if (mood.dark > this.lastDark + 0.004 && mood.dark > 0.05) this.gone = true;
-    this.lastDark = mood.dark;
-    if (this.gone) this.here = Math.max(0, this.here - dt / 0.5);
-    else if (this.leaving) { this.parting += dt; if (this.parting > 0.45) this.here = Math.max(0, this.here - dt / 0.8); if (this.here === 0) this.left(); }
-    else if ((ask.away ?? 0) > 0.5) this.here = Math.max(0, this.here - dt / 0.9);
-    else if (mood.dark < 0.6) this.here = Math.min(1, this.here + dt / 1.7);
-    if (!this.leaving) this.parting = 0;
-    u.uGather.value = this.here;
-    this.motes.points.visible = this.here < 0.999;
-    u.uKey.value += (clamp(0.5 + air.key * 0.5, 0.7, 1.15) - u.uKey.value) * follow(3, dt);
-    u.uRim.value += (air.rim * (ask.light ?? 1) - u.uRim.value) * follow(3, dt);
+  /** The light of this place on the page. */
+  private light({ air, day, W, H, ratio }: View, second: number) {
+    const u = this.look;
+    u.uTime.value = second;
+    u.uPixels.value = ratio;
+    u.uDay.value = day;
+    u.uKey.value = clamp(0.5 + air.key * 0.5, 0.7, 1.15);
+    u.uRim.value = clamp(air.rim, 0.75, 1.15);
     // The edge light comes from one side, the same for both of them, and leans a little toward the aura of the section.
     const dy = air.auraY * H - (this.floor + this.height * this.scale * 0.6), lean = clamp((air.auraX * W * 0.5 - this.spot.x) / (W * 0.5), -1, 1);
     u.uFrom.value.set(0.86 + lean * 0.12, 0.26 + clamp(dy / H) * 0.2, -0.42).normalize();
   }
-  /** Where to stand, in metres from the middle of the mark. */
-  protected aim(ask: Direction) {
-    const r = ask.to ? document.querySelector(ask.to)?.getBoundingClientRect() : null;
-    return r?.width ? (r.left + r.width / 2 - innerWidth / 2 - this.spot.x) / this.scale : (ask.x ?? 0);
-  }
-  /** After the pose is set: the motes take their places on it, once. */
-  protected end() {
-    const b = this.body3;
-    this.look.uRoot.value.set(b.position.x, this.floor, b.position.z);
-    if (!this.scattered) { this.scattered = true; this.motes.scatter(b); }
-  }
-
   /** High on the page the camera sees them from below. They lean toward it by the same angle, so their faces always meet you. */
   protected lean(view: View) { return Math.atan2(this.floor + this.height * this.scale * 0.6, view.H * 2.083) * 0.85; }
-
   /** Near the height of the eye the floor is seen from its edge, and a shadow on it would be a line. */
   protected grounding(view: View) { return ramp(0.02, 0.2, -this.floor / view.H); }
 
-  private toward(x: number, y: number, view: View) {
-    const e = this.eyes(from3);
-    return { x: clamp((x - view.W / 2 - e.x) / (view.W * 0.42), -1, 1), y: clamp((view.H / 2 - y - e.y) / (view.H * 0.5), -1, 1) };
-  }
-  private toElement(el: Element | null, view: View) {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return r.height && r.bottom > 0 && r.top < view.H ? this.toward(r.left + r.width / 2, r.top + r.height / 2, view) : null;
-  }
-
-  /**
-   * What they look at. The scene decides in general. The cursor draws their eyes when it moves, and now and then
-   * they glance at the heading you are reading, or at each other, and then look back.
-   */
-  protected attend(ask: Direction, view: View) {
-    const t = this.time, e = this.eye, m = this.mouse, g = this.glance, look = ask.look ?? 'cursor', field = watching();
-    if (Math.hypot(view.pointer.x - m.x, view.pointer.y - m.y) > 14) Object.assign(m, { x: view.pointer.x, y: view.pointer.y, at: t });
-    const other = view.actors.get(this.name === 'zyren' ? 'ayam' : 'zyren');
-    const toOther = () => { if (!other?.visible) return null; const p = other.eyes(from3), x = p.x, y = p.y; return this.toward(x + view.W / 2, view.H / 2 - y, view); };
-    let goal = { x: wander(t * 0.23 + this.phase, 3) * 0.22, y: wander(t * 0.19 + this.phase, 8) * 0.14 };
-    if (look === 'other') goal = toOther() ?? goal;
-    else if (look !== 'cursor' && look !== 'ahead') goal = this.toElement(document.querySelector(look), view) ?? goal;
-    else if (look === 'cursor' && view.pointer.on > 0.3 && t - m.at < 3.5) goal = this.toward(view.pointer.x, view.pointer.y, view);
-    if (ask.still && look === 'ahead') goal = { x: 0, y: 0 };
-    if (field) { goal = this.toElement(field, view) ?? goal; g.until = 0; }
-    else if (t < g.until) goal = g;
-    else if (!ask.still && g.whim.due(t)) {
-      let best: Element | null = null, near = view.H * 0.42;
-      for (const el of document.querySelectorAll('main :is(h1, h2, h3)')) { const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - view.H * 0.48); if (r.height && d < near) { near = d; best = el; } }
-      const to = (Math.random() < 0.35 && toOther()) || this.toElement(best, view);
-      if (to) Object.assign(g, to, { until: t + between(1, 2.3) });
-    }
-    e.x = goal.x;
-    e.y = goal.y;
-    return e;
-  }
   protected override get turned() { return this.body3; }
+  override reflect(on: boolean) { super.reflect(on); this.pool.visible = !on; }
 }
-const from3 = new Vector3();
+
+/** Light on the floor around the feet. `glow` is GLSL: the colour and strength at a distance `d` from the middle. */
+function lightPool(glow: string) {
+  const mesh = new Mesh(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new ShaderMaterial({
+    transparent: true, depthWrite: false, premultipliedAlpha: true, blending: AdditiveBlending, uniforms: { uPower: { value: 0 } },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vP; uniform float uPower; void main() { float d = length(vP); gl_FragColor = vec4(${glow} * uPower * smoothstep(1.0, 0.5, d), 0.0); }`,
+  }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1;
+  return mesh;
+}

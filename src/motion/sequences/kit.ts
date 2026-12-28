@@ -4,7 +4,7 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { release, type ActorName } from '../../stage/score';
+import { howFar } from '../../lib/moment';
 import { phone } from '../tokens';
 
 export const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
@@ -22,12 +22,12 @@ export function finish() { finals.forEach((f) => f()); finals.clear(); }
 /** Something to undo when the page goes away. */
 export const atEnd = (f: () => void) => { finals.add(f); };
 
-interface Way { from?: string; to?: string; smooth?: number; trigger?: Element }
-/** Calls `draw` with 0 to 1 while the element passes. It follows the scroll a little late, so it never feels like a ruler. */
-export function scrub(el: Element, draw: (p: number) => void, { from = 'top top', to = 'bottom bottom', smooth = 0.5, trigger = el }: Way = {}) {
+interface Way { from?: string; to?: string; trigger?: Element }
+/** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. */
+export function scrub(el: Element, draw: (p: number) => void, { from = 'top top', to = 'bottom bottom', trigger = el }: Way = {}) {
   const state = { p: 0 };
   draw(0);
-  gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: to, scrub: smooth, invalidateOnRefresh: true } });
+  gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: to, scrub: true, invalidateOnRefresh: true } });
   finals.add(() => draw(1));
 }
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */
@@ -38,10 +38,12 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
 }
-/** When the scene has left the screen, `again` lets it start afresh. At the very end its actors get their own marks back. */
-export function lend(el: Element, who: ActorName[], again: () => void) {
-  ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onToggle: (s) => { if (!s.isActive) again(); } });
-  finals.add(() => who.forEach((w) => release(w, el)));
+/** Calls `draw` with how far the moment of a character has come, so that the page and the stage always keep step. 1 is finished; with steps beside it, 1 for each of them. */
+export function together(mark: Element, draw: (p: number) => void) {
+  const go = () => draw(howFar(mark)), trigger = mark.closest('section')!;
+  ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onUpdate: go, onRefresh: go, onToggle: go });
+  go();
+  finals.add(() => draw(99));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
 export function captions(el: ParentNode) {
@@ -52,9 +54,9 @@ export function captions(el: ParentNode) {
   return set;
 }
 /** For a picture beside scrolling words (`.shot`): calls `draw` with the number of the step, and what lies between two of them. */
-export function steps(el: Element, draw: (f: number) => void, smooth = 0.6) {
+export function steps(el: Element, draw: (f: number) => void) {
   const shot = el.closest<HTMLElement>('.shot')!, last = shot.querySelectorAll('[data-steps] > *').length - 1;
-  scrub(shot, (p) => draw(p * last), { smooth });
+  scrub(shot, (p) => draw(p * last));
 }
 interface Course { w: number; h: number; long: number; at: { x: number; y: number; far: number }[] }
 const courses = new WeakMap<SVGPathElement, Course>(), sizes = new WeakMap<SVGSVGElement, { frame: number; w: number; h: number }>();

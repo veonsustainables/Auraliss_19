@@ -1,6 +1,10 @@
 ---
-/** The hand-off: Ayam takes a signal from a machine, passes it across, and Zyren turns it into a decision. */
+/**
+ * The hand-off: Ayam listens to a machine and knows the cause. What there is to do leaves him as points of light,
+ * and each point arrives beside Zyren as a task card. She ticks them off. The last tick is yours.
+ */
 import '../../styles/sequences.css';
+import Figure from '../Figure.astro';
 import Mark from '../Mark.astro';
 import { agents } from '../../data/agents';
 const h = agents.handoff;
@@ -8,62 +12,50 @@ const h = agents.handoff;
 
 <section class="seq handoff" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.55}' data-seq="handoff">
   <div class="seq__hold">
-    <div class="captions">{h.steps.map((s, i) => <div data-mood={s.mood} data-active={i ? undefined : ''}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div>
+    <div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div>
     <Mark actor="motor" still="nimolink" class="machine" id="hand-machine" ask={{ yaw: -34, clamp: 1, tilt: 1, speed: 0.8 }} describe />
-    <Mark actor="ayam" class="taker" id="hand-ayam" enter="walk-left" ask={{ yaw: -26, look: '#hand-machine' }} describe />
-    <Mark actor="zyren" class="giver" id="hand-zyren" enter="walk-right" ask={{ yaw: -22, look: 'other' }} describe />
-    <svg class="air" aria-hidden="true"><path class="trail" data-trail></path></svg>
-    <i class="call" aria-hidden="true"></i>
-    <div class="baton" aria-hidden="true"><span class="orb"><svg viewBox="0 0 60 24"><path data-wave d="M2 12H16L20 4L26 20L31 8L35 12H58"></path></svg></span><span class="tag"><b>{h.signal}</b><b>{h.cause}</b></span></div>
-    <div class="verdict" data-verdict><p class="what">{h.decision}</p><p class="why">{h.reason}</p><p class="yes"><i></i>{h.yes}</p></div>
+    <Figure who="ayam" moment="agents/handoff" class="sender" left="19%" smallLeft="0" held />
+    <Figure who="zyren" moment="agents/handoff" class="taker" right="-2%" smallRight="0" held />
+    <ol class="tasks">
+      {h.tasks.map((t, i) => (
+        <li data-done data-yours={i === h.tasks.length - 1 ? '' : undefined}><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"></circle><path d="M7 12.5L10.6 16L17 8.5" pathLength="1"></path></svg><div><b>{t.name}</b><span>{t.text}</span></div></li>
+      ))}
+    </ol>
+    {h.tasks.map(() => <i class="light" aria-hidden="true"></i>)}
     <p class="seq__note">{h.note}</p>
   </div>
 </section>
 
 <style>
-  .handoff { height: 560svh; overflow-x: clip; }
+  .handoff { height: 200svh; overflow-x: clip; }
   .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 5svh); }
-  .captions { z-index: 1; max-width: 38rem; }
-  .machine, .taker, .giver { position: absolute !important; }
-  .machine { left: -3%; width: 32%; bottom: 13svh; height: min(34svh, 25rem); }
-  .taker { left: 32%; width: 14%; bottom: 10svh; height: min(24svh, 16rem); }
-  .giver { left: 60%; width: 16%; bottom: 10svh; height: min(43svh, 28rem); }
-  .air { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .trail { fill: none; stroke: var(--turquoise); stroke-width: 2; stroke-dasharray: 1 11; stroke-linecap: round; }
-  .baton { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; opacity: 0; }
-  .orb { position: absolute; width: 5.6rem; height: 3.2rem; translate: -50% -50%; border-radius: 0.3rem 1.1rem 0.3rem 1.1rem; background: var(--turquoise); box-shadow: 0 0 3rem rgb(44 221 203 / 0.75); display: grid; place-items: center; }
-  .orb svg { width: 74%; overflow: visible; }
-  .orb path { fill: none; stroke: var(--black); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .tag { position: absolute; bottom: 2.3rem; left: 0; translate: -50%; display: grid; justify-items: center; white-space: nowrap; }
-  .tag b { grid-area: 1 / 1; padding: 0.35em 0.9em; border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; background: rgb(0 0 0 / 0.8); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: var(--weight-strong); font-size: var(--size-small); }
-  .call { position: absolute; left: 0; top: 0; width: 7rem; height: 7rem; margin: -3.5rem; border-radius: 50%; opacity: 0; }
-  .call::before, .call::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--turquoise); animation: ring 2.2s linear infinite paused; }
-  .call::after { animation-delay: -1.1s; }
-  [data-alive] .call::before, [data-alive] .call::after { animation-play-state: running; }
-  @keyframes ring { from { scale: 0.15; opacity: 1; } to { scale: 1.25; opacity: 0; } }
-  .seq__note { position: absolute; right: 0; bottom: 4svh; }
-  .verdict { position: absolute; right: 0; top: calc(var(--header-h) + 6svh); width: min(25rem, 27vw); padding: var(--s4); display: grid; gap: var(--s3); border-radius: 0.25rem 1.5rem 0.25rem 1.5rem; background: linear-gradient(160deg, color-mix(in srgb, var(--turquoise) 20%, var(--black)), rgb(0 0 0 / 0.94)); box-shadow: inset 0 0 0 1.5px var(--turquoise), 0 0 5rem rgb(44 221 203 / 0.3); transform-origin: 0 100%; }
-  .what { font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.12; letter-spacing: -0.02em; }
-  .why { color: var(--text-soft); line-height: 1.45; }
-  .yes { justify-self: start; display: flex; align-items: center; gap: 0.7rem; padding: 0.55em 1.2em 0.55em 0.8em; border-radius: 2rem; font-weight: var(--weight-strong); background: var(--turquoise); color: var(--black); transition: background-color 0.4s, color 0.4s, box-shadow 0.4s; }
-  .yes i { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--black); box-shadow: inset 0 0 0 0.3rem var(--turquoise), 0 0 0 1.5px var(--black); }
-  .verdict[data-open] .yes { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px var(--line-strong); }
-  .verdict[data-open] .yes i { background: transparent; box-shadow: 0 0 0 1.5px var(--turquoise); }
+  .captions { z-index: 1; max-width: min(38rem, 46%); }
+  .machine { position: absolute !important; left: -4%; width: 25%; bottom: 13svh; height: min(34svh, 25rem); }
+  .tasks { position: absolute; z-index: 1; right: calc(var(--stature) * 0.6 - 1%); width: min(21rem, 98% - 19% - var(--stature) * 1.12); top: 33svh; display: grid; gap: 1.4svh; }
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem; padding: 0.8rem 1.1rem; border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; background: linear-gradient(160deg, color-mix(in srgb, var(--turquoise) 18%, var(--black)), rgb(0 0 0 / 0.92)); box-shadow: inset 0 0 0 1px var(--line-strong); transform-origin: 1.7rem 50%; }
+  li div { display: grid; line-height: 1.3; }
+  li b { font-weight: var(--weight-strong); }
+  li span { font-size: var(--size-small); color: var(--text-soft); }
+  .tick { width: 1.6rem; height: 1.6rem; overflow: visible; }
+  .tick circle { fill: transparent; stroke: var(--turquoise); stroke-width: 1.5; }
+  .tick path { fill: none; stroke: var(--black); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1.05; }
+  [data-done] .tick circle { fill: var(--turquoise); }
+  [data-done] .tick path { stroke-dashoffset: 0; }
+  [data-yours] { box-shadow: inset 0 0 0 1.5px var(--white); }
+  [data-yours] .tick circle { stroke: var(--white); }
+  [data-yours][data-done] .tick circle { fill: var(--white); }
+  .light { position: absolute; left: 0; top: 0; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.6rem 0.5rem var(--turquoise); opacity: 0; z-index: 2; }
+  .seq__note { position: absolute; left: 0; bottom: 3svh; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .handoff { height: 470svh; }
-    .seq__hold { align-content: end; padding-bottom: 6svh; }
-    .captions { height: 24svh; }
-    .machine { left: -6%; width: 50%; bottom: 40svh; height: 19svh; }
-    .taker { left: 41%; width: 25%; bottom: 36svh; height: 12svh; }
-    .giver { left: 72%; width: 27%; bottom: 36svh; height: 21svh; }
-    .verdict { left: 0; right: 0; width: auto; top: calc(var(--header-h) + 1.5svh); padding: 1rem 1.1rem; gap: 0.5rem; }
-    .what { font-size: 1.35rem; } .why { font-size: var(--size-small); }
-    .orb { width: 4.2rem; height: 2.4rem; } .tag { bottom: 1.8rem; }
-    .seq__note { right: auto; left: 0; bottom: 2svh; }
+    .seq__hold { align-content: end; padding-bottom: 5svh; --stand: 64svh; }
+    .captions { height: 25svh; max-width: none; }
+    .machine { display: none; }
+    .tasks { left: 0; right: auto; width: min(56%, 100% - var(--stature) * 0.52); top: calc(var(--header-h) + 1.5svh); gap: 0.8svh; }
+    li { padding: 0.45rem 0.7rem; gap: 0.6rem; font-size: var(--size-small); } li span { font-size: 0.8rem; } .tick { width: 1.2rem; height: 1.2rem; }
+    .seq__note { bottom: 1.5svh; font-size: 0.8rem; }
   }
-  :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { min-height: 100svh; padding-bottom: 52svh; }
-  :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { height: auto; }
-  :global(html[data-motion='reduce']) .handoff .verdict, :global(html:not(.js)) .handoff .verdict { top: auto; bottom: 16svh; }
-  @media (min-width: 54.01rem) { :global(html[data-motion='reduce']) .giver, :global(html:not(.js)) .giver { left: 49%; } }
-  @media (max-width: 54rem) { :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: 74svh; } :global(html[data-motion='reduce']) .handoff .verdict, :global(html:not(.js)) .handoff .verdict { bottom: 7svh; } }
+  :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: var(--s6); }
+  :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { height: auto; max-width: none; }
+  :global(html[data-motion='reduce']) .handoff :is(.tasks, .seq__note), :global(html:not(.js)) .handoff :is(.tasks, .seq__note) { position: relative; inset: auto; width: min(21rem, 100%); }
+  :global(html[data-motion='reduce']) .handoff .machine, :global(html:not(.js)) .handoff .machine { display: none; }
 </style>

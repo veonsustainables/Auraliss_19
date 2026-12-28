@@ -108,6 +108,19 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 .shot__text { grid-column: 1; grid-row: 1; position: relative; }
 .shot--left .shot__text { grid-column: 2; }
 .shot__text > * { min-height: 100svh; display: grid; align-content: center; gap: var(--s4); padding: var(--s7) 0; }
+/* With a character in the picture it holds still for one screen at most. `--gap` is the way from one step to the next: 100svh shared by them all. */
+.shot--short { --gap: 50svh; }
+.shot--short [data-steps] { padding: calc(50svh - var(--gap) / 2) 0; }
+.shot--short [data-steps] > * { min-height: var(--gap); padding: 0; gap: var(--s3); }
+.shot--short .step :is(h2, h3) { font-size: min(var(--size-title), 5.8svh); max-width: 15ch; }
+.shot--short .step .lead { font-size: min(var(--size-lead), 2.6svh); max-width: 27rem; }
+/* The words before the picture. The picture comes up beside them and holds once they have passed. */
+.shot--intro { --gap: 60svh; }
+.shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: var(--s4); padding: var(--s7) 0; }
+.shot--intro.shot--left .shot__intro { grid-column: 2; }
+.shot--intro .shot__view { grid-row: 1 / 3; margin-top: 40svh; }
+.shot--intro .shot__text { grid-row: 2; }
+.shot--intro [data-steps] { padding: 0 0 calc(50svh - var(--gap) / 2); }
 .step { transition: opacity 0.7s ease-out; }
 .step h2 { font-size: var(--size-title); max-width: 13ch; }
 html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0.22; }
@@ -144,6 +157,14 @@ dl { margin: 0; }
   .shot, .shot--left { display: block; }
   .shot__view { position: absolute; inset: 0; }
   .shot__text > * { min-height: 100svh; align-content: end; padding: 0 0 var(--s6); gap: var(--s3); opacity: var(--rise, 1); }
+  /* On phones the picture stands on a floor of its own, above the words. */
+  .shot__hold { --stand: 53svh; }
+  .shot--short [data-steps] { padding: 0; }
+  .shot--short [data-steps] > * { min-height: var(--gap); padding: 0 0 var(--s5); }
+  .shot--short [data-steps] > :first-child { min-height: 100svh; }
+  .shot--intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .shot--intro .shot__intro, .shot--intro.shot--left .shot__intro { grid-column: 1; min-height: 0; padding: var(--space-section) 0 0; }
+  .shot--intro .shot__view, .shot--intro .shot__text, .shot--left.shot--intro .shot__view, .shot--left.shot--intro .shot__text { position: relative; grid-area: 2 / 1; margin: 0; }
   .step { transition-duration: 0.25s; }
   html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0; }
   html[data-motion='reduce'] .shot__view, html:not(.js) .shot__view { position: relative; inset: auto; }

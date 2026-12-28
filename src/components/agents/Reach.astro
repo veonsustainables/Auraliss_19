@@ -2,22 +2,21 @@
 /** What Ayam and Zyren do with each product and service. A thread runs from each of them to everything they use. */
 import { link } from '../../lib/link';
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
 import { agents } from '../../data/agents';
 import { products, services } from '../../data/catalogue';
 const r = agents.reach, all = [...products, ...services], rows = r.rows.map((row) => ({ ...row, offer: all.find((o) => o.id === row.id)! })), n = rows.length;
 const y = (i: number) => (i + 1) * 100 - 8;
 ---
 
-<section class="seq reach" data-ground="light" data-scene="day" data-seq="reach" data-mood="reach">
+<section class="seq reach" data-ground="light" data-scene="day" data-seq="reach">
   <div class="seq__hold">
     <div class="head"><h2>{r.title}</h2><p class="lead">{r.text}</p></div>
     <div class="board">
-      <Mark actor="ayam" class="left" enter="walk-left" ask={{ yaw: 34, look: '.names' }} describe />
-      <Mark actor="zyren" class="right" enter="walk-right" ask={{ yaw: -34, look: '.names' }} describe />
+      <a class="who who--a" href={link(agents.ayam.href)}>{agents.ayam.name}</a>
+      <a class="who who--z" href={link(agents.zyren.href)}>{agents.zyren.name}</a>
       <svg viewBox={`0 0 1000 ${n * 100}`} preserveAspectRatio="none" aria-hidden="true">
-        {rows.map((row, i) => row.ayam && <path class="trace" data-thread={i} d={`M95 ${n * 100 - 190}C150 ${n * 100 - 260} 110 ${y(i)} 175 ${y(i)}H620`}></path>)}
-        {rows.map((row, i) => row.zyren && <path class="trace" data-thread={i} d={`M905 ${n * 100 - 260}C850 ${n * 100 - 330} 890 ${y(i)} 825 ${y(i)}H380`}></path>)}
+        {rows.map((row, i) => row.ayam && <path class="trace" data-thread={i} d={`M95 ${n * 50}C150 ${n * 50} 110 ${y(i)} 175 ${y(i)}H620`}></path>)}
+        {rows.map((row, i) => row.zyren && <path class="trace" data-thread={i} d={`M905 ${n * 50}C850 ${n * 50} 890 ${y(i)} 825 ${y(i)}H380`}></path>)}
       </svg>
       <ol class="names">
         {rows.map((row) => (
@@ -33,7 +32,7 @@ const y = (i: number) => (i + 1) * 100 - 8;
 </section>
 
 <style>
-  .reach { height: 330svh; overflow-x: clip; }
+  .reach { height: 200svh; overflow-x: clip; }
   .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 4svh); gap: 2svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s2) var(--s5); }
   .head .lead { max-width: 27rem; }
@@ -48,20 +47,18 @@ const y = (i: number) => (i + 1) * 100 - 8;
   li p { line-height: 1.25; font-size: var(--size-small); color: var(--text-soft); }
   li p b { font-weight: var(--weight-strong); color: var(--black); }
   .z { text-align: right; }
-  .left, .right { position: absolute !important; bottom: 0; }
-  .left { left: -1%; width: 15%; height: 27svh; }
-  .right { right: -1%; width: 15%; height: 42svh; }
+  .who { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 9.5%; text-align: center; padding: 0.6em 0; border-radius: 0.25rem 1.1rem 0.25rem 1.1rem; background: var(--black); color: var(--white); font-size: clamp(1rem, 0.7rem + 0.8vw, 1.5rem); }
+  .who--a { left: 0; } .who--z { right: 0; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .reach { height: 270svh; }
     .head .lead { font-size: var(--size-body); }
     .board { height: 70svh; }
     svg { display: none; }
-    .names { inset: 0 0 13svh; }
+    .names { inset: 0; }
     li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; align-content: center; padding: 0 0 0 1rem; border-left: 2px solid var(--line); transition: border-color 0.5s; }
     li[data-lit] { border-color: var(--turquoise); }
     li h3 { text-align: left; order: -1; } li h3 a { padding: 0; }
     .z { text-align: left; }
-    .left { left: 0; width: 28%; height: 11svh; } .right { right: 0; width: 28%; height: 13svh; }
+    .who { display: none; }
   }
   :global(html[data-motion='reduce']) .reach .board, :global(html:not(.js)) .reach .board { min-height: 34rem; }
 </style>

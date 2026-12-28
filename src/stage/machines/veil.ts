@@ -1,6 +1,6 @@
 /** Guardian: something tall under a white cloth. Nobody has said yet what it is, so nothing of it is shown. */
 import { Color, Group, Mesh, type Texture } from 'three';
-import { Actor, type View } from '../actor';
+import { Machine, type View } from '../actor';
 import { dress, skin } from '../characters/form';
 import type { V3 } from '../characters/look';
 import type { Direction } from '../score';
@@ -26,7 +26,7 @@ function cloth(u: number, v: number): V3 {
 /** Deep between the folds it is dark. */
 const lit = (u: number, v: number) => { const { d, sum } = fold(u, v); return mix(1, clamp(0.36 + sum * 0.95), smooth(d / 0.35)); };
 
-export class VeilActor extends Actor {
+export class VeilActor extends Machine {
   private body = new Group();
   private light = partLight();
   private under = { value: 0 };

@@ -14,8 +14,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(
 const address = process.env.SITE ?? 'http://localhost:4331', only = process.argv.slice(2);
 
 const shots = {
-  zyren: { ask: { yaw: -12, look: 'ahead', still: true, face: 'smirk', pose: 'cross' }, box: [1300, 1000] },
-  ayam: { ask: { yaw: -16, look: 'ahead', still: true, face: 'calm' }, box: [900, 1080] },
+  zyren: { moment: { does: '', yaw: -12, pose: 'cross', face: 'smirk', ends: [2] }, box: [600, 1000] },
+  ayam: { moment: { does: '', yaw: -16, face: 'happy', outfit: 'hat', ends: [2] }, box: [900, 1000] },
   motor: { ask: { yaw: -28 }, box: [1300, 760] },
   twin: { ask: { yaw: -28, scan: 1, split: 0 }, box: [1300, 760] },
   nimolink: { actor: 'motor', ask: { yaw: -28, clamp: 1, tilt: 1 }, box: [1300, 760] },
@@ -26,17 +26,16 @@ const shots = {
 mkdirSync('public/stills', { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const page = await browser.newPage({ viewport: { width: 1700, height: 1200 }, deviceScaleFactor: 1 });
-await page.goto(`${address}/contact`);
+await page.goto(`${address}/research`);
 await page.waitForFunction(() => window.__stage?.() && document.documentElement.classList.contains('stage-on'), null, { timeout: 60000 });
 
-for (const [name, { actor = name, ask, box, scene = 'studio' }] of Object.entries(shots)) {
+for (const [name, { actor = name, ask = {}, moment, box, scene = 'studio' }] of Object.entries(shots)) {
   if (only.length && !only.includes(name)) continue;
-  await page.evaluate(({ actor, ask, box, scene }) => {
-    document.querySelector('main').innerHTML = `<div style="height:1200px"></div><section data-scene="${scene}" style="height:1200px;display:grid;place-items:center"><div data-actor="${actor}" data-ask='${JSON.stringify(ask)}' style="width:${box[0]}px;height:${box[1]}px"></div></section>`;
-    // The characters never stand on a first screen, so the picture is taken on the second.
+  await page.evaluate(({ actor, ask, moment, box, scene }) => {
+    document.querySelector('main').innerHTML = `<div style="height:1200px"></div><section data-scene="${scene}" style="height:1200px;display:grid;place-items:center"><div data-actor="${actor}" data-ask='${JSON.stringify(ask)}' ${moment ? `data-at="1" data-moment='${JSON.stringify(moment)}'` : ''} style="width:${box[0]}px;height:${box[1]}px"></div></section>`;
     scrollTo(0, 1200);
-    return window.__stage().setPage();
-  }, { actor, ask, box, scene });
+    return window.__stage().setPage().all;
+  }, { actor, ask, moment, box, scene });
   await page.waitForTimeout(8000);
   const { data, places } = await page.evaluate(async (actor) => {
     const { renderer, layer } = window.__stage(), { width: W, height: H } = layer, raw = new Uint16Array(W * H * 4);

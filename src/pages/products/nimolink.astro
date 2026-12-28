@@ -3,7 +3,6 @@ import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
-import Company from '../../components/Company.astro';
 import Clamp from '../../components/products/Clamp.astro';
 import Spectrum from '../../components/products/Spectrum.astro';
 import { pages } from '../../data/pages';
@@ -20,20 +19,18 @@ import { nimolink } from '../../data/products';
         <p class="lead" data-rise="0.4">{pages.nimolink.summary}</p>
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
       </div>
-      {nimolink.steps.map((s) => <div class="step" data-cue="{}" data-mood={s.mood}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
+      {nimolink.steps.map((s) => <div class="step" data-cue="{}"><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}
     </div>
   </section>
 
-  <section class="section" data-ground="light" data-scene="day" data-mood="hears">
-    <Company who="zyren" at="right: calc(var(--gutter) + 7vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" zyren={{ open: 0.6 }} describe />
+  <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{nimolink.hearsTitle}</h2>
     <Rows kind="tremble" items={nimolink.hears} />
   </section>
 
   <Spectrum />
 
-  <section class="section" data-scene="still" data-mood="goes">
-    <Company who="zyren" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" />
+  <section class="section" data-scene="still">
     <h2 class="title" data-reveal>{nimolink.goesTitle}</h2>
     <Rows kind="pluck" items={nimolink.goes} />
   </section>

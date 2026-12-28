@@ -1,7 +1,6 @@
 ---
 /** Electrical and Instrumentation: the drawing appears on the cabinet door, the door opens on a panel that comes to life row by row, and then its gauges learn the truth. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
 import { electrical as e } from '../../data/services';
 
 const columns = [80, 150, 220];
@@ -76,7 +75,6 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
       </div>
     </div>
   </div>
-  <Mark actor="ayam" class="watcher" enter="walk-right" ask={{ yaw: -34, look: '#cabinet' }} describe />
   <p class="seq__note">{e.note}</p>
 </div>
 
@@ -125,12 +123,10 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
   .needle, .hub { fill: var(--black); }
   .known { fill: var(--turquoise); }
   .ring { fill: none; stroke: var(--turquoise); stroke-width: 6; stroke-dasharray: 1; }
-  .watcher { position: absolute !important; right: -3%; width: 24%; bottom: 9svh; height: min(27svh, 17rem); }
   .seq__note { position: absolute; right: 0; bottom: 3svh; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .bay { height: 54svh; }
     .cabinet { --h: 40svh; left: 12%; bottom: 3svh; perspective: calc(var(--h) * 4.5); }
-    .watcher { right: 0; width: 26%; bottom: 0; height: 13svh; }
     .seq__note { right: var(--gutter); bottom: -2.5svh; }
   }
   /* Without motion: the drawing, the panel and the gauges stand beside each other. */
@@ -141,6 +137,6 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
   :global(html[data-motion='reduce']) .cabinet :is(.wall, .rear, .handle, .front::before), :global(html:not(.js)) .cabinet :is(.wall, .rear, .handle) { display: none; }
   :global(html[data-motion='reduce']) .cabinet svg, :global(html:not(.js)) .cabinet svg { position: static; width: 100%; height: auto; transform: none; background: var(--black); box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; }
   :global(html[data-motion='reduce']) .drawing, :global(html:not(.js)) .drawing { order: -1; }
-  :global(html[data-motion='reduce']) .watcher, :global(html:not(.js)) .watcher { display: none; }
+  :global(html[data-motion='reduce']) :global(html:not(.js)) 
   :global(html[data-motion='reduce']) .seq__note, :global(html:not(.js)) .seq__note { position: static; margin-top: var(--s3); }
 </style>

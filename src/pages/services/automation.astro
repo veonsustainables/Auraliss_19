@@ -3,7 +3,6 @@ import { link } from '../../lib/link';
 import Base from '../../layouts/Base.astro';
 import Rows from '../../components/Rows.astro';
 import Closing from '../../components/Closing.astro';
-import Company from '../../components/Company.astro';
 import Alert from '../../components/factory/Alert.astro';
 import Journey from '../../components/factory/Journey.astro';
 import Signatures from '../../components/factory/Signatures.astro';
@@ -23,15 +22,14 @@ import { pages } from '../../data/pages';
         <div data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a></div>
       </div>
       {journey.steps.map((s, i) => (
-        <div class="step" data-cue="{}" data-mood={['machine', 'sensors', 'hardware', 'software', 'screens'][i]}>
+        <div class="step" data-cue="{}">
           <p class="count">Step {i + 1} of {journey.steps.length}</p><h2>{s.title}</h2><p class="lead">{s.text}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <section class="section" data-ground="light" data-scene="day" data-mood="connect">
-    <Company who="zyren" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 24svh); width: 12vw; height: 24svh" zyren={{ open: 0.6 }} describe />
+  <section class="section" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{connect.title}</h2>
     <Rows kind="plugs" items={connect.items} />
   </section>
@@ -39,8 +37,7 @@ import { pages } from '../../data/pages';
   <Signatures />
   <Views />
 
-  <section class="section" data-scene="still" data-mood="project">
-    <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+  <section class="section" data-scene="still">
     <h2 class="title" data-reveal>{project.title}</h2>
     <div class="project" data-seq="footsteps">
       <div class="prints" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i style={`--k:${((i + 0.5) / 26).toFixed(4)};--s:${i % 2 ? 1 : -1}`}><svg viewBox="0 0 20 46"><path d="M10 1C16 1 19 7 18.500 14C18 20 15.500 23 15 28H5.500C5 22 1.500 19 1.500 12C1.500 6 4.500 1 10 1Z"></path><path d="M5.500 32H15C15.500 40 13.500 45 10 45C6.500 45 5 40 5.500 32Z"></path></svg></i>)}</div>

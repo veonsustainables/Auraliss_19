@@ -8,7 +8,7 @@ const dots = Array.from({ length: 49 }, (_, i) => ({ x: 22 + (i % 7) * 26, y: 22
 const waves = [0, 1, 2, 3, 4].map((k) => `M16 ${36 + k * 32}` + Array.from({ length: 12 }, (_, i) => `l14 ${((i % 2 ? 1 : -1) * (4 + random() * 16)).toFixed(0)}`).join(''));
 ---
 
-<section class="seq layers" data-scene="studio" data-air='{"auraX":0.4,"floor":0}' data-seq="layers" data-mood="layers">
+<section class="seq layers" data-scene="studio" data-air='{"auraX":0.4,"floor":0}' data-seq="layers">
   <div class="seq__hold">
     <div class="words">
       <h2>{title}</h2>

@@ -46,6 +46,13 @@
   --space-section: max(var(--s8), 21svh);
   --header-h: 5rem;
 
+  /* Ayam and Zyren. Their size and the floor they stand on are set here, once, for every page. */
+  --stature: min(66.7svh, 40vw);
+  /* Shares of that height: Ayam's place has room for his hard hat and a hop, his body alone is 0.4. */
+  --ayam: 0.56;
+  /* When a section stands in the middle of the window, their feet are at this height. Keep in step with FLOOR in src/lib/moment.ts */
+  --floor: 87svh;
+
   /* Motion. Keep in step with src/motion/tokens.ts */
   --t-react: 0.2s;
   --t-ui: 0.6s;
@@ -72,3 +79,5 @@
   --panel: rgb(255 255 255 / 0.72);
   --line-strong: rgb(0 0 0 / 0.5);
 }
+
+@media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { :root { --stature: min(34svh, 72vw); } }

@@ -8,7 +8,7 @@ const dim = (r: HTMLElement, k: number, from = 0.28) => { r.style.opacity = k >=
 /** One row after the other. `k` is how far this row has come. */
 function each(el: Element, rows: HTMLElement[], draw: (row: HTMLElement, k: number, i: number) => void, way = {}) {
   const n = rows.length, old = rows.map(() => -1);
-  scrub(el, (p) => rows.forEach((r, i) => { const k = part(p * (n + 0.6), i, i + 1.6); if (k === old[i]) return; old[i] = k; draw(r, k, i); }), { from: 'top 84%', to: 'bottom 66%', smooth: 0.6, ...way });
+  scrub(el, (p) => rows.forEach((r, i) => { const k = part(p * (n + 0.6), i, i + 1.6); if (k === old[i]) return; old[i] = k; draw(r, k, i); }), { from: 'top 84%', to: 'bottom 66%', ...way });
 }
 /** Splits the words of an element into letters. Screen readers keep the whole words. */
 function letters(el: HTMLElement) {
@@ -70,7 +70,7 @@ export function loupe(el: HTMLElement) {
         n.style.transform = h < 0.01 || Math.abs(d) > 5 ? '' : `translateX(${(d * Math.exp(-d * d * 0.32) * size * 0.5 * h).toFixed(1)}px) scale(${(1 + 0.62 * h * Math.exp(-d * d)).toFixed(3)})`;
       });
     });
-  }, { from: 'top 78%', to: 'bottom 52%', smooth: 0.4 });
+  }, { from: 'top 78%', to: 'bottom 52%' });
 }
 
 /** Eidos, "Three questions": the lens of a camera finds its focus, one row at a time. */
@@ -123,7 +123,7 @@ export function pluck(el: HTMLElement) {
       else if (s.held) { s.held = false; gsap.to(s, { d: 0, duration: 1.3, ease: 'elastic.out(1.2, 0.16)', onUpdate: () => draw(s) }); }
       dim(s.r, part(deep, -10, REACH));
     });
-  }, { from: 'top 74%', to: 'bottom 56%', smooth: 0.45 });
+  }, { from: 'top 74%', to: 'bottom 56%' });
 }
 
 /** Zyren, "What she keeps an eye on": an eye opens in each row, and follows the cursor. */
@@ -178,7 +178,7 @@ export function sorted(el: HTMLElement) {
       // The one that moves is lifted out of the list, so no two lines are ever on top of each other.
       r.style.opacity = p >= 1 ? '' : mine ? (1 - out).toFixed(3) : i < (moves[s] ?? 0) ? '' : '0.45';
     });
-  }, { from: 'top 74%', to: small ? 'bottom 84%' : 'top 16%', smooth: 0.7 });
+  }, { from: 'top 74%', to: small ? 'bottom 84%' : 'top 16%' });
 }
 
 /** Home, "Where does it hurt?": every rule is broken. It heals, and there is the answer. */
@@ -210,12 +210,12 @@ export function books(el: HTMLElement) {
 export function loop(el: HTMLElement) {
   const line = el.querySelector<SVGPathElement>('path')!;
   atEnd(() => trace(line, 1));
-  scrub(el, (p) => trace(line, soft(p)), { from: 'top 74%', to: 'center 44%', smooth: 0.7 });
+  scrub(el, (p) => trace(line, soft(p)), { from: 'top 74%', to: 'center 44%' });
 }
 
 /** Products, "Same moment, two points of view": two pictures of one sentence become one. */
 export function converge(el: HTMLElement) {
-  scrub(el, (p) => { const off = 1 - soft(p); el.style.setProperty('--off', off.toFixed(4)); }, { from: 'top 88%', to: 'center 48%', smooth: 0.6 });
+  scrub(el, (p) => { const off = 1 - soft(p); el.style.setProperty('--off', off.toFixed(4)); }, { from: 'top 88%', to: 'center 48%' });
   atEnd(() => el.style.removeProperty('--off'));
 }
 
@@ -238,12 +238,12 @@ export function unroll(el: HTMLElement) {
     sheet.style.clipPath = k >= 1 ? '' : `inset(-1rem -100vw ${((1 - k) * 100).toFixed(2)}% -1rem)`;
     roll.style.transform = `translateY(${(k * el.clientHeight).toFixed(1)}px) scaleY(${mix(1, 0.25, k).toFixed(3)})`;
     roll.style.opacity = (1 - part(k, 0.9, 1)).toFixed(3);
-  }, { from: 'top 82%', to: 'bottom 62%', smooth: 0.6 });
+  }, { from: 'top 82%', to: 'bottom 62%' });
 }
 
 /** Blog post, "Read next": the corner of the page lifts. */
 export function peel(el: HTMLElement) {
-  scrub(el, (p) => el.style.setProperty('--peel', settle(p * 0.6).toFixed(4)), { from: 'top 70%', to: 'bottom 92%', smooth: 0.7 });
+  scrub(el, (p) => el.style.setProperty('--peel', settle(p * 0.6).toFixed(4)), { from: 'top 70%', to: 'bottom 92%' });
   atEnd(() => el.style.removeProperty('--peel'));
 }
 
@@ -259,7 +259,7 @@ export function yours(el: HTMLElement) {
     if (p >= 1) { el.style.maskImage = 'none'; return; }
     const s = spot(), r = mix(s.r * 0.62, el.clientWidth * 1.5, soft(part(p, 0.3, 1)));
     el.style.maskImage = `radial-gradient(circle at ${s.x.toFixed(0)}px ${s.y.toFixed(0)}px, #000 ${r.toFixed(0)}px, rgb(0 0 0 / 0.16) ${(r * 1.5).toFixed(0)}px)`;
-  }, { from: 'top 68%', to: 'center 34%', smooth: 0.6 });
+  }, { from: 'top 68%', to: 'center 34%' });
 }
 
 /** Automation, "How a project runs": somebody walks from step to step. */
@@ -270,7 +270,7 @@ export function footsteps(el: HTMLElement) {
     const head = p * (n + 5);
     prints.forEach((f, i) => { const on = part(head, i, i + 0.6), old = part(head, i + 2, i + 6); f.style.opacity = (on * mix(1, 0.42, old)).toFixed(3); });
     steps.forEach((s, i) => dim(s, soft(part(p, i / steps.length - 0.02, i / steps.length + 0.14)), 0.2));
-  }, { from: 'top 80%', to: onPhone() ? 'bottom 72%' : 'bottom 58%', smooth: 0.5 });
+  }, { from: 'top 80%', to: onPhone() ? 'bottom 72%' : 'bottom 58%' });
 }
 
 /** Home, everything on one floor: nine blocks rise, one after the other. Pointing at a name lifts its block. */

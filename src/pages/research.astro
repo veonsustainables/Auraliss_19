@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Closing from '../components/Closing.astro';
-import Company from '../components/Company.astro';
 import Helix from '../components/seq/Helix.astro';
 import Years from '../components/seq/Years.astro';
 import { pages } from '../data/pages';
@@ -22,15 +21,13 @@ const loops = [
 
   <!-- One question fills the screen at a time. -->
   {researchTopics.map((topic, i) => (
-    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })} data-mood={`question${i + 1}`}>
-      <Company who={i === 1 ? 'zyren' : 'ayam'} from={i === 1 ? 'left' : 'right'} at={`${i === 1 ? 'left' : 'right'}: calc(var(--gutter) + 9vw); bottom: 1svh; width: 14vw; height: 22svh`} small="top: 1svh" zyren={{ pose: 'check' }} />
+    <section class="question" data-scene={i === 1 ? 'silk' : 'still'} data-air={JSON.stringify({ auraX: [0.6, -0.5, 0.4][i % 3], power: 0.36 })}>
       <div class="asked" data-seq="loop"><h2 data-reveal>{topic.title}</h2><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="trace" d={loops[i % 3]}></path></svg></div>
       <p class="lead" data-rise>{topic.text}</p>
     </section>
   ))}
 
-  <section class="section papers" data-ground="light" data-scene="day" data-mood="papers">
-    <Company who="zyren" at="left: calc(50vw + 1rem); top: calc(var(--space-section) - 20svh); width: 12vw; height: 19svh" from="right" />
+  <section class="section papers" data-ground="light" data-scene="day">
     <h2 class="title" data-reveal>{notes.papersTitle}</h2>
     <p class="lead" data-rise>{notes.papers}</p>
   </section>

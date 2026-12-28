@@ -5,7 +5,6 @@ import Closing from '../../components/Closing.astro';
 import Mark from '../../components/Mark.astro';
 import Layers from '../../components/seq/Layers.astro';
 import Throughput from '../../components/seq/Throughput.astro';
-import Company from '../../components/Company.astro';
 import Glyph from '../../components/factory/Glyph.astro';
 import Emblem from '../../components/products/Emblem.astro';
 import { services as offers } from '../../data/catalogue';
@@ -29,9 +28,8 @@ const points: Record<string, string[]> = { automation: services.automation, elec
   </section>
 
   {offers.map((row, i) => (
-    <section class:list={['section', 'service', { 'service--flip': i % 2 }]} data-ground={i % 2 ? undefined : 'light'} data-scene={i % 2 ? 'silk' : 'day'} data-mood={row.id}>
+    <section class:list={['section', 'service', { 'service--flip': i % 2 }]} data-ground={i % 2 ? undefined : 'light'} data-scene={i % 2 ? 'silk' : 'day'}>
       <div class="sign">{i ? <div data-seq="emblem"><Emblem id={row.id} /></div> : <Glyph />}</div>
-      <Company who={i === 1 ? 'ayam' : 'zyren'} from={i % 2 ? 'left' : 'right'} walks={false} at={i % 2 ? 'right: 21vw; bottom: 50svh; width: 14vw; height: 22svh' : 'left: 39vw; bottom: 25svh; width: 14vw; height: 32svh'} describe={i < 2} />
       <h2 class="offer" data-reveal data-quiet>{row.name}</h2>
       <div class="about">
         <p class="lead" data-rise>{row.text}</p>
@@ -43,8 +41,7 @@ const points: Record<string, string[]> = { automation: services.automation, elec
 
   <Layers />
 
-  <section class="section first" data-scene="still" data-mood="first">
-    <Company who="ayam" at="right: calc(var(--gutter) + 6vw); top: calc(var(--space-section) + var(--size-title) + var(--s6) - 21svh); width: 14vw; height: 21svh" />
+  <section class="section first" data-scene="still">
     <h2 class="title" data-reveal>{services.firstTitle}</h2>
     <dl class="rows" data-seq="sorted">
       {services.first.map((row) => <div><dt>{row.when}</dt><dd>Start with <a href={link(row.href)}>{row.start}</a></dd></div>)}

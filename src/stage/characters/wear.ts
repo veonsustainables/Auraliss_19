@@ -1,6 +1,6 @@
 /**
  * What Ayam and Zyren put on: laboratory glasses, sunglasses and Ayam's lab coat. All built from formulas, like the hat.
- * Each piece has a presence of its own, so it gathers out of light by itself. Zyren's coat turns white in figure.ts.
+ * A piece is either there or not. Zyren's coat turns white in figure.ts.
  */
 import { Color, DoubleSide, Group, ShaderMaterial, Vector3, type Texture } from 'three';
 import { reach } from './gel';
@@ -8,16 +8,8 @@ import { part, sheet, skin, sweep, vinyl } from './form';
 import { common, type BodyLook, type V3 } from './look';
 import { rests } from '../shared/rest';
 
-/** A piece with its own light. `on` goes from 0 to 1. */
-export interface Piece { group: Group; look: BodyLook; glint: { value: number } }
-const alone = (look: BodyLook): BodyLook => ({ ...look, uGather: { value: 0 } });
-/** Shows a piece as far as it and its owner are there. */
-export function wear(piece: Piece, on: number, here: number) {
-  const k = Math.min(1, Math.max(0, on)) * here;
-  piece.look.uGather.value = k;
-  piece.group.visible = k > 0.02;
-  return piece.group.visible;
-}
+/** `glint` runs a streak of light across the lenses, from -1 to 1. */
+export interface Piece { group: Group; glint: { value: number } }
 
 /** Everything about a pair of glasses, in the units of the head that wears them. */
 interface Frame {
@@ -31,8 +23,8 @@ interface Frame {
   arm: V3;
   dark?: boolean;
 }
-export function glasses(look0: BodyLook, env: Texture, f: Frame, small: boolean): Piece {
-  const look = alone(look0), group = new Group(), glint = { value: -1 }, n = small ? 40 : 72, ink = f.dark ? '#0b0b0d' : '#23272b';
+export function glasses(look: BodyLook, env: Texture, f: Frame, small: boolean): Piece {
+  const group = new Group(), glint = { value: -9 }, n = small ? 40 : 72, ink = f.dark ? '#0b0b0d' : '#23272b';
   const frame = vinyl(look, env, { color: new Color(ink), roughness: f.dark ? 0.22 : 0.34, clearcoat: 1, clearcoatRoughness: 0.08, metalness: f.dark ? 0 : 0.35 }, { own: 0.75, edge: 0.7, warm: 0.4 });
   for (const side of [-1, 1]) {
     const lens = new Group(), rim = (a: number, grow = 0): V3 => {
@@ -53,7 +45,7 @@ export function glasses(look0: BodyLook, env: Texture, f: Frame, small: boolean)
   const inner = f.x - f.rx * Math.cos(f.wrap) - f.thick[0] * 0.2, front = f.z + f.rx * Math.sin(f.wrap), up = f.y + f.ry * (f.dark ? 0.42 : 0.22);
   group.add(part(sweep([[-inner, up, front], [-inner * 0.4, up + f.ry * 0.14, front + f.thick[1] * 0.9], [inner * 0.4, up + f.ry * 0.14, front + f.thick[1] * 0.9], [inner, up, front]], false, 14, 8, () => [f.thick[0] * (f.dark ? 1.2 : 0.8), f.thick[1] * 0.8], () => new Vector3(0, 0, 1)), frame));
   group.visible = false;
-  return { group: rests(group), look, glint };
+  return { group: rests(group), glint };
 }
 
 /** Clear glass shows only what it reflects. Dark glass hides the eyes. A streak of light can run across both. */
@@ -78,8 +70,8 @@ function lensMaterial(look: BodyLook, glint: { value: number }, f: Frame, side: 
 }
 
 /** Ayam's lab coat: white cloth around the lower half of the drop, open at the front, with a collar that folds over and a pen in the pocket. */
-export function labCoat(look0: BodyLook, env: Texture, small: boolean): Piece {
-  const look = alone(look0), group = new Group(), nu = small ? 72 : 128;
+export function labCoat(look: BodyLook, env: Texture, small: boolean): Piece {
+  const group = new Group(), nu = small ? 72 : 128;
   const cloth = vinyl(look, env, { color: new Color('#d9dcdb'), roughness: 0.72, side: DoubleSide }, { edge: 0.18, warm: 0.3, own: 0.86, glow: 'glow += tint * (0.06 + 0.1 * pow(1.0 - facing, 3.0));' });
   const LOW = -0.84, soft = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   /** Half the opening at a height, and how high the cloth reaches at an angle from the front. */
@@ -121,5 +113,5 @@ export function labCoat(look0: BodyLook, env: Texture, small: boolean): Piece {
   const button = vinyl(look, env, { color: new Color('#3a4146'), roughness: 0.4, clearcoat: 1 }, { own: 0.8 });
   for (const y of [-0.62, -0.74]) { const c = on(0.17, y, y < -0.7 ? 0.085 : 0.062); group.add(part(skin((u, v) => { const a = u * Math.PI * 2, r = 0.024 * Math.sin(v * Math.PI * 0.5); return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] + 0.012 * Math.cos(v * Math.PI * 0.5)]; }, 16, 5, true), button)); }
   group.visible = false;
-  return { group: rests(group), look, glint: { value: -1 } };
+  return { group: rests(group), glint: { value: -9 } };
 }

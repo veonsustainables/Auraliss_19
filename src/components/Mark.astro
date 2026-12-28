@@ -10,10 +10,12 @@ interface Props {
   actor: ActorName;
   class?: string;
   id?: string;
-  /** How it comes in: here (Ayam drops in from above), walk-left, walk-right. */
+  /** Machines: how it comes in. */
   enter?: string;
-  /** Where it faces, how it stands and what it looks at. */
+  /** Machines: where it faces and how it runs. */
   ask?: Direction;
+  /** Characters: what they do here. An address in src/data/moments.ts, such as "home/about". */
+  moment?: string;
   /** Size against the height of the box. */
   size?: number;
   /** The still picture, when it is not the usual one. */
@@ -22,7 +24,7 @@ interface Props {
   describe?: boolean;
   [attribute: string]: unknown;
 }
-const { actor, class: cls, id, enter = 'here', ask = {}, size, still, describe = false, ...rest } = Astro.props;
+const { actor, class: cls, id, enter = 'here', ask = {}, moment, size, still, describe = false, ...rest } = Astro.props;
 const text = {
   zyren: 'Zyren, a small calm figure in a dark hood, with a long open coat and a cape lined in turquoise',
   ayam: 'Ayam, a glossy drop of golden gel with two large dark eyes',
@@ -31,7 +33,7 @@ const text = {
 }[actor];
 ---
 
-<div {...rest} id={id} class:list={['mark', cls]} data-actor={actor} data-ask={JSON.stringify(ask)} data-enter={enter} data-size={size}
+<div {...rest} id={id} class:list={['mark', cls]} data-actor={actor} data-moment={moment} data-ask={moment ? undefined : JSON.stringify(ask)} data-enter={moment ? undefined : enter} data-size={size}
   role={describe ? 'img' : undefined} aria-label={describe ? text : undefined} aria-hidden={describe ? undefined : 'true'}>
   <img src={link(`/stills/${still ?? actor}.webp`)} alt="" loading="lazy" decoding="async" width="900" height="900" />
 </div>

@@ -18,9 +18,9 @@ export const services = {
 
 export const electrical = {
   steps: [
-    { mood: 'drawing', title: 'The drawing comes first', text: 'Every wire gets a start, an end and a number, before anyone pulls a cable.' },
-    { mood: 'panel', title: 'Then the panel wakes up', text: 'Supply, protection, terminals. One row after the other comes to life.' },
-    { mood: 'gauges', title: 'Last, the gauges learn the truth', text: 'Each instrument is set against a known value, until both say the same.' },
+    { title: 'The drawing comes first', text: 'Every wire gets a start, an end and a number, before anyone pulls a cable.' },
+    { title: 'Then the panel wakes up', text: 'Supply, protection, terminals. One row after the other comes to life.' },
+    { title: 'Last, the gauges learn the truth', text: 'Each instrument is set against a known value, until both say the same.' },
   ],
   gauges: ['Pressure', 'Temperature', 'Flow'], known: 'Known value', note: 'Illustrative.',
   careTitle: 'What we look after',
@@ -36,10 +36,10 @@ export const electrical = {
 
 export const application = {
   steps: [
-    { mood: 'lines', title: 'First, only lines', text: 'A sketch that everybody can argue with. Changing a line costs nothing.' },
-    { mood: 'blocks', title: 'Then the parts take their places', text: 'What you need most goes where your thumb already is.' },
-    { mood: 'data', title: 'Your own data moves in', text: 'Real names, real numbers. From here on it is your app and not an example.' },
-    { mood: 'both', title: 'On the web and in your pocket', text: 'One application, two sizes. The desk and the floor see the same thing.' },
+    { title: 'First, only lines', text: 'A sketch that everybody can argue with. Changing a line costs nothing.' },
+    { title: 'Then the parts take their places', text: 'What you need most goes where your thumb already is.' },
+    { title: 'Your own data moves in', text: 'Real names, real numbers. From here on it is your app and not an example.' },
+    { title: 'On the web and in your pocket', text: 'One application, two sizes. The desk and the floor see the same thing.' },
   ],
   canTitle: 'What it can become',
   can: [

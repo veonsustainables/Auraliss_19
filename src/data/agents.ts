@@ -4,26 +4,32 @@ export const agents = {
   ayam: {
     name: 'Ayam', role: 'AI Super Engineer', text: 'He leads on engineering. He reads the live data, goes to the machine that worries him, and stays until he knows why.', label: 'Meet Ayam', href: '/products/ayam',
     steps: [
-      { mood: 'near', title: 'He goes closer', text: 'From far away a signal is only a line. He walks up to it until he can see each beat.' },
-      { mood: 'detail', title: 'Until one beat is wrong', text: 'The one that does not fit is where he starts to look.' },
+      { title: 'He goes closer', text: 'From far away the readings are only a glow. He goes up to them until he can see each point.' },
+      { title: 'Until one point is wrong', text: 'The one that does not fit is where he starts to look.' },
     ],
   },
   zyren: {
     name: 'Zyren', role: 'Super Admin', text: 'She keeps the whole floor in view, holds the options side by side, and helps you decide.', label: 'Meet Zyren', href: '/products/zyren',
     steps: [
-      { mood: 'back', title: 'She steps back', text: 'No machine is alone. From here she sees what waits for it, and what it holds up.' },
-      { mood: 'whole', title: 'Until the floor makes sense', text: 'Then she says what she would do first, and why.' },
+      { title: 'She steps back', text: 'No machine is alone. From here she sees what waits for it, and what it holds up.' },
+      { title: 'Until the floor makes sense', text: 'Then she says what she would do first, and why.' },
     ],
   },
   handoff: {
     steps: [
-      { mood: 'signal', title: 'A machine says something', text: 'Nimolink hears it first: a tremble that was not there yesterday.' },
-      { mood: 'picked', title: 'Ayam picks it up', text: 'He turns it over until he knows where it comes from.' },
-      { mood: 'passed', title: 'He passes it across', text: 'The cause is found. What to do about it is not his decision.' },
-      { mood: 'decided', title: 'Zyren makes it a decision', text: 'One recommendation, with a time and a reason.' },
-      { mood: 'yours', title: 'And you have the last word', text: 'Nothing happens before that.' },
+      { title: 'A machine says something', text: 'Nimolink hears it first: a tremble that was not there yesterday.' },
+      { title: 'Ayam picks it up', text: 'He turns it over until he knows where it comes from.' },
+      { title: 'He passes it across', text: 'The cause is found. What to do about it is not his decision.' },
+      { title: 'Zyren makes it a decision', text: 'One recommendation, with a time and a reason.' },
+      { title: 'And you have the last word', text: 'Nothing happens before that.' },
     ],
-    signal: 'A new vibration', cause: 'The bearing on the drive side', decision: 'Change it today, after the shift', reason: 'The part is on the shelf, and nobody has to wait.', yes: 'Your yes',
+    /** Each point of light becomes one of these. The last one is ticked by a person. */
+    tasks: [
+      { name: 'Find the cause', text: 'The bearing on the drive side' },
+      { name: 'Check the part', text: 'It is on the shelf' },
+      { name: 'Choose the time', text: 'Today, after the shift' },
+      { name: 'Your yes', text: 'Nothing happens before it' },
+    ],
     note: 'An example, written by us.',
   },
   reach: {

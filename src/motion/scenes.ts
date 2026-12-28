@@ -1,13 +1,15 @@
 /**
  * Scenes with steps. The picture stays in view while the text scrolls past at its normal speed.
- * Each step says what the characters and machines should do: <li data-cue='{"zyren":{"open":1}}'>.
- * The step in the middle of the screen is the one that counts, in both directions.
+ * The step that rests nearest is the one that counts, in both directions. It is worked out from the scroll position alone.
+ * A step may tell a machine what to do: <li data-cue='{"motor":{"apart":1}}'>.
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { cue, direct, type ActorName, type Direction } from '../stage/score';
+import { resting } from '../lib/moment';
+import { direct, type ActorName, type Direction } from '../stage/score';
 import { phone } from './tokens';
 
-type Cues = Partial<Record<ActorName, Direction & { act?: string }>>;
+type Cues = Partial<Record<ActorName, Direction>>;
+const tell = (text: string | undefined, by?: Element) => { for (const [who, direction] of Object.entries(JSON.parse(text || '{}') as Cues) as [ActorName, Direction][]) direct(who, direction, by); };
 
 /** Phones: the words sit under the picture. They fade as they rise toward it, so they never cross a character. */
 const small = matchMedia(phone);
@@ -17,44 +19,25 @@ function fade(steps: HTMLElement[], hold: Element | null | undefined) {
     if (!small.matches || !marks.length) { step.style.removeProperty('--rise'); continue; }
     const box = step.getBoundingClientRect();
     if (box.bottom < 0 || box.top > innerHeight) continue;
-    const top = step.firstElementChild!.getBoundingClientRect().top, resting = top - box.bottom + innerHeight, line = start + Math.min(feet - innerHeight * 0.02, resting - innerHeight * 0.08);
+    const top = step.firstElementChild!.getBoundingClientRect().top, rest = top - box.bottom + innerHeight, line = start + Math.min(feet - innerHeight * 0.02, rest - innerHeight * 0.08);
     step.style.setProperty('--rise', String(Math.min(1, Math.max(0, (top - line) / (innerHeight * 0.07))).toFixed(3)));
   }
 }
 
 export function scenes() {
   document.querySelectorAll<HTMLElement>('[data-steps]').forEach((list) => {
-    const steps = [...list.querySelectorAll<HTMLElement>('[data-cue]')], hold = list.closest('.shot')?.querySelector('[data-hold]');
+    const steps = [...list.children] as HTMLElement[], hold = list.closest('.shot')?.querySelector('[data-hold]');
     let active = -1;
-    const pick = (i: number) => {
-      if (i === active) return;
-      active = i;
-      steps.forEach((step, k) => step.toggleAttribute('data-active', k === i));
-      const cues: Cues = JSON.parse(steps[i]?.dataset.cue || '{}');
-      for (const [who, { act, ...direction }] of Object.entries(cues) as [ActorName, Direction & { act?: string }][]) {
-        direct(who, direction, list);
-        if (act) cue(who, act);
-      }
-    };
-    const lazy = list.dataset.lazy !== undefined;
     const find = () => {
-      // Directions for later scenes wait until the list comes into view, when the same characters appear above it.
-      if (lazy && active === -1 && list.getBoundingClientRect().top > innerHeight) return;
-      const line = innerHeight * 0.62;
-      let i = 0;
-      steps.forEach((step, k) => { if (step.getBoundingClientRect().top < line) i = k; });
-      pick(i);
+      let i = 0, best = Infinity;
+      steps.forEach((step, k) => { const d = Math.abs(resting(step)); if (d < best) { best = d; i = k; } });
+      if (i !== active) { active = i; steps.forEach((step, k) => step.toggleAttribute('data-active', k === i)); tell(steps[i]?.dataset.cue, list); }
       fade(steps, hold);
     };
-    ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: (s) => { if (s.isActive) find(); else active = -2; } });
+    ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: find });
     find();
   });
 
-  // Single cues outside a scene play once, when their element comes into view.
-  document.querySelectorAll<HTMLElement>('[data-cue-once]').forEach((el) => {
-    ScrollTrigger.create({
-      trigger: el, start: 'top 62%', once: true,
-      onEnter: () => { for (const [who, { act, ...direction }] of Object.entries(JSON.parse(el.dataset.cueOnce!) as Cues) as [ActorName, Direction & { act?: string }][]) { direct(who, direction); if (act) cue(who, act); } },
-    });
-  });
+  // What a machine is told outside a scene, when its section comes into view.
+  document.querySelectorAll<HTMLElement>('[data-cue-once]').forEach((el) => { ScrollTrigger.create({ trigger: el, start: 'top 62%', once: true, onEnter: () => tell(el.dataset.cueOnce) }); });
 }

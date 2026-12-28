@@ -2,9 +2,8 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { bar, needle, plot, type Signal } from '../../lib/live';
-import { cue, direct, type Direction } from '../../stage/score';
 import { ease, time } from '../tokens';
-import { alive, all, along, atEnd, lend, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
+import { alive, all, along, atEnd, mix, onPhone, part, scrub, settle, soft, trace } from './kit';
 
 /* ---------- living charts ---------- */
 
@@ -47,7 +46,7 @@ export function journey(el: HTMLElement) {
   const shot = el.closest<HTMLElement>('.shot')!, world = el.querySelector<SVGSVGElement>('.world')!, camera = el.querySelector<SVGGElement>('[data-camera]')!, get = <T extends Element>(q: string) => el.querySelector<T>(q)!;
   const rig = get<SVGGElement>('[data-rig]'), unit = get<SVGGElement>('[data-unit]'), software = get<SVGGElement>('[data-software]'), stream = get<SVGPathElement>('[data-stream]'), laptop = get<HTMLElement>('[data-from="laptop"]'), phone = get<HTMLElement>('[data-from="phone"]');
   const pucks = all<SVGGElement>(el, '[data-puck]'), sensors = all<SVGGElement>(el, '[data-sensor]'), wires = all<SVGPathElement>(el, '[data-wire]'), leds = all<SVGCircleElement>(el, '[data-led]'), bits = all<SVGRectElement>(el, '.packet'), raw = all<SVGGElement>(el, '[data-raw]'), notes = all<SVGGElement>(el, '[data-note]'), trends = all<SVGElement>(el, '.software svg'), small = onPhone(), box = world.getAttribute('viewBox')!;
-  let f = 0, W = 1, H = 1, told = -1;
+  let f = 0, W = 1, H = 1;
   const size = () => { W = el.clientWidth; H = el.clientHeight; world.setAttribute('viewBox', `0 0 ${W} ${H}`); };
   size();
   /** Where the camera stands: the middle of what it sees, how many units fit across, and how high the floor is on the screen. */
@@ -89,17 +88,8 @@ export function journey(el: HTMLElement) {
     laptop.style.transform = `translateX(${((1 - a) * W * 0.5).toFixed(1)}px) perspective(90rem) rotateY(${((1 - a) * -38).toFixed(1)}deg)`;
     phone.style.opacity = Math.min(1, b * 2).toFixed(3);
     phone.style.transform = `translateY(${((1 - b) * H * 0.45).toFixed(1)}px)`;
-    // Ayam looks at the machine, sets the sensors, checks the unit, and leaves the stage to the data.
-    const now = f < 0.6 ? 0 : f < 1.4 ? 1 : f < 2.45 ? 2 : f < 3.3 ? 3 : 4;
-    if (now !== told) {
-      told = now;
-      const poses: Direction[] = [{ pose: 'cross', look: '[data-rig]', yaw: 30, away: 0 }, { pose: 'stand', look: '[data-rig]', yaw: 40, away: 0 }, { pose: 'check', look: '[data-sensor="5"]', yaw: 48, away: 0 }, { pose: 'read', look: '[data-unit]', yaw: 18, away: 0 }, { pose: 'stand', look: '[data-rig]', yaw: 40, away: 1 }];
-      direct('ayam', poses[now]!, shot);
-      if (now === 3) cue('ayam', 'nod');
-    }
   };
   const breathe = live(el);
-  lend(shot, ['ayam'], () => { told = -1; });
   ScrollTrigger.addEventListener('refreshInit', size);
   atEnd(() => {
     ScrollTrigger.removeEventListener('refreshInit', size);
@@ -115,7 +105,7 @@ export function journey(el: HTMLElement) {
   // The steps of the text stand a screen apart, so the picture counts in steps as well.
   const steps = shot.querySelectorAll('[data-steps] > *').length - 1;
   size();
-  gsap.to({ v: 0 }, { v: steps, ease: 'none', onUpdate() { f = (this.targets()[0] as { v: number }).v; draw(); }, scrollTrigger: { trigger: shot, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: () => { size(); draw(); } } });
+  gsap.to({ v: 0 }, { v: steps, ease: 'none', onUpdate() { f = (this.targets()[0] as { v: number }).v; draw(); }, scrollTrigger: { trigger: shot, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true, onRefresh: () => { size(); draw(); } } });
   draw();
   // The picture is sticky, so its own place on the page says nothing about when it is seen.
   alive(shot, (t, dt) => { packets(stream, bits, t, part(f, 3.6, 3.8) * (1 - part(f, 4.4, 4.7))); if (f > 3.6) breathe(dt); });
@@ -165,7 +155,7 @@ export function views(el: HTMLElement) {
 
 export function alert(el: HTMLElement) {
   const line = el.querySelector<SVGPathElement>('[data-reading]')!, over = el.querySelector<SVGPathElement>('[data-over]')!, hit = el.querySelector<HTMLElement>('.hit')!, rings = all(el, '.ping'), toast = el.querySelector<HTMLElement>('.toast')!, marker = el.querySelector<HTMLElement>('.marker')!, options = all(el, '.choice li'), chosen = options.findIndex((o) => o.hasAttribute('data-chosen')), breathe = live(el), phone = el.querySelector('.app')!;
-  let p = 0, rung = false, decided = -2;
+  let p = 0, decided = -2;
   const place = { x: 0 }, settleOn = (i: number) => {
     if (i === decided) return;
     decided = i;
@@ -176,7 +166,6 @@ export function alert(el: HTMLElement) {
   };
   let shown = 0;
   view(phone, 0);
-  lend(el, ['zyren'], () => { rung = false; });
   atEnd(() => { gsap.killTweensOf([place, marker]); marker.style.cssText = ''; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === chosen)); [hit, toast, ...rings].forEach((e) => { e.style.opacity = ''; e.style.transform = ''; }); view(phone, 3); });
   scrub(el, (v) => {
     p = v;
@@ -188,17 +177,10 @@ export function alert(el: HTMLElement) {
     const come = settle(part(p, 0.42, 0.56));
     toast.style.opacity = (come * (1 - part(p, 0.6, 0.64))).toFixed(2);
     toast.style.transform = come >= 1 ? '' : `translateY(${((1 - come) * -60).toFixed(1)}%)`;
-    const ring = p > 0.4;
-    if (ring !== rung) {
-      rung = ring;
-      // Zyren turns to the phone, and only then opens her wings a little: she has understood.
-      direct('zyren', ring ? { yaw: -34, look: '#alert-phone', open: 0.55 } : { yaw: 18, look: 'ahead', open: 0.15 }, el);
-    }
     // The message first, then the view behind it.
     const behind = p > 0.6 ? 3 : 0;
     if (behind !== shown) view(phone, (shown = behind));
     const choice = p < 0.6 ? -1 : p < 0.7 ? 0 : p < 0.8 ? 2 : chosen;
-    if (choice === chosen && decided !== chosen) cue('zyren', 'nod');
     settleOn(choice);
   });
   alive(el, (t, dt) => {

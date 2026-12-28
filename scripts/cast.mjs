@@ -1,39 +1,32 @@
 /**
- * Checks that every heading of the built site has an expression, and writes the table to docs/expressions.md.
+ * Checks src/data/moments.ts against the built pages: every moment has a place, every place has a moment, no page has more than four,
+ * and Ayam wears his hard hat in at least 70 % of his. Writes the table to docs/expressions.md.
  *   npm run build && npm run cast
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { kinds, moodOf, sections } from '../src/data/cast.ts';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { moments } from '../src/data/moments.ts';
 
-const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-const files = readdirSync('dist', { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.html')).sort((a, b) => a.length - b.length);
-const rows = [], missing = [], used = new Set();
-const plain = (s) => s.replace(/<[^>]*>/g, ' ').replace(/&#39;|&rsquo;/g, '’').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const FILES = { home: 'index.html', products: 'products/index.html', ayam: 'products/ayam/index.html', zyren: 'products/zyren/index.html', agents: 'agents/index.html' }, NAMES = { home: 'Home', products: 'Products', ayam: 'Ayam', zyren: 'Zyren', agents: 'Agents' };
+const WEAR = { none: 'as he is, without the hat', hat: 'hard hat', scientist: 'lab coat and glasses', sunglasses: 'sunglasses' }, wrong = [], rows = [];
+const marks = (file) => [...readFileSync(`dist/${file}`, 'utf8').matchAll(/<[^>]*data-actor="(ayam|zyren)"[^>]*>/g)].map((m) => `${m[0].match(/data-moment="([^"]*)"/)?.[1] ?? 'without a moment'} ${m[1]}`);
 
-for (const file of files) {
-  const html = readFileSync(`dist/${file}`, 'utf8').replace(/<(script|style|template|svg)\b[\s\S]*?<\/\1>/g, '').replace(/<!--[\s\S]*?-->/g, ''), stack = [], page = html.match(/<main[^>]*data-page="([^"]*)"/)?.[1];
-  if (!page) continue; // a redirect
-  const path = '/' + file.replace(/index\.html$/, '').replace(/\/$/, '');
-  for (const m of html.matchAll(/<(\/?)([a-z][a-z0-9]*)\b([^>]*)>/g)) {
-    const [, close, tag, attributes] = m;
-    if (close) { const i = stack.findLastIndex((s) => s.tag === tag); if (i >= 0) stack.length = i; continue; }
-    const key = attributes.match(/data-mood="([^"]*)"/)?.[1];
-    if (/^h[123]$/.test(tag) && stack.some((s) => s.tag === 'main' || s.tag === 'footer')) {
-      const text = plain(html.slice(m.index + m[0].length, html.indexOf(`</${tag}>`, m.index))), mood = key ?? stack.findLast((s) => s.key)?.key ?? (tag === 'h1' ? 'top' : null);
-      if (!mood) missing.push(`${path}: ${text}`);
-      else if (!rows.some((r) => r.page === page && r.text === text)) { rows.push({ path, page, tag, text, key: mood, ...moodOf(page, mood) }); used.add(`${page}/${mood}`); if (!sections[page]?.[mood] && !sections.all[mood]) missing.push(`${path}: no entry "${mood}" in src/data/cast.ts`); }
-    }
-    if (!VOID.has(tag) && !attributes.endsWith('/')) stack.push({ tag, key });
+if (!existsSync('dist')) { console.error('Run npm run build first.'); process.exit(1); }
+for (const file of readdirSync('dist', { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('.html') && !Object.values(FILES).includes(f))) if (marks(file).length) wrong.push(`${file}: nobody belongs on this page`);
+for (const [page, list] of Object.entries(moments)) {
+  const there = marks(FILES[page]), known = Object.entries(list).flatMap(([key, pair]) => Object.keys(pair).map((who) => `${page}/${key} ${who}`));
+  known.filter((k) => there.filter((t) => t === k).length !== 1).forEach((k) => wrong.push(`${k}: ${there.filter((t) => t === k).length} places on the page`));
+  there.filter((t) => !known.includes(t)).forEach((t) => wrong.push(`${FILES[page]}: ${t} is not in src/data/moments.ts`));
+  if (Object.keys(list).length > 4) wrong.push(`${page}: ${Object.keys(list).length} moments, four at most`);
+  for (const [key, pair] of Object.entries(list)) for (const [who, m] of Object.entries(pair)) {
+    const faces = [m.face, ...(m.beats ?? []).map((b) => b.face)].filter(Boolean), outfits = [m.outfit ?? 'none', ...(m.beats ?? []).map((b) => b.outfit)].filter(Boolean);
+    rows.push({ page, key, who, does: m.does, faces: faces.filter((f, i) => f !== faces[i - 1]), outfits });
   }
 }
-const wear = { none: 'default', hat: 'Ayam hard hat', scientist: 'lab coat and glasses', sunglasses: 'sunglasses' }, main = rows.filter((r) => r.tag !== 'h3'), special = main.filter((r) => r.outfit !== 'none').length;
-let text = `# Expressions and outfits\n\nWritten by \`npm run cast\` from [src/data/cast.ts](../src/data/cast.ts). Change it there, not here.\n\n## By content\n\n| Content | Ayam | Zyren | Outfit |\n|---|---|---|---|\n`;
-for (const k of Object.values(kinds)) text += `| ${k.is} | ${k.first?.ayam ? `${k.first.ayam}, then ` : ''}${k.ayam} | ${k.zyren === 'smirk' ? 'calm smirk' : k.zyren} | ${wear[k.outfit]} |\n`;
-text += `\nThe rows marked "added" cover headings that fit none of the groups in the brief.\n\n## By heading\n\nOn the first screen of a page neither of them is there, so its large heading only counts for the moment they come in. Smaller headings inside a section share its expression. ${special} of ${main.length} headings ask for a special outfit. Sunglasses are worn once per page at most.\n`;
-for (const page of [...new Set(rows.map((r) => r.page))]) {
-  text += `\n### ${rows.find((r) => r.page === page).path === '/' ? 'Home' : rows.find((r) => r.page === page).path}\n\n| Heading | Content | Ayam | Zyren | Outfit |\n|---|---|---|---|---|\n`;
-  for (const r of main.filter((r) => r.page === page)) text += `| ${r.text.replaceAll('|', '/')} | ${kinds[r.kind].is.replace(' (added)', '')} | ${r.first?.ayam ? `${r.first.ayam}, then ` : ''}${r.ayam} | ${r.zyren === 'smirk' ? 'calm smirk' : r.zyren} | ${wear[r.outfit]} |\n`;
-}
+const his = rows.filter((r) => r.who === 'ayam'), hats = his.filter((r) => r.outfits[0] === 'hat'), share = Math.round((hats.length / his.length) * 100);
+if (share < 70) wrong.push(`the hard hat is on in only ${share} % of Ayam's moments`);
+const wears = (r) => (r.who === 'zyren' ? r.outfits.map((o) => (o === 'none' ? 'overcoat' : o === 'scientist' ? 'overcoat turned white, glasses' : WEAR[o])) : r.outfits.map((o) => WEAR[o])).join(', then ');
+let text = `# Moments, expressions and outfits\n\nWritten by \`npm run cast\` from [src/data/moments.ts](../src/data/moments.ts). Change it there, not here.\n\nAyam wears his hard hat in **${hats.length} of his ${his.length} moments (${share} %)**. Without it: ${his.filter((r) => !hats.includes(r)).map((r) => `${NAMES[r.page]}, "${r.key}" (${wears(r)})`).join('; ')}.\n`;
+for (const page of Object.keys(moments)) text += `\n## ${NAMES[page]}: ${Object.keys(moments[page]).length} moments\n\n| Moment | Who | What happens | Face | Wears |\n|---|---|---|---|---|\n${rows.filter((r) => r.page === page).map((r) => `| ${r.key} | ${NAMES[r.who]} | ${r.does} | ${r.faces.join(', then ')} | ${wears(r)} |`).join('\n')}\n`;
 writeFileSync('docs/expressions.md', text);
-console.log(`${main.length} headings on ${new Set(rows.map((r) => r.page)).size} kinds of page, ${special} with a special outfit.`);
-if (missing.length) { console.error(`Without an expression:\n  ${missing.join('\n  ')}`); process.exitCode = 1; }
+console.log(`${rows.length} parts in ${Object.values(moments).reduce((n, l) => n + Object.keys(l).length, 0)} moments on ${Object.keys(moments).length} pages. Hard hat: ${hats.length} of ${his.length} (${share} %).`);
+if (wrong.length) { console.error('  ' + wrong.join('\n  ')); process.exitCode = 1; }

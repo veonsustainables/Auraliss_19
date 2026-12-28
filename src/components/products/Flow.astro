@@ -15,8 +15,8 @@ import { twin } from '../../data/services';
         <p class="lead" data-rise="0.4">{pages.auraflow.summary}</p>
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
       </div>
-      <div data-mood="flow"><h2>{twin.scanTitle}</h2><p class="lead">{twin.scanText}</p></div>
-      <div class="push" data-mood="push">
+      <div><h2>{twin.scanTitle}</h2><p class="lead">{twin.scanText}</p></div>
+      <div class="push">
         <div><h2>{twin.pushTitle}</h2><p class="lead">{twin.pushText}</p></div>
         <div class="control card">
           <label for="speed">{twin.slider} <output for="speed" data-speed-value>100%</output></label>
@@ -29,7 +29,6 @@ import { twin } from '../../data/services';
     <div class="floor">
       <Mark actor="motor" class="machine" id="machine" ask={{ yaw: -30, speed: 0.5, tilt: 1 }} describe />
       <Mark actor="twin" class="machine machine--twin" id="twin" ask={{ yaw: -30, scan: 1, speed: 0.5 }} describe />
-      <Mark actor="ayam" class="watcher" enter="walk-left" ask={{ yaw: 24, look: '#machine' }} describe />
       <svg class="stream" viewBox="0 0 300 160" aria-hidden="true">
         {['M0 134C70 40 230 40 300 134', 'M0 112C70 4 230 4 300 112', 'M0 88C70 -34 230 -34 300 88'].map((d) => <path class="trace" d={d}></path>)}
         {Array.from({ length: 12 }, () => <rect class="bit" x="-3.5" y="-3.5" width="7" height="7" rx="2" opacity="0"></rect>)}
@@ -58,7 +57,6 @@ import { twin } from '../../data/services';
   .floor { position: absolute; inset: 0; pointer-events: none; }
   .machine { position: absolute !important; left: -2%; width: 47%; bottom: 13svh; height: min(38svh, 30rem); }
   .machine--twin { left: auto; right: -2%; }
-  .watcher { position: absolute !important; left: 44%; width: 12%; bottom: 9svh; height: min(18svh, 11rem); }
   .stream { position: absolute; left: 33%; width: 34%; bottom: 33svh; aspect-ratio: 300 / 160; max-height: 24svh; overflow: visible; }
   .bit { fill: var(--white); }
   .tag { position: absolute; left: 0; bottom: 5svh; font-size: var(--size-body); color: var(--text-soft); }
@@ -71,7 +69,6 @@ import { twin } from '../../data/services';
     .machine { left: 6%; width: 88%; bottom: auto; top: calc(var(--header-h) + 1svh); height: 19svh; }
     .machine--twin { top: calc(var(--header-h) + 24svh); right: 6%; }
     .stream { left: 50%; bottom: auto; top: calc(var(--header-h) + 14svh); width: 22svh; max-height: none; translate: -50%; rotate: 90deg; scale: 0.62; }
-    .watcher { left: auto; right: -2%; width: 22%; bottom: auto; top: calc(var(--header-h) + 16svh); height: 9svh; }
     .tag { bottom: auto; top: calc(var(--header-h) + 0.5svh); font-size: var(--size-small); }
     .tag--twin { top: calc(var(--header-h) + 42svh); }
     .push { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
@@ -87,5 +84,5 @@ import { twin } from '../../data/services';
   :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { position: relative; inset: auto; height: auto; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
   :global(html[data-motion='reduce']) .floor > *, :global(html:not(.js)) .floor > * { position: relative !important; inset: auto; width: auto; }
   :global(html[data-motion='reduce']) .floor .tag, :global(html:not(.js)) .floor .tag { grid-row: 2; }
-  :global(html[data-motion='reduce']) .floor :is(.stream, .watcher), :global(html:not(.js)) .floor :is(.stream, .watcher) { display: none; }
+  :global(html[data-motion='reduce']) .floor :is(.stream), :global(html:not(.js)) .floor :is(.stream) { display: none; }
 </style>

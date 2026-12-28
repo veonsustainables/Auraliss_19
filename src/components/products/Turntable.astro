@@ -1,7 +1,7 @@
 ---
-/** Ayam: an empty turntable in one light. He jumps on once you scroll, and turns once around himself between two headings. */
+/** Ayam: a turntable in one light. He hops on as it comes into view, and it turns under him with the scroll. */
 import '../../styles/sequences.css';
-import Mark from '../Mark.astro';
+import Figure from '../Figure.astro';
 const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 === 0 }));
 ---
 
@@ -10,24 +10,20 @@ const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 ===
     <circle class="plate" r="97"></circle><circle class="ring" r="97"></circle><circle class="ring ring--in" r="70"></circle>
     <g data-wheel>{ticks.map((t) => <path class:list={['tick', { 'tick--long': t.long }]} d={t.long ? 'M0 -92V-74' : 'M0 -92V-86'} transform={`rotate(${t.a})`}></path>)}<circle class="dot" cy="-82" r="3"></circle></g>
   </svg>
-  <Mark actor="ayam" class="star" enter="walk-right" ask={{ yaw: -12, pose: 'stand', pace: 1 }} describe />
+  <!-- The only place where he is a little larger than on the other pages. -->
+  <Figure who="ayam" moment="ayam/table" class="star" grow={1.2} held describe />
 </div>
 
 <style>
-  .turn { position: relative; height: 100%; }
-  .star { position: absolute !important; left: 8%; width: 84%; bottom: 15svh; height: min(56svh, 44rem); }
-  .disc { position: absolute; left: 50%; bottom: calc(15svh - min(19vw, 33svh)); width: min(38vw, 66svh); aspect-ratio: 1; translate: -50%; transform: perspective(70rem) rotateX(77deg); mask: linear-gradient(transparent 30%, rgb(0 0 0 / 0.35) 45%, #000 70%); overflow: visible; }
+  .turn { position: relative; height: 100%; --wide: min(38vw, 66svh); }
+  .turn :global(.mark.star) { --l: calc(50% - var(--stature) * 0.3); --sl: calc(50% - var(--stature) * 0.3); }
+  .disc { position: absolute; left: 50%; top: calc(var(--stand, var(--floor)) - var(--wide) / 2); width: var(--wide); aspect-ratio: 1; translate: -50%; transform: perspective(70rem) rotateX(77deg); mask: linear-gradient(transparent 30%, rgb(0 0 0 / 0.35) 45%, #000 70%); overflow: visible; }
   .plate { fill: rgb(44 221 203 / 0.06); }
   .ring { fill: none; stroke: var(--turquoise); stroke-width: 1.4; }
   .ring--in { stroke: var(--line-strong); stroke-width: 0.7; }
   .tick { stroke: rgb(255 255 255 / 0.6); stroke-width: 0.9; }
   .tick--long { stroke: var(--turquoise); stroke-width: 2.2; }
   .dot { fill: var(--white); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .turn { height: 52svh; }
-    .star { bottom: 5svh; height: 36svh; }
-    .disc { width: 40svh; bottom: calc(5svh - 20svh); }
-  }
-  :global(html[data-motion='reduce']) .turn, :global(html:not(.js)) .turn { height: 60svh; }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .turn { --wide: 40svh; } }
   :global(html[data-motion='reduce']) .disc, :global(html:not(.js)) .disc { display: none; }
 </style>

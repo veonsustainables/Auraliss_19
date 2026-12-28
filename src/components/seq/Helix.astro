@@ -1,16 +1,14 @@
 ---
 /** Research: papers on a winding staircase that turns with the scroll. */
 import '../../styles/sequences.css';
-import Company from '../Company.astro';
 import { research } from '../../data/sequences';
 import { dice } from '../../lib/dice';
 const { title, text, card } = research.helix, random = dice(41), N = 11;
 const cards = Array.from({ length: N }, () => Array.from({ length: 6 }, () => 35 + Math.round(random() * 60)));
 ---
 
-<section class="seq helix" data-scene="dusk" data-air='{"auraX":0.35,"floor":0}' data-seq="helix" data-mood="helix">
+<section class="seq helix" data-scene="dusk" data-air='{"auraX":0.35,"floor":0}' data-seq="helix">
   <div class="seq__hold">
-    <Company who="ayam" from="left" at="left: 3vw; bottom: 7svh; width: 17vw; height: 24svh" small="top: calc(var(--header-h) + 1rem); width: 5.5rem" ayam={{ yaw: 40 }} />
     <div class="words"><h2>{title}</h2><p class="lead">{text}</p></div>
     <div class="space" role="img" aria-label={card}>
       <div class="spiral">

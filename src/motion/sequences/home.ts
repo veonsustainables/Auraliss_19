@@ -45,7 +45,7 @@ export function decode(el: HTMLElement) {
     cursor.style.opacity = '1';
     cursor.style.height = `${r.height * 0.86}px`;
     cursor.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top + r.height * 0.08}px)`;
-  }, { from: 'top 78%', to: 'center 46%', smooth: 0.35 });
+  }, { from: 'top 78%', to: 'center 46%' });
 }
 
 /** A shutter opens on the scene. The scene behind it plays as it always did. */
@@ -63,7 +63,7 @@ export function iris(el: HTMLElement) {
     const f = p * 175;
     clock.textContent = `00:00:${two(f / 25)}:${two(f % 25)}`;
     el.style.visibility = p >= 1 ? 'hidden' : 'visible';
-  }, { from: 'top bottom', to: 'top top', smooth: 0.25, trigger: el.parentElement! });
+  }, { from: 'top bottom', to: 'top top', trigger: el.parentElement! });
 }
 
 /** Points circle their question, and as they come closer they link. */
