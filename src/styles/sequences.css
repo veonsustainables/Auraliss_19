@@ -1,7 +1,7 @@
 /* Shared by the scroll sequences of v2.1. Colours, type, space and timing are the site's own tokens. */
 
-/* The picture stays in view while the page scrolls on at its own speed. */
-.seq { position: relative; height: 240svh; padding: 0 var(--gutter); }
+/* The picture holds still for one screen, never longer. Its movement begins while it comes in, see scrub() in src/motion/sequences/kit.ts. */
+.seq { position: relative; height: 200svh; padding: 0 var(--gutter); }
 .seq__hold { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; gap: var(--s5); padding: calc(var(--header-h) + var(--s3)) 0 var(--s5); }
 /* Without a sticky picture. */
 .band { position: relative; padding: var(--space-section) var(--gutter); display: grid; gap: var(--s6); }

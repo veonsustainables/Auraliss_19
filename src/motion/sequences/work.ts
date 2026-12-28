@@ -1,5 +1,5 @@
 /** Services and Auraflow. Automation as a Service has its own file. */
-import { all, along, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
+import { all, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
 
 /** Three layers lift off each other. Then a signal passes down through them, and each one lights up. */
 export function layers(el: HTMLElement) {
@@ -23,17 +23,14 @@ export function layers(el: HTMLElement) {
 }
 
 export function throughput(el: HTMLElement) {
-  const line = el.querySelector<SVGPathElement>('[data-line]')!, base = el.querySelector<SVGPathElement>('[data-base]')!, mark = el.querySelector<SVGPathElement>('[data-mark]')!, head = el.querySelector<HTMLElement>('.head')!, svg = el.querySelector('svg')!, tags = all(el, '.tag');
+  const bars = all<SVGRectElement>(el, '[data-bar]'), base = el.querySelector<SVGPathElement>('[data-base]')!, mark = el.querySelector<SVGPathElement>('[data-mark]')!, svg = el.querySelector('svg')!, tags = all(el, '.tag');
+  atEnd(() => bars.forEach((b) => { b.style.transform = ''; }));
   scrub(svg, (p) => {
-    const k = part(p, 0.12, 1);
     trace(base, settle(part(p, 0, 0.35)));
-    trace(line, k);
-    trace(mark, settle(part(k, 0.48, 0.62)));
+    bars.forEach((b, i) => { const k = settle(part(p, 0.1 + (i / bars.length) * 0.72, 0.28 + (i / bars.length) * 0.72)); b.style.transform = k >= 1 ? '' : `scaleY(${k.toFixed(3)})`; });
+    trace(mark, settle(part(p, 0.46, 0.6)));
     show(tags[0]!, part(p, 0.1, 0.2));
-    show(tags[1]!, part(k, 0.5, 0.6));
-    const at = along(line, k);
-    head.style.transform = `translate(${(at.x / 1000) * svg.clientWidth}px, ${(at.y / 360) * svg.clientHeight}px)`;
-    head.style.opacity = k > 0.005 && k < 0.999 ? '1' : '0';
+    show(tags[1]!, part(p, 0.48, 0.58));
   }, { from: 'top 80%', to: 'center 42%' });
 }
 

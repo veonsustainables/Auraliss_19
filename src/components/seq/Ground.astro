@@ -24,7 +24,7 @@ const all = [...services, ...products];
 </section>
 
 <style>
-  .ground { height: 330svh; overflow-x: clip; }
+  .ground { overflow-x: clip; }
   .seq__hold { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
   .words { display: grid; gap: var(--s4); }
   .words h2 { max-width: 11ch; }
@@ -47,7 +47,6 @@ const all = [...services, ...products];
   .side--a { left: 100%; top: 0; width: var(--h); height: 100%; transform-origin: 0 50%; transform: rotateY(-90deg) scaleX(var(--up)); background: linear-gradient(90deg, var(--black), rgb(20 102 93)); }
   .side--b { left: 0; top: 100%; width: 100%; height: var(--h); transform-origin: 50% 0; transform: rotateX(90deg) scaleY(var(--up)); background: linear-gradient(var(--black), rgb(11 57 53)); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .ground { height: 230svh; }
     .seq__hold { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s3); padding-bottom: 4svh; }
     .view { order: -1; --t: min(17vw, 9.5svh); }
     .words { gap: var(--s2); } .words h2 { max-width: none; }

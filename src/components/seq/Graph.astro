@@ -13,7 +13,7 @@ const at = (i: number) => (i < 0 ? { x: hubs[-1 - i]![0]!, y: hubs[-1 - i]![1]! 
 
 <section class="band graph" data-scene="silk" data-air='{"auraX":-0.3,"power":0.3}' data-seq="graph">
   <h2 data-reveal>{title}</h2>
-  <svg class="plot" viewBox="0 0 1000 440" aria-hidden="true">
+  <svg class="plot" viewBox="0 30 1000 370" aria-hidden="true">
     {links.map(([a, b]) => <path class:list={['trace', 'trace--soft', { far: (a >= 0 && nodes[a]!.far) || (b >= 0 && nodes[b]!.far) }]} data-link={`${a},${b}`} d={`M${at(a).x} ${at(a).y}L${at(b).x} ${at(b).y}`}></path>)}
     {nodes.map((n) => <circle class:list={['dot', { far: n.far }]} data-node={`${n.h},${n.a.toFixed(3)},${n.r.toFixed(1)}`} cx={n.x} cy={n.y} r={n.s}></circle>)}
     {hubs.map(([x, y]) => <g class="hub"><circle cx={x} cy={y} r="17"></circle><circle class="core" cx={x} cy={y} r="6"></circle></g>)}
@@ -22,10 +22,10 @@ const at = (i: number) => (i < 0 ? { x: hubs[-1 - i]![0]!, y: hubs[-1 - i]![1]! 
 </section>
 
 <style>
-  .graph { align-content: center; min-height: 100svh; }
+  .graph { gap: var(--s5); padding-bottom: calc(var(--space-section) * 0.7); }
   svg { max-height: 56svh; }
   .dot { fill: var(--turquoise-50); }
   .hub circle { fill: none; stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .hub .core { fill: var(--white); stroke: none; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .graph { min-height: 0; overflow-x: clip; } svg { width: 128%; margin-left: -14%; } .far { display: none; } .dot { r: 7px; } .hub circle { r: 24px; } .hub .core { r: 10px; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .graph { overflow-x: clip; } svg { width: 128%; margin-left: -14%; } .far { display: none; } .dot { r: 7px; } .hub circle { r: 24px; } .hub .core { r: 10px; } }
 </style>

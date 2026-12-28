@@ -10,7 +10,7 @@ import { guardian } from '../../data/products';
 ---
 
 <Base title={pages.guardian.title} description={pages.guardian.summary} page="guardian" draft="src/data/pages.ts and src/data/products.ts">
-  <section class="shot shot--short crossing" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
+  <section class="shot shot--close" data-scene="hall" data-air='{"auraX":0.4,"auraY":0.42}'>
     <div class="shot__view"><div class="shot__hold" data-hold><Bridge /></div></div>
     <div class="shot__text" data-steps>
       <div data-cue="{}">
@@ -31,6 +31,4 @@ import { guardian } from '../../data/products';
 </Base>
 
 <style>
-  .crossing { --gap: 64svh; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .crossing { --gap: 54svh; } }
 </style>

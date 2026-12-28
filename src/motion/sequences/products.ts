@@ -58,22 +58,22 @@ export function spectrum(el: HTMLElement) {
 /* ---------- Eidos ---------- */
 
 export function detect(el: HTMLElement) {
-  const scene = el.querySelector<HTMLElement>('.scene')!, boxes = all(el, '.boxes li'), finder = el.querySelector<HTMLElement>('.finder')!, count = el.querySelector<HTMLElement>('[data-count]')!, counter = count.parentElement!, words = captions(el), rest = boxes.map((b) => b.style.cssText), n = boxes.length, small = onPhone(), pad = small ? 4 : 10;
+  const scene = el.querySelector<HTMLElement>('.scene')!, goods = el.querySelector<HTMLElement>('.goods')!, boxes = all(el, '.boxes li'), finder = el.querySelector<HTMLElement>('.finder')!, count = el.querySelector<HTMLElement>('[data-count]')!, counter = count.parentElement!, words = captions(el), rest = boxes.map((b) => b.style.cssText), n = boxes.length, small = onPhone(), pad = small ? 4 : 10;
   let p = 0, found = -1;
   atEnd(() => { boxes.forEach((b, i) => { b.style.cssText = rest[i]!; b.dataset.on = ''; }); finder.style.cssText = ''; counter.style.opacity = ''; count.textContent = String(n); });
   sweep('goods', 2.8, 0.5);
   /** From the first thing to the last, with a stop at each. The first and the last part belong to the words. */
   const place = () => {
-    const home = scene.getBoundingClientRect(), k = part(p, 0.16, 0.8) * n, i = Math.min(n - 1, Math.floor(k)), f = k >= n ? 1 : k - i;
-    // The stage says where the things are on the screen. That is only true while the scene is on it, not after a jump to the end of the page.
-    if (!seen[i] || home.bottom <= 0 || home.top >= innerHeight) return;
+    const home = scene.getBoundingClientRect(), room = goods.getBoundingClientRect(), k = part(p, 0.2, 0.84) * n, i = Math.min(n - 1, Math.floor(k)), f = k >= n ? 1 : k - i;
+    // The stage says where the things are on the screen. That is only true while they are on it. Afterwards the boxes stay where they were and leave with the scene.
+    if (!seen[i] || room.bottom <= 0 || room.top >= innerHeight) return;
     const wide = { x: home.left + home.width * 0.05, y: home.top + home.height * 0.42, w: home.width * 0.72, h: home.height * 0.5 }, roomy = (b: typeof wide) => ({ x: b.x - b.w * 0.22 - pad * 2, y: b.y - b.h * 0.2 - pad * 2, w: b.w * 1.44 + pad * 4, h: b.h * 1.4 + pad * 4 });
     const from = i ? roomy(seen[i - 1]!) : wide, to = roomy(seen[i]!), go = soft(part(f, 0, 0.6)), m = (a: number, b: number) => mix(a, b, go);
     // At the end the frame opens to the whole scene and lets go.
-    const out = soft(part(p, 0.8, 0.88)), set = (s: HTMLElement, x: number, y: number, w: number, h: number) => { s.style.transform = `translate(${(x - home.left).toFixed(1)}px, ${(y - home.top).toFixed(1)}px)`; s.style.width = `${w.toFixed(1)}px`; s.style.height = `${h.toFixed(1)}px`; };
+    const out = soft(part(p, 0.84, 0.92)), set = (s: HTMLElement, x: number, y: number, w: number, h: number) => { s.style.transform = `translate(${(x - home.left).toFixed(1)}px, ${(y - home.top).toFixed(1)}px)`; s.style.width = `${w.toFixed(1)}px`; s.style.height = `${h.toFixed(1)}px`; };
     const x = m(from.x, to.x), y = m(from.y, to.y), w = m(from.w, to.w), h = m(from.h, to.h);
     set(finder, mix(x, wide.x, out), mix(y, wide.y, out), mix(w, wide.w, out), mix(h, wide.h, out));
-    finder.style.opacity = (soft(part(p, 0.12, 0.18)) * (1 - out)).toFixed(3);
+    finder.style.opacity = (soft(part(p, 0.16, 0.22)) * (1 - out)).toFixed(3);
     boxes.forEach((b, j) => {
       const on = j < i || (j === i && f > 0.6) || k >= n, s = seen[j]!;
       b.toggleAttribute('data-on', on);
@@ -83,14 +83,14 @@ export function detect(el: HTMLElement) {
       set(b, s.x - g, s.y - q, s.w + g * 2, s.h + q * 2);
       b.style.opacity = Math.min(1, c * 1.6).toFixed(2);
     });
-    const now = Math.min(n, i + (f > 0.6 ? 1 : 0)) * (p > 0.15 ? 1 : 0);
+    const now = Math.min(n, i + (f > 0.6 ? 1 : 0)) * (p > 0.19 ? 1 : 0);
     if (now !== found) { found = now; count.textContent = String(now); direct('goods', { step: now }); }
   };
   boxes.forEach((b) => { b.style.left = '0'; b.style.top = '0'; });
   scrub(el, (v) => {
     p = v;
-    words(p < 0.13 ? 0 : p < 0.82 ? 1 : 2);
-    counter.style.opacity = soft(part(p, 0.13, 0.18)).toFixed(3);
+    words(p < 0.17 ? 0 : p < 0.84 ? 1 : 2);
+    counter.style.opacity = soft(part(p, 0.17, 0.22)).toFixed(3);
     direct('goods', { yaw: mix(-13, 11, soft(p)) });
     place();
   });
@@ -164,7 +164,7 @@ export function flow(el: HTMLElement) {
   scrub(el, (v) => {
     p = v;
     const built = soft(part(p, 0.2, 0.6));
-    words(p < 0.13 ? 0 : p < 0.68 ? 1 : 2);
+    words(p < 0.17 ? 0 : p < 0.66 ? 1 : 2);
     lines.forEach((l, i) => { trace(l, soft(part(p, 0.12 + i * 0.025, 0.24 + i * 0.025))); l.style.opacity = p < 0.12 ? '0' : mix(0.85, 0.35, soft(part(p, 0.62, 0.72))).toFixed(2); });
     direct('twin', { scan: built, yaw: mix(-44, -24, soft(p)) });
     direct('motor', { yaw: mix(-44, -24, soft(p)) });

@@ -28,7 +28,7 @@ const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 1
 </section>
 
 <style>
-  .alert { height: 320svh; overflow-x: clip; }
+  .alert { overflow-x: clip; }
   .seq__hold { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--s6); }
   .left { display: grid; gap: var(--s4); }
   .words { display: grid; gap: var(--s3); }
@@ -51,7 +51,6 @@ const line = 'M0 190C60 182 90 204 140 188S230 196 280 176S360 184 410 160S500 1
   .toast { opacity: 0; position: absolute; z-index: 2; left: 5%; right: 5%; top: 7%; display: flex; align-items: center; gap: 0.6em; padding: 0.9em 1em; border-radius: 0.3em 1em 0.3em 1em; background: var(--white); color: var(--black); font-size: 6.4cqw; line-height: 1.2; font-weight: var(--weight-strong); box-shadow: 0 1em 2.5em rgb(0 0 0 / 0.6); }
   .toast b { flex: none; width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--turquoise); box-shadow: 0 0 0 0.25em rgb(44 221 203 / 0.35); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .alert { height: 260svh; }
     .seq__hold { grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: space-between; }
     .right { order: -1; height: 33svh; }
     .call { width: 15.5svh; }

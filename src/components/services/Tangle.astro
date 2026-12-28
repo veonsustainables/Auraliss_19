@@ -22,7 +22,6 @@ const t = electrical.tangle, list = Array.from({ length: WIRES }, (_, i) => i);
 </section>
 
 <style>
-  .tangle { height: 330svh; }
   .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 5svh); gap: 4svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s3) var(--s5); }
   .head .lead { max-width: 26rem; }
@@ -39,7 +38,6 @@ const t = electrical.tangle, list = Array.from({ length: WIRES }, (_, i) => i);
   .state span { grid-area: 1 / 1; }
   [data-before] { opacity: 0; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .tangle { height: 270svh; }
     .loom { height: 36svh; }
     li { width: 2rem; }
     .trace { stroke-width: 3; }

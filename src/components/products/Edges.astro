@@ -28,7 +28,7 @@ const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) 
 </section>
 
 <style>
-  .edges { height: 280svh; overflow-x: clip; }
+  .edges { overflow-x: clip; }
   .seq__hold { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
   .words { display: grid; gap: var(--s4); max-width: 32rem; padding-bottom: 16svh; }
   .picture { position: relative; justify-self: center; height: 72svh; aspect-ratio: 600 / 520; max-width: 100%; }
@@ -36,5 +36,5 @@ const set = strokes.map(([x0, y0, x1, y1]) => ({ x: (x0 + x1) / 2, y: (y0 + y1) 
   .trace { stroke-width: 2.25; }
   .lock { fill: rgb(44 221 203 / 0.05); stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .name { position: absolute; left: 23.4%; bottom: calc(93.9% + 1px); padding: 0.15em 0.7em; border-radius: 0.15rem 0.6rem 0 0; background: var(--turquoise); color: var(--black); font-weight: var(--weight-strong); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .edges { height: 220svh; } .seq__hold { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: calc(var(--header-h) + 4svh); } .words { padding: 0; gap: var(--s3); } .picture { height: 40svh; margin-top: 4svh; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .seq__hold { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: calc(var(--header-h) + 4svh); } .words { padding: 0; gap: var(--s3); } .picture { height: 40svh; margin-top: 4svh; } }
 </style>

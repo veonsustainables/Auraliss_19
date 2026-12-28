@@ -5,15 +5,16 @@
  *   npm run build && node qa/header.mjs              mouse and keyboard, 1440 x 900
  *   node qa/header.mjs dist touch                    a tablet, 1180 x 820
  *   node qa/header.mjs dist phone                    a phone, 390 x 844
+ * Names after that limit the pages: node qa/header.mjs dist touch blog/ agents
  */
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pagesOf, serve } from './serve.mjs';
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
-const [, , root = 'dist', kind = 'mouse'] = process.argv, [width, height] = { mouse: [1440, 900], touch: [1180, 820], phone: [390, 844] }[kind], NEED = { Services: 3, Products: 6 };
+const [, , root = 'dist', kind = 'mouse', ...only] = process.argv, [width, height] = { mouse: [1440, 900], touch: [1180, 820], phone: [390, 844] }[kind], NEED = { Services: 3, Products: 6 };
 const server = await serve(root), browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
-const queue = pagesOf(root), pages = queue.length, failed = [];
+const queue = pagesOf(root).filter((p) => !only.length || only.some((o) => p.includes(o))), pages = queue.length, failed = [];
 let checks = 0;
 const say = (ok, text) => { checks++; if (!ok) failed.push(text); };
 
@@ -56,9 +57,9 @@ async function check(page, path) {
       if (kind === 'touch') {
         await page.touchscreen.tap(at.x, at.y);
         await open('tap');
-        say(new URL(page.url()).pathname.replace(/\/$/, '') === path.replace(/\/$/, ''), `${path} ${name}: the first tap left the page`);
-        // Somewhere on the page that is not a link.
-        const free = await page.evaluate(() => { for (let y = 720; y > 300; y -= 30) for (const x of [590, 300, 900, 40, 1150]) if (!document.elementFromPoint(x, y)?.closest('a, button, input, textarea, [data-header]')) return { x, y }; });
+        say(new URL(page.url()).pathname.replace(/\/$/, '') === path.replace(/\/$/, ''), `${path} ${name}: the first tap on ${label} went to ${page.url()}`);
+        // Somewhere on the page with no link near it: a browser gives a tap to the nearest link.
+        const free = await page.evaluate(() => { const plain = (x, y) => !document.elementFromPoint(x, y)?.closest('a, button, input, textarea, [data-header]'); for (let y = 720; y > 300; y -= 30) for (const x of [590, 300, 900, 40, 1140]) if ([0, -32, 32].every((dx) => [0, -32, 32].every((dy) => plain(x + dx, y + dy)))) return { x, y }; });
         await page.touchscreen.tap(free.x, free.y);
         await shut('by a tap beside it');
         continue;

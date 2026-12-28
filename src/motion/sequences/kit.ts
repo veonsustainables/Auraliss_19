@@ -23,8 +23,11 @@ export function finish() { finals.forEach((f) => f()); finals.clear(); }
 export const atEnd = (f: () => void) => { finals.add(f); };
 
 interface Way { from?: string; to?: string; trigger?: Element }
-/** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. */
-export function scrub(el: Element, draw: (p: number) => void, { from = 'top top', to = 'bottom bottom', trigger = el }: Way = {}) {
+/**
+ * Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops.
+ * A picture that holds still (`.seq`) begins to move while it comes in, so that no part of its way is empty. At the top of a page it begins with the page.
+ */
+export function scrub(el: Element, draw: (p: number) => void, { from = el.matches('.seq:not(:first-child)') ? 'top 55%' : 'top top', to = 'bottom bottom', trigger = el }: Way = {}) {
   const state = { p: 0 };
   draw(0);
   gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: to, scrub: true, invalidateOnRefresh: true } });

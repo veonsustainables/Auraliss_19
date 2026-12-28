@@ -1,8 +1,6 @@
 /** Products, Ayam, Zyren and Agents. */
-import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { direct } from '../../stage/score';
-import { time } from '../tokens';
 import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, together, trace } from './kit';
 
 /** Every line is said, and runs across to the other one. All of it keeps step with the two who speak. */
@@ -28,15 +26,17 @@ export function orbits(el: HTMLElement) {
   let p = 0, unit = 80, turn = 0;
   const measure = () => { unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); };
   const draw = () => {
-    const near = soft(part(p, 0.18, 0.82));
+    const near = soft(part(p, 0.18, 0.82)), away = mix(sky.clientWidth / unit / 3.4, 1.15, near) * unit;
     for (const q of systems) {
-      q.s.style.transform = `translateX(${(q.way * mix(sky.clientWidth / unit / 3.4, 1.15, near) * unit).toFixed(1)}px)`;
+      q.s.style.transform = `translateX(${(q.way * away).toFixed(1)}px)`;
       q.core.style.opacity = String(soft(part(p, 0, 0.12)));
       q.rings.forEach((r, i) => { const k = settle(part(p, 0.02 + i * 0.05, 0.3 + i * 0.05)); r.style.opacity = String(k); r.style.transform = `scale(${mix(0.4, 1, k).toFixed(3)})`; });
+      // A word goes behind a name: it is gone while it passes, so that nothing lies on the name.
       q.words.forEach((w, i) => {
         const r = unit * (1.45 + i * 0.88), a = turn * q.way * (1.15 - i * 0.26) + i * 2.3 + (q.way > 0 ? 0.6 : 3.4) + p * 3.2 * q.way, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.55, t = q.way * 0.279;
-        w.style.transform = `translate(${(x * Math.cos(t) - y * Math.sin(t)).toFixed(1)}px, ${(x * Math.sin(t) + y * Math.cos(t)).toFixed(1)}px) scale(${(0.94 + 0.1 * Math.sin(a)).toFixed(3)})`;
-        w.style.opacity = String(settle(part(p, 0.1 + i * 0.05, 0.36 + i * 0.05)) * (0.72 + 0.28 * Math.sin(a)));
+        const px = x * Math.cos(t) - y * Math.sin(t), py = x * Math.sin(t) + y * Math.cos(t), other = Math.max(Math.abs(px + q.way * 2 * away) / 70, Math.abs(py) / 34), clear = soft(part(Math.min(other, Math.max(Math.abs(px) / 70, Math.abs(py) / 34)), 0.85, 1.2));
+        w.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${(0.94 + 0.1 * Math.sin(a)).toFixed(3)})`;
+        w.style.opacity = String(settle(part(p, 0.1 + i * 0.05, 0.36 + i * 0.05)) * (0.72 + 0.28 * Math.sin(a)) * clear);
       });
     }
   };
@@ -80,29 +80,16 @@ export function tree(el: HTMLElement) {
 
 /** The wheel follows the scroll only a little. At each third it jumps to the next role and springs into place. */
 export function dial(el: HTMLElement) {
-  const wheel = el.querySelector<SVGGElement>('.wheel')!, bolt = el.querySelector<SVGPathElement>('.bolt')!, rows = all(el, 'li'), names = all(el, '.centre span'), parts = all<SVGElement>(el, '.segment'), turn = { a: 60 };
-  let now = -1;
-  const draw = () => { wheel.style.transform = `rotate(${turn.a.toFixed(2)}deg)`; };
-  atEnd(() => { gsap.killTweensOf([turn, bolt]); turn.a = -240; draw(); bolt.style.transform = ''; [rows, names, parts].forEach((l) => l.forEach((n, i) => n.toggleAttribute(l === parts ? 'data-on' : 'data-active', i === 2))); });
-  draw();
-  ScrollTrigger.create({
-    trigger: el, start: 'top 12%', end: 'bottom bottom',
-    onUpdate: (s) => {
-      const i = Math.min(2, Math.floor(s.progress * 3.05));
-      if (i === now) return;
-      now = i;
-      gsap.timeline({ overwrite: true })
-        .to(bolt, { y: -16, duration: time.react, ease: 'power2.out' }, 0)
-        .to(turn, { a: -120 * i, duration: onPhone() ? 0.8 : 1.15, ease: 'back.out(1.5)', onUpdate: draw, overwrite: true }, 0.06)
-        .to(bolt, { y: 0, duration: 0.28, ease: 'back.out(3)' }, 0.72)
-        .add(() => parts.forEach((n, k) => n.toggleAttribute('data-on', k === now)), 0.72);
-      parts.forEach((n) => n.removeAttribute('data-on'));
-      rows.forEach((n, k) => n.toggleAttribute('data-active', k === i));
-      names.forEach((n, k) => n.toggleAttribute('data-active', k === i));
-    },
+  const wheel = el.querySelector<SVGGElement>('.wheel')!, bolt = el.querySelector<SVGPathElement>('.bolt')!, rows = all(el, 'li'), names = all(el, '.centre span'), parts = all<SVGElement>(el, '.segment');
+  const mark = (list: Element[], name: string, i: number) => list.forEach((n, k) => n.toggleAttribute(name, k === i));
+  atEnd(() => { wheel.style.transform = 'rotate(-240deg)'; bolt.style.transform = ''; mark(rows, 'data-active', 2); mark(names, 'data-active', 2); mark(parts, 'data-on', 2); });
+  scrub(el, (p) => {
+    // Three turns, each a little too far before it rests. The bolt is up while the wheel turns, and falls in when it stands.
+    const turns = [0.1, 0.42, 0.7].map((a) => part(p, a, a + 0.17)), swing = (k: number) => soft(k) + Math.sin(Math.PI * k) * 0.09 * k, i = turns.filter((k) => k >= 0.5).length - 1, moving = turns.find((k) => k > 0 && k < 1);
+    wheel.style.transform = `rotate(${(60 - 60 * swing(turns[0]!) - 120 * (swing(turns[1]!) + swing(turns[2]!))).toFixed(2)}deg)`;
+    bolt.style.transform = moving === undefined ? '' : `translateY(${(-16 * Math.min(1, moving * 6, (1 - moving) * 6)).toFixed(1)}px)`;
+    mark(rows, 'data-active', i); mark(names, 'data-active', i); mark(parts, 'data-on', moving === undefined ? i : -1);
   });
-  [rows, names].forEach((l) => l.forEach((n) => n.removeAttribute('data-active')));
-  parts.forEach((n) => n.removeAttribute('data-on'));
 }
 
 export function gates(el: HTMLElement) {

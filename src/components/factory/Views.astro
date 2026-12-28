@@ -17,7 +17,7 @@ import { dashboards as d } from '../../data/factory';
 </section>
 
 <style>
-  .views { height: 360svh; overflow-x: clip; }
+  .views { overflow-x: clip; }
   .seq__hold { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); align-items: center; }
   .words { display: grid; gap: var(--s4); }
   ol { display: grid; gap: var(--s3); }
@@ -30,7 +30,6 @@ import { dashboards as d } from '../../data/factory';
   .web { width: 90%; }
   .app { position: absolute !important; right: 0; bottom: -4%; width: 23%; transform: translateZ(5rem); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .views { height: 280svh; }
     .seq__hold { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .space { order: -1; }
     .words { gap: var(--s3); }

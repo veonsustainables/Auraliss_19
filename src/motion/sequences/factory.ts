@@ -129,7 +129,7 @@ export function signatures(el: HTMLElement) {
     const n = Math.round((r.kind === 'vibration' ? 300 : 130) * (small ? 0.6 : 1));
     r.line.setAttribute('d', plot(r.kind, clock * 1.1, { n, span: r.span, upto: Math.max(0.01, r.seen), grow: 0.25 + 0.75 * r.on }));
   });
-  scrub(el, (v) => { p = v; shape(); });
+  scrub(el, (v) => { p = v; shape(); }, { from: 'top 30%' });
   alive(el, (_t, dt) => { clock += dt; draw(); });
 }
 
@@ -147,7 +147,7 @@ export function views(el: HTMLElement) {
     phone.style.transform = `translateZ(${small ? 2.5 : 6}rem) translateY(${(Math.sin(p * Math.PI) * -3).toFixed(2)}%) rotateY(${(k * -7 * turn).toFixed(2)}deg)`;
     const i = Math.min(3, Math.floor(p * 4.02));
     if (i !== now) choose(i);
-  });
+  }, { from: 'top 30%' });
   alive(el, (_t, dt) => breathe(dt));
 }
 
@@ -156,17 +156,10 @@ export function views(el: HTMLElement) {
 export function alert(el: HTMLElement) {
   const line = el.querySelector<SVGPathElement>('[data-reading]')!, over = el.querySelector<SVGPathElement>('[data-over]')!, hit = el.querySelector<HTMLElement>('.hit')!, rings = all(el, '.ping'), toast = el.querySelector<HTMLElement>('.toast')!, marker = el.querySelector<HTMLElement>('.marker')!, options = all(el, '.choice li'), chosen = options.findIndex((o) => o.hasAttribute('data-chosen')), breathe = live(el), phone = el.querySelector('.app')!;
   let p = 0, decided = -2;
-  const place = { x: 0 }, settleOn = (i: number) => {
-    if (i === decided) return;
-    decided = i;
-    // Heavy, without a bounce.
-    gsap.to(place, { x: Math.max(0, i), duration: time.reveal, ease: 'power3.inOut', overwrite: true, onUpdate: () => { marker.style.left = `${(place.x / options.length) * 100}%`; } });
-    gsap.to(marker, { opacity: i < 0 ? 0 : 1, duration: time.ui, overwrite: 'auto' });
-    options.forEach((o, k) => o.toggleAttribute('data-chosen', k === i));
-  };
+  const settleOn = (i: number) => { if (i === decided) return; decided = i; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === i)); };
   let shown = 0;
   view(phone, 0);
-  atEnd(() => { gsap.killTweensOf([place, marker]); marker.style.cssText = ''; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === chosen)); [hit, toast, ...rings].forEach((e) => { e.style.opacity = ''; e.style.transform = ''; }); view(phone, 3); });
+  atEnd(() => { marker.style.cssText = ''; options.forEach((o, k) => o.toggleAttribute('data-chosen', k === chosen)); [hit, toast, ...rings].forEach((e) => { e.style.opacity = ''; e.style.transform = ''; }); view(phone, 3); });
   scrub(el, (v) => {
     p = v;
     const k = part(p, 0.04, 0.46), after = part(p, 0.375, 0.46);
@@ -180,8 +173,11 @@ export function alert(el: HTMLElement) {
     // The message first, then the view behind it.
     const behind = p > 0.6 ? 3 : 0;
     if (behind !== shown) view(phone, (shown = behind));
-    const choice = p < 0.6 ? -1 : p < 0.7 ? 0 : p < 0.8 ? 2 : chosen;
+    const choice = p < 0.62 ? -1 : p < 0.72 ? 0 : p < 0.835 ? 2 : chosen;
     settleOn(choice);
+    // The marker is heavy: it leaves one option slowly and comes to rest on the next.
+    marker.style.left = `${(mix(mix(0, 2, soft(part(p, 0.68, 0.76))), chosen, soft(part(p, 0.79, 0.88))) / options.length) * 100}%`;
+    marker.style.opacity = soft(part(p, 0.6, 0.64)).toFixed(2);
   });
   alive(el, (t, dt) => {
     breathe(dt);
@@ -204,9 +200,8 @@ export function motif(el: HTMLElement) {
     hand.style.transform = h >= 1 ? '' : `translateX(${((1 - h) * 12).toFixed(1)}%)`;
   };
   atEnd(() => { state.k = 1; draw(); bits.forEach((b, i) => { b.setAttribute('transform', home[i]!); b.removeAttribute('opacity'); }); all<SVGElement>(el, '.r-ring').forEach((r) => { r.style.transform = ''; r.style.opacity = ''; }); });
-  draw();
-  const tl = gsap.timeline({ paused: true }).to(state, { k: 1, duration: onPhone() ? 2.4 : 3.6, ease: 'power1.inOut', onUpdate: draw });
-  ScrollTrigger.create({ trigger: el, start: 'top 68%', once: true, onEnter: () => tl.play() });
+  // It builds up while it comes in, and is complete when it stands in the middle.
+  scrub(el, (p) => { state.k = p; draw(); }, { from: 'top 85%', to: 'center 52%' });
   const rings = all<SVGElement>(el, '.r-ring');
   alive(el, (t, dt) => {
     packets(stream, bits, t, part(state.k, 0.9, 1));

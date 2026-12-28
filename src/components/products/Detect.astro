@@ -30,7 +30,6 @@ const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8,
 </section>
 
 <style>
-  .detect { height: 480svh; }
   .seq__hold { align-content: space-between; grid-template-rows: minmax(0, 1fr) auto; padding-top: calc(var(--header-h) + 3svh); padding-bottom: 3svh; }
   .captions { max-width: 38rem; align-self: start; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
@@ -53,10 +52,9 @@ const still = [[1, 35.4, 20, 56.9], [23.2, 58.5, 20.7, 36.1], [26.2, 43.7, 13.8,
   @keyframes scan { from { background-position: 0 100%; } to { background-position: 0 0; } }
   .seq__note { align-self: end; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .detect { height: 380svh; }
     .goods { width: 100%; bottom: 20svh; height: 34svh; }
-    .seq__note { max-width: 62%; }
-    .count { top: auto; bottom: 7svh; right: auto; left: 0; }
+    .seq__note { max-width: none; }
+    .count { top: auto; bottom: 7.5svh; right: auto; left: 0; }
     li span { font-size: 0.75rem; padding: 0.1em 0.45em; }
     .finder { background-size: 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem, 0.9rem 2px, 2px 0.9rem; }
     .captions .lead { font-size: var(--size-body); }

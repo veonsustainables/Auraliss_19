@@ -114,6 +114,11 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 .shot--short [data-steps] > * { min-height: var(--gap); padding: 0; gap: var(--s3); }
 .shot--short .step :is(h2, h3) { font-size: min(var(--size-title), 5.8svh); max-width: 15ch; }
 .shot--short .step .lead { font-size: min(var(--size-lead), 2.6svh); max-width: 27rem; }
+/* Without a character, the picture stays and the words walk past it, close enough together that the screen is never without them. */
+.shot--close { --gap: 70svh; }
+.shot--close [data-steps] { padding: calc(50svh - var(--gap) / 2) 0; }
+.shot--close [data-steps] > * { min-height: var(--gap); padding: 0; }
+.shot--close [data-steps] > :where(:first-child) { min-height: 100svh; margin: calc(var(--gap) / 2 - 50svh) 0; }
 /* The words before the picture. The picture comes up beside them and holds once they have passed. */
 .shot--intro { --gap: 60svh; }
 .shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: var(--s4); padding: var(--s7) 0; }
@@ -159,9 +164,11 @@ dl { margin: 0; }
   .shot__text > * { min-height: 100svh; align-content: end; padding: 0 0 var(--s6); gap: var(--s3); opacity: var(--rise, 1); }
   /* On phones the picture stands on a floor of its own, above the words. */
   .shot__hold { --stand: 53svh; }
-  .shot--short [data-steps] { padding: 0; }
-  .shot--short [data-steps] > * { min-height: var(--gap); padding: 0 0 var(--s5); }
-  .shot--short [data-steps] > :first-child { min-height: 100svh; }
+  .shot--short { --gap: 42svh; }
+  .shot--close { --gap: 48svh; }
+  :is(.shot--short, .shot--close) [data-steps] { padding: 0; }
+  :is(.shot--short, .shot--close) [data-steps] > * { min-height: var(--gap); padding: 0 0 var(--s5); margin: 0; }
+  :is(.shot--short, .shot--close) [data-steps] > :where(:first-child) { min-height: 100svh; }
   .shot--intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .shot--intro .shot__intro, .shot--intro.shot--left .shot__intro { grid-column: 1; min-height: 0; padding: var(--space-section) 0 0; }
   .shot--intro .shot__view, .shot--intro .shot__text, .shot--left.shot--intro .shot__view, .shot--left.shot--intro .shot__text { position: relative; grid-area: 2 / 1; margin: 0; }

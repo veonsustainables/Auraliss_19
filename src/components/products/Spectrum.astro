@@ -22,7 +22,6 @@ const s = nimolink.spectrum;
 </section>
 
 <style>
-  .spectrum { height: 300svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
   .head .lead { max-width: 30rem; }
   .scope { position: relative; height: 46svh; }
@@ -31,5 +30,5 @@ const s = nimolink.spectrum;
   .pane { position: absolute; left: 40%; top: -4%; bottom: -4%; width: 2.6%; border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; background: linear-gradient(100deg, rgb(44 221 203 / 0.1), rgb(44 221 203 / 0.5) 48%, rgb(255 255 255 / 0.85) 52%, rgb(44 221 203 / 0.16)); box-shadow: inset 0 0 0 1px var(--line-strong), 0 0 4rem rgb(44 221 203 / 0.45); transform: skewY(-6deg); }
   .odd-name { position: absolute; right: 0; top: 74.5%; padding: 0.35em 0.8em; border-radius: 0.2rem 0.8rem 0.2rem 0.8rem; background: var(--white); color: var(--black); font-weight: var(--weight-strong); }
   .seq__note { justify-self: end; }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .spectrum { height: 220svh; } .scope { height: 38svh; } .odd-name { font-size: var(--size-small); } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .scope { height: 38svh; } .odd-name { font-size: var(--size-small); } }
 </style>
