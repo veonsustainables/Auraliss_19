@@ -19,6 +19,8 @@ const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gp
 page.on('pageerror', (e) => errors.push(e.message));
 // No live reload while the pictures are taken.
 await page.addInitScript(() => { window.WebSocket = class extends EventTarget { constructor() { super(); this.readyState = 3; } send() {} close() {} }; });
+// An empty page of the site, so that nothing but the character is drawn.
+await page.route('**/qa-lab', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><body></body></html>' }));
 await page.goto(base + '/qa-lab');
 await page.addScriptTag({ type: 'module', url: '/qa/lab.ts' });
 await page.waitForFunction(() => window.lab);

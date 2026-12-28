@@ -6,6 +6,7 @@
  *   models    the characters are loaded where they appear, and nowhere else
  *   pins      no picture holds still for longer than one screen
  *   words     no words lie on other words, and every control can be reached
+ *   rows      in a section that fits the window, every row of a list is there when the section stands in the middle
  *   dead      while a picture holds still, something in it moves
  *
  *   npm run build && node qa/pages.mjs               both sizes
@@ -47,14 +48,15 @@ async function check({ path, size: [W, H] }) {
   let wide = 0;
   for (let y = 0; y <= most + H * 0.24; y += H * 0.25) {
     await go(Math.min(y, most));
-    const found = await page.evaluate(() => {
+    const look = () => page.evaluate(() => {
       const list = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
       const seen = (e) => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); o *= Number(c.opacity); if (c.visibility === 'hidden' || c.display === 'none' || o < 0.3) return 0; if (c.clipPath !== 'none' && c.clipPath.startsWith('inset(50%')) return 0; } return o; };
       for (let n = walk.nextNode(); n; n = walk.nextNode()) {
         const e = n.parentElement;
         if (!n.textContent.trim() || !e || e.closest('[data-header], script, style, noscript, svg, [data-reveal], .letters')) continue;
         range.selectNodeContents(n);
-        const r = range.getBoundingClientRect();
+        // Large letters have lines lower than their font box: only the line counts.
+        const box = range.getBoundingClientRect(), own = e.getBoundingClientRect(), r = getComputedStyle(e).display === 'inline' ? box : { left: box.left, right: box.right, width: box.width, top: Math.max(box.top, own.top), bottom: Math.min(box.bottom, own.bottom), height: Math.min(box.bottom, own.bottom) - Math.max(box.top, own.top) };
         if (r.width < 2 || r.height < 2 || r.bottom < 70 || r.top > innerHeight || !seen(e)) continue;
         list.push({ e, r, s: e.closest('section, footer, article'), t: n.textContent.trim().slice(0, 28) });
       }
@@ -71,11 +73,23 @@ async function check({ path, size: [W, H] }) {
       }
       return { over, wide: document.documentElement.scrollWidth - innerWidth };
     });
+    let found = await look();
+    // Short fades between two texts are allowed. What still lies there after a moment is not.
+    if (found.over.length) { await page.waitForTimeout(900); found = await look(); }
     wide = Math.max(wide, found.wide);
     for (const o of found.over) bad.add(o);
   }
   say('width', wide <= 0, `${name} is ${wide} too wide`);
   say('words', !bad.size, `${name}: ${[...bad].slice(0, 5).join('; ')}`);
+
+  // Lists: finished when their section is centred.
+  const lists = await page.evaluate(() => [...document.querySelectorAll('section:has(.rows)')].filter((s) => s.offsetHeight <= innerHeight * 1.25).map((s) => { const r = s.getBoundingClientRect(); return { y: r.top + scrollY + r.height / 2 - innerHeight / 2, n: [...document.querySelectorAll('section')].indexOf(s) }; }));
+  for (const { y, n } of lists) {
+    await go(Math.min(most, Math.max(0, Math.ceil(y))));
+    await page.waitForTimeout(600);
+    const faint = await page.evaluate((n) => [...document.querySelectorAll('section')[n].querySelectorAll('.rows > *')].filter((e) => !e.hasAttribute('data-rise') && !e.closest('[data-rise]') && Number(getComputedStyle(e).opacity) < 0.98).map((e) => e.textContent.trim().slice(0, 24)), n);
+    say('rows', !faint.length, `${name}: not finished when centred: ${faint.join('; ')}`);
+  }
 
   for (const pin of pins) {
     say('pins', pin.long <= H * 1.01, `${name} ${pin.name} holds for ${(pin.long / H).toFixed(2)} screens`);

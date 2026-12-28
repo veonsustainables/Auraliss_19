@@ -38,6 +38,6 @@ const vars = Object.entries({ '--l': left, '--r': right, '--sl': smallLeft, '--s
     .mark.figure { left: var(--sl, auto); right: var(--sr, auto); }
     .mark.figure:not(.figure--held) { position: relative; inset: auto; order: 9; justify-self: center; align-self: end; margin: 0 auto; }
   }
-  /* Without motion the still picture stands in the flow of the page. */
-  :is(html[data-motion='reduce'], html:not(.js)) .mark.figure--held { position: relative; inset: auto; margin: 0 auto; }
+  /* Without motion the still picture stands in the flow of the page. In a scene with `data-stay` it keeps its place. */
+  :is(html[data-motion='reduce'], html:not(.js)) :not([data-stay]) > .mark.figure--held { position: relative; inset: auto; margin: 0 auto; }
 </style>

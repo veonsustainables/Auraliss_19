@@ -1,3 +1,32 @@
+# The fix of 28 December 2026
+
+Compared with the tag `before-fix`. Colours, fonts, sound and the design of both characters are as they were. The light on the characters is new (an edge light and a shadow on the floor). Text sizes are the same with one exception: where several steps share one screen beside a character, their headings and texts are a little smaller on low windows, so that they fit.
+
+| Page | Difference |
+|---|---|
+| Every page | Products and Services open by hover, keyboard and tap. The menu, the links and the brand can be reached at every scroll position. Held pictures are one screen long at most, so the pages are shorter. |
+| Services (all four), Research, Blog, posts, Contact, page not found, Nimolink, Eidos, Guardian, Auraflow | No characters. Their models are not loaded. |
+| Home, Products, Ayam, Zyren, Agents | Three or four moments each, one size, one floor line, moved only by the scroll. |
+| Home | Zyren welcomes alone, Ayam looks after the machine, Zyren compares the twin, both wear sunglasses in the showcase. |
+| Products | All six products stay in view. |
+| Agents | The movement of the hand-off: points of light that become ticked-off tasks. The line about Guardian in the list, because the old one was a placeholder. |
+| Auraflow | "Until both move as one": two machines that come to overlap. |
+| Guardian | A real page with a picture of its own. All text is draft. New text on its cards on Home and Products. |
+| Services | "What a calmer week looks like" shows columns, not a jagged line. |
+| Icons of Nimolink and Automation, the unit on Automation, the cabinet, the layers | No zigzag lines. |
+| Still pictures | Ayam wears his hard hat in the picture for visitors without motion. |
+| Without motion | Pairs stand side by side on one floor line, and never on the first screen. |
+| Blog posts, window about 1024 wide | The list of contents no longer runs into the text. |
+
+Frames per second while scrolling, before / now. 60 is the most.
+
+| | Home | Products | Agents |
+|---|---|---|---|
+| Desktop | 56 / 60 | 56 / 60 | 59 / 60 |
+| Simulated phone with a quarter of this computer's speed | 44 / 48 | 56 / 58 | 57 / 52 |
+
+---
+
 # What looks different after this update
 
 Compared with the start of this folder (the site as published in v2.2), on every page, at 1440, 1024 and 390 pixels wide. `node qa/shoot.mjs after dist` takes the pictures and `node qa/compare.mjs before after` lists every changed text, place, size, font and colour.

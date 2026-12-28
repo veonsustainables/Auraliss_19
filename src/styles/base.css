@@ -175,7 +175,11 @@ dl { margin: 0; }
   .step { transition: none; }
   html.js:not([data-motion='reduce']) .shot__text > .step { opacity: var(--rise, 1); }
   html[data-motion='reduce'] .shot__view, html:not(.js) .shot__view { position: relative; inset: auto; }
+  /* Without motion the picture stands between the words, not behind them. */
+  html[data-motion='reduce'] .shot--intro, html:not(.js) .shot--intro { display: block; }
   html[data-motion='reduce'] .shot__hold, html:not(.js) .shot__hold { position: relative; height: auto; margin-bottom: var(--s4); }
+  html[data-motion='reduce'] .first .shot__text > *, html:not(.js) .first .shot__text > * { min-height: 100svh; }
+  html[data-motion='reduce'] .shot__hold[data-stay], html:not(.js) .shot__hold[data-stay] { height: calc(var(--stature) + var(--s5)); --stand: calc(var(--stature) + var(--s3)); }
   html[data-motion='reduce'] .shot__text > *, html:not(.js) .shot__text > * { min-height: 0; padding: var(--s5) 0; }
 }
 

@@ -8,7 +8,7 @@ import { pages } from '../../data/pages';
 ---
 
 <section class="seq duo" data-scene="hall" data-air='{"auraX":0,"auraY":0.36,"auraR":0.2,"power":0.4,"beams":0.35}' data-seq="duo">
-  <div class="seq__hold">
+  <div class="seq__hold" data-stay>
     <div class="captions">
       <div data-active>
         <h1 class="huge" data-reveal data-quiet>{pages.agents.headline}</h1>
@@ -42,7 +42,10 @@ import { pages } from '../../data/pages';
     .spot { height: 56svh; top: calc(var(--floor) - 56svh); } .spot--a { left: 27%; } .spot--z { left: 74%; }
     .pool { height: 5svh; }
   }
-  :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 100svh; }
+  :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 200svh; --floor: 190svh; }
+  :global(html[data-motion='reduce']) .duo .captions > :last-child, :global(html:not(.js)) .duo .captions > :last-child { margin-top: 52svh; }
   :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: 42%; }
-  @media (max-width: 54rem) { :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: none; padding-bottom: 44svh; } }
+  @media (max-width: 54rem) { :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: none; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 146svh; --floor: 138svh; }
+    :global(html[data-motion='reduce']) .duo .captions > :last-child, :global(html:not(.js)) .duo .captions > :last-child { margin-top: 14svh; } }
 </style>

@@ -11,7 +11,7 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_17`, at https://veonsustainables.github.io/Auraliss_17/.
+`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_18`. The version before it is in `veonsustainables/Auraliss_17`, at https://veonsustainables.github.io/Auraliss_17/.
 
 One-time setup: in the repository, open **Settings → Pages** and choose **Source: GitHub Actions**. Then run the workflow from the **Actions** tab, or push to `main`.
 
@@ -31,7 +31,7 @@ Internal links are written with `link()` from `src/lib/link.ts`, so they work at
 | Ayam, Zyren, Nimolink, Eidos and Guardian | `src/data/products.ts` |
 | Agents page, with the hand-off | `src/data/agents.ts` |
 | Services and Auraflow, research, contact form | `src/data/services.ts`, `research.ts`, `contact.ts` |
-| Which expression and outfit each section asks for | `src/data/cast.ts`. Then run `npm run cast`. |
+| **What Ayam and Zyren do, feel and wear**, page by page | `src/data/moments.ts`. Then run `npm run build` and `npm run cast`. |
 | Blog posts | `src/content/blog/`, one `.md` file per post. Remove `placeholder: true` when a post is real. |
 | **Sound files (stems)** | `public/audio/`, as `.mp3`, `.m4a`, `.ogg` or `.wav`. Optional. They play under the generated sound. No code change. |
 | Loudness, brightness and notes of the sound | `src/audio/config.ts` |
@@ -42,27 +42,27 @@ All copy is draft. Anything that starts with "Placeholder" needs real content. W
 ## Not connected yet
 
 - **Contact form.** It checks the answers and sends nothing. Add your email service at the marked line in `src/motion/form.ts`, then change the messages in `src/data/contact.ts`.
-- **Guardian.** Its page is a neutral placeholder. Fill in `guardian` in `src/data/products.ts` and its line in `src/data/catalogue.ts`.
+- **Guardian.** The page describes it, but all its text is draft. Change `guardian` in `src/data/products.ts` and its line in `src/data/catalogue.ts`. The small note "Draft copy" on the page is `note` in the same place.
 - **Ayam and Zyren** are characters on the site. They do not answer questions yet, and no page says that they do.
 
 ## Who is who
 
 | Name | What | Where it appears |
 |---|---|---|
-| **Ayam** | AI Super Engineer. A drop of golden gel with two large dark eyes. | Every page, below the first screen |
-| **Zyren** | Super Admin. A small, calm figure in a dark hood, with a long coat and a cape lined in turquoise. | Every page, below the first screen |
+| **Ayam** | AI Super Engineer. A drop of golden gel with two large dark eyes and a white hard hat. | Home, Products, Ayam, Zyren, Agents. Never on the first screen |
+| **Zyren** | Super Admin. A small, calm figure in a dark hood, with a long coat and a cape lined in turquoise. | The same pages |
 
 ## Place a character or a machine
 
-Put an empty box in the layout. The stage draws the character inside it, so it never sits on text:
+A character has a moment in `src/data/moments.ts` and a place on the page:
 
 ```astro
-<Mark actor="ayam" class="my-box" ask={{ look: 'other', pose: 'cross' }} describe />
+<Figure who="ayam" moment="home/automation" right="4%" describe />
 ```
 
-`ask` says how it stands: `look`, `zoom`, `yaw`, `pose` (`stand`, `cross`, `check`, `point`, `read`), `sit`, `crouch`, `open` (above 0.45 Zyren shows something) and more, listed in `src/stage/score.ts`. To change it while someone scrolls, put `data-cue='{"zyren":{"pose":"point"}}'` on a step of a `.shot`. The expression comes from `data-mood` on the section.
+The moment says what they do, feel and wear. The scroll plays it forwards and backwards, and it is finished when the section stands in the middle of the screen. Size and floor line are the same everywhere (`--stature`, `--ayam` and `--floor` in `src/styles/tokens.css`). At most four moments per page, and never on the first screen. [docs/characters.md](docs/characters.md) describes it.
 
-Everything else they do by themselves: breathing, blinking, following the cursor, a hop, a look around. They never stand on the first screen of a page. [docs/characters.md](docs/characters.md) describes it.
+A machine is an empty box: `<Mark actor="motor" class="my-box" ask={{ yaw: -28 }} describe />`.
 
 ## Change the characters
 
@@ -120,6 +120,19 @@ npm run stills -- motor
 ```
 
 `models` rebuilds the file in `public/models/`. `stills` photographs it for visitors who see the site without motion. It needs the dev server running on port 4331, and Playwright (`npm i --no-save playwright`).
+
+## Test it
+
+The tests look at the built site in Chrome, so run `npm run build` first. They need Playwright (`npm i --no-save playwright`).
+
+| Command | What it checks |
+|---|---|
+| `node qa/scroll.mjs` | Ayam and Zyren: the same picture at the same place however you got there, frozen without scrolling, finished when centred, never over words. For a phone: `node qa/scroll.mjs dist 390 844` |
+| `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` and `dist phone` |
+| `node qa/products.mjs` | All six products stay visible, also when scripts fail |
+| `node qa/pages.mjs` | Every page: console, links, width, no words on words, no picture held for longer than a screen, characters loaded only where they appear |
+| `node qa/visit.mjs` | Clicking from page to page without a reload, and changing the window: the characters stand as after a fresh load, and the menus open |
+| `npm run cast` | Moments per page, and how often Ayam wears his hard hat |
 
 ## Compare two versions
 

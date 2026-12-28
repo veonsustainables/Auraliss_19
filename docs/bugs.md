@@ -77,3 +77,33 @@ Three seconds later, without any scrolling, every one of these numbers had chang
 ## 8. Lines like a heart monitor
 
 `lib/beats.ts` (Agents), `InStep.astro` (Auraflow), the wave in the hand-off (`HandOff.astro`), the signal in `hologram.ts`, and the small icons for Nimolink and Automation.
+
+---
+
+# What was done about them
+
+| Bug | Repair |
+|---|---|
+| 1. Clock | The springs, idle loops, blink timers, cursor following and cues are gone. Each moment is a clip that is set to a second, worked out from the layout (`src/lib/moment.ts`) |
+| 2. Early, late, missing | The same calculation decides whether they are there. No enter or leave events. Models load right after the first screen |
+| 3. Size | One height for each in `tokens.css`, used by every page |
+| 4. Zyren half drawn | She is never see-through. The coat changes in one step. The cape is no longer shaded by arms behind it. Edge light and floor shadow follow the brightness of the section |
+| 5. Menus | The class in the header has a name of its own. Hover, focus and tap work by CSS, the script only adds Escape and touch |
+| 6. Six products | Nothing is hidden any more. The scene is one screen long and only adds light |
+| 7. Panel | Removed |
+| 8. Heart monitor | Sync on Auraflow, hand-off on Agents. The icons and signals have other shapes |
+
+# Found on the way
+
+| Seen | Cause | Repair |
+|---|---|---|
+| Pictures held still for up to five screens | Section heights of 300 to 620 percent | Every held picture is one screen at most |
+| The dial, the alert and the motif on Services played on their own | Tweens started when they came into view | They follow the scroll |
+| On phones the words disappeared before the next ones came | They faded by their place in the text, not by the picture above | They stay until they come near the picture |
+| Eidos on phones: the boxes hung over the next section | The boxes kept following the picture after it had left the screen | They stay where they were and leave with it |
+| Products on phones: small words crossed the names in "Different paths" | Both run on rings around the same middle | A word is gone while it passes a name |
+| Lists: on tall windows the last row was still faint when the section stood in the middle | Their end was tied to the list, not to the section | In a section that fits the window, every movement is over when it stands in the middle (`over` in `kit.ts`) |
+| Services: "What a calmer week looks like" was a jagged line | It looked like a heart monitor | Columns |
+| Blog posts on a window 1024 wide: the list of contents ran into the text | The margin on the right was fixed at 12 percent, so the text moved under the list | The margin gives way first |
+| Home, a very fast scroll: the letters of the name touched the line below | They stretched downward too | They stretch upward only |
+| Without motion: characters over words on phones (Home, Agents), pairs on top of each other, the graph on Zyren's page out of line | The still version put every character into the text flow, and a rule for the graph was written in a way that never applied | Pairs keep their places on one floor line, the graph stands in line |

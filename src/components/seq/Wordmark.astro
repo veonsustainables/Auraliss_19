@@ -15,7 +15,8 @@ import { site } from '../../data/site';
 <style>
   .wordmark { min-height: 110svh; align-content: center; overflow-x: clip; }
   .name { max-width: none; display: flex; justify-content: space-between; font-size: 17.4vw; line-height: 0.8; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; margin: 0 -0.04em; }
-  .name span { display: block; transform-origin: 50% 80%; will-change: transform; }
+  /* The letters stretch upward only, away from the lines below. */
+  .name span { display: block; transform-origin: 50% 100%; will-change: transform; }
   ul { width: min(100%, 34rem); justify-self: end; display: grid; gap: var(--s2); font-size: var(--size-lead); font-variant-numeric: tabular-nums; }
   li { display: flex; align-items: baseline; gap: var(--s3); min-height: 1.6em; }
   .what { white-space: nowrap; }

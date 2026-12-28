@@ -54,7 +54,10 @@ const h = agents.handoff;
     li { padding: 0.45rem 0.7rem; gap: 0.6rem; font-size: var(--size-small); } li span { font-size: 0.8rem; } .tick { width: 1.2rem; height: 1.2rem; }
     .seq__note { bottom: 1.5svh; font-size: 0.8rem; }
   }
-  :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: var(--s6); }
+  :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: var(--s6); grid-template-columns: auto auto minmax(0, 1fr); align-items: end; }
+  :global(html[data-motion='reduce']) .handoff :is(.captions, .seq__note), :global(html:not(.js)) .handoff :is(.captions, .seq__note) { grid-column: 1 / -1; }
+  :global(html[data-motion='reduce']) .handoff :global(.mark.figure--held), :global(html:not(.js)) .handoff :global(.mark.figure--held) { margin: 0; }
+  @media (max-width: 36rem) { :global(html[data-motion='reduce']) .handoff .tasks, :global(html:not(.js)) .handoff .tasks { grid-column: 1 / -1; } }
   :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { height: auto; max-width: none; }
   :global(html[data-motion='reduce']) .handoff :is(.tasks, .seq__note), :global(html:not(.js)) .handoff :is(.tasks, .seq__note) { position: relative; inset: auto; width: min(21rem, 100%); }
   :global(html[data-motion='reduce']) .handoff .machine, :global(html:not(.js)) .handoff .machine { display: none; }

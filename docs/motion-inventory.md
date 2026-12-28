@@ -7,7 +7,8 @@ The second part lists what v2.1 added, the third what v2.2 rebuilt for Factory A
 Three things hold everywhere, and new sequences should follow them:
 
 - The script never pins or forces the scroll. Where a picture holds still, it is a plain sticky box and the words pass at normal speed.
-- Scrolling picks a step. The character or machine then acts in its own time, and scrolling back returns it to the earlier step.
+- The scroll moves the sequence itself, forwards and backwards. Only the background, small lights and the machines have a time of their own.
+- A picture holds still for one screen at most.
 - Timing comes from `src/motion/tokens.ts`: 0.2 s react, 0.6 s interface, 1.25 s reveal, `expo.out`.
 
 ## On every page
@@ -120,14 +121,14 @@ Same line weights, colours, easing and timing as above. One lead movement at a t
 | Home | **Light over the team.** One light passes over the portraits and uncovers them. | Both portraits of a row at once. |
 | Home | **The name.** It stretches with the speed of the scroll, springs back, and four lines start up below it. | Smaller stretch, no typing. |
 | Services | **Three layers.** One block comes apart into sensors, software and screens. A signal rises through them. | Above the text, smaller gaps. |
-| Services | **Calmer line.** A nervous line draws itself, settles and climbs. Illustrative. | Lower drawing. |
-| Digital Twin | **In step.** The twin's pulse trails behind the machine's, overshoots once and locks. Illustrative. | Fewer points. |
+| Services | **Calmer week.** Forty columns rise: restless before, even after. Illustrative. | The same, lower. |
+| Auraflow | **In step.** Two drawn machines, the real one and its twin, stand apart with their gears at different angles. Scrolling brings them together until they overlap exactly. Illustrative. | Below the text, larger. |
 | Digital Twin | **Four futures.** Today branches into four. Three fade, the chosen one stays. | Names beside short branches. |
 | Products | **Conversation.** Each line runs across from one to the other, and the other one reacts. | Characters above the lines. |
 | Products | **Orbits.** Two ring systems come together around one centre. | Smaller rings. |
 | Ayam | **Dimension lines.** They grow around the closed machine, as on a drawing. No numbers. | Text above the machine. |
 | Ayam | **Parts tree.** Branches grow, then the parts take their places. Ayam points it out, nods once at the end and folds his arms. | Ayam above the tree. |
-| Zyren | **Dial.** A ring of three parts jumps to Admin, Advisor and Decision and locks. | One role at a time below the dial. |
+| Zyren | **Dial.** A ring of three parts turns with the scroll to Admin, Advisor and Decision. | One role at a time below the dial. |
 | Zyren | **Gates.** A recommendation waits at four gates. The last one is yours. | Vertical. |
 | Agents | **Sentence to tool.** The words of a request fly to their places in a small tool. | Tool below the sentence. |
 | Agents | **One signal.** A restless field falls quiet, and one reading is left standing. Illustrative. | A third fewer bars. |
@@ -182,14 +183,14 @@ Code: `src/motion/sequences/products.ts`, `services.ts`, `agents.ts` and `lists.
 
 | Page | Sequence | On phones |
 |---|---|---|
-| Products | **Arrivals.** Six products light up one after the other, and the two look at the one that arrives. | Three columns in two rows |
+| Products | **Arrivals.** All six products are there from the start. A light passes from one to the next. | Three columns in two rows |
 | Ayam | **Turntable.** He turns 360 degrees while you scroll. Each heading changes his expression. | Above the text |
 | Zyren | **Walk.** She walks through her decision graph, from point to point. | The graph moves past, and she stays in the middle |
 | Nimolink | **Clamp.** The sensor closes around the motor, then vibration, temperature and current rise. | Names above the lines |
 | Nimolink | **Spectrum.** One trembling line comes apart into the movements it is made of. | Fewer points |
 | Eidos | **Detect.** A camera frame travels over seven things. A box closes around each one. | Thinner frame |
 | Eidos | **Edges.** A picture turns into outlines, then into areas with names. | Text above the picture |
-| Guardian | **Cover.** Something under a white cloth turns slowly in one light. It stays covered. | Above the text |
+| Guardian | **Bridge.** You are one point. Your companies appear and connect. Tasks, work orders and meetings travel out as cards, small agents light up for the employees, and the status comes back to one overview. | Above the text |
 | Auraflow | **Flow.** Live data runs from the machine and builds its twin beside it. | One above the other |
 | Services | **Signs.** The drawing of each service draws itself. | The same |
 | Electrical and Instrumentation | **Cabinet.** The schematic draws itself, the panel powers up, the gauges settle. | Flatter perspective |
@@ -202,9 +203,9 @@ Code: `src/motion/sequences/products.ts`, `services.ts`, `agents.ts` and `lists.
 | Sequence | On phones |
 |---|---|
 | **Two circles of light.** They are empty at first. Then Ayam and Zyren step into them. | Below the text |
-| **Closer.** The camera goes toward Ayam and his signal, until one beat is wrong. | Above the text |
+| **Closer.** The camera goes toward Ayam and his points of light, until one of them is wrong. | Above the text |
 | **Further.** The camera leaves Zyren, until the whole floor is in the picture. | Above the text |
-| **The hand-off.** A signal rises from a machine, Ayam reads it, throws it across, and in front of Zyren it opens into a decision. Your yes comes last. | Text below, decision above |
+| **The hand-off.** Points of light travel from Ayam to Zyren and arrive as task cards that tick off. Your yes comes last. | Text below, cards above |
 | **Threads.** A line runs from each of them to everything they work with. | A list that lights up |
 
 ## Sections that only faded before
@@ -222,7 +223,7 @@ Code: `src/motion/sequences/products.ts`, `services.ts`, `agents.ts` and `lists.
 | Nimolink, "What it listens to" | **Tremble.** Vibration shakes, temperature swells, current steps. | The same |
 | Nimolink, "Where its readings go" | **Strings.** A drop of light falls through the lines, and each one swings. | At the right edge |
 | Eidos, "Three questions" | **Focus.** Each row is blurred until the lens finds it. | Less blur |
-| Guardian, "What will stand here" | **Covers slide off** the words. | The same |
+| Guardian, "Made for owners" | **Hand.** A small card is laid down at each row, and its text appears. | The same |
 | Auraflow, "What you can try" | **Undo.** Each row falls over and is put back. | Steeper |
 | Ayam, "What he is good at" | **Lens.** A magnifying glass passes over the names. | Smaller lens |
 | Zyren, "What she keeps an eye on" | **Eyes** open in each row and follow the cursor. | They look around by themselves |
@@ -234,3 +235,12 @@ Code: `src/motion/sequences/products.ts`, `services.ts`, `agents.ts` and `lists.
 | Blog post, "Read next" | **Page corner.** It lifts. | Smaller |
 
 Left as they were: the first screens, the testimonials (they already move in depth), "Papers and results" (one sentence that leads into the staircase), contact and 404.
+
+---
+
+# Since the fix of 28 December 2026
+
+- Ayam and Zyren move only with the scroll, and only on Home, Products, Ayam, Zyren and Agents. What they do there is in [expressions.md](expressions.md). Descriptions above in which they walk, nod or look at something on other pages, or by themselves, are history.
+- Every held picture was shortened to one screen. Pictures without a character stay in view while their words walk past.
+- Changed: arrivals, dial, in step, calmer week, hand-off, alert, motif. New: Guardian's bridge and its rows. Removed: Guardian's cloth.
+- `node qa/pages.mjs` measures how long each picture holds and whether something moves in it.

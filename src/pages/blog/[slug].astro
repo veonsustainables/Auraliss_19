@@ -38,7 +38,7 @@ const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UT
   h1 { color: var(--text); max-width: 13ch; }
   /* The list of contents shares the row of the text, so nothing moves. */
   article > :global(.rail), .prose { grid-column: 1; grid-row: 2; }
-  .prose { width: min(100%, 40rem); margin-left: auto; margin-right: max(0px, 12vw); display: grid; gap: var(--s4); font-size: var(--size-lead); line-height: 1.65; }
+  .prose { width: min(100%, 40rem); margin-left: auto; margin-right: clamp(0px, 100% - 40rem - min(17rem, 22vw) - var(--s5), 12vw); display: grid; gap: var(--s4); font-size: var(--size-lead); line-height: 1.65; }
   .prose :global(h2) { font-size: var(--size-title); margin-top: var(--s5); }
   .next { display: grid; gap: var(--s5); }
   .next > a { display: grid; gap: var(--s3); }

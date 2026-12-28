@@ -22,6 +22,19 @@ export function finish() { finals.forEach((f) => f()); finals.clear(); }
 /** Something to undo when the page goes away. */
 export const atEnd = (f: () => void) => { finals.add(f); };
 
+/** The scroll position at which an edge of an element reaches a height of the window: 'top 84%', 'center 46%', 'bottom bottom'. */
+function reaches(el: Element, when: string) {
+  const [edge, height] = when.split(' ') as [string, string], share = (v: string) => (v === 'top' ? 0 : v === 'center' ? 0.5 : v === 'bottom' ? 1 : parseFloat(v) / 100), box = el.getBoundingClientRect();
+  return box.top + scrollY + box.height * share(edge) - innerHeight * share(height);
+}
+/** The end of a movement. In a section that fits the window it is over by the time the section stands in the middle, on every window size. */
+function over(el: Element, from: string, to: string) {
+  const section = el.closest('section'), end = reaches(el, to);
+  if (!section || section.offsetHeight > innerHeight * 1.25) return end;
+  const box = section.getBoundingClientRect();
+  return Math.min(end, Math.max(box.top + scrollY + box.height / 2 - innerHeight / 2, reaches(el, from) + innerHeight * 0.3));
+}
+
 interface Way { from?: string; to?: string; trigger?: Element }
 /**
  * Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops.
@@ -30,7 +43,7 @@ interface Way { from?: string; to?: string; trigger?: Element }
 export function scrub(el: Element, draw: (p: number) => void, { from = el.matches('.seq:not(:first-child)') ? 'top 55%' : 'top top', to = 'bottom bottom', trigger = el }: Way = {}) {
   const state = { p: 0 };
   draw(0);
-  gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: to, scrub: true, invalidateOnRefresh: true } });
+  gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: () => over(trigger, from, to), scrub: true, invalidateOnRefresh: true } });
   finals.add(() => draw(1));
 }
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */
