@@ -11,28 +11,25 @@ import { phone } from './tokens';
 type Cues = Partial<Record<ActorName, Direction>>;
 const tell = (text: string | undefined, by?: Element) => { for (const [who, direction] of Object.entries(JSON.parse(text || '{}') as Cues) as [ActorName, Direction][]) direct(who, direction, by); };
 
-/** Phones: the words sit under the picture. They fade as they rise toward it, so they never cross a character. */
+/** Phones: the words rest under the picture. They come up from below and are gone before they reach it, so they never cross a character. The scroll alone says how much of them is seen. */
 const small = matchMedia(phone);
-function fade(steps: HTMLElement[], hold: Element | null | undefined) {
-  const marks = hold ? [...hold.children] : [], start = hold?.getBoundingClientRect().top ?? 0, feet = Math.max(0, ...marks.map((m) => m.getBoundingClientRect().bottom)) - start;
+function fade(steps: HTMLElement[]) {
   for (const step of steps) {
-    if (!small.matches || !marks.length) { step.style.removeProperty('--rise'); continue; }
-    const box = step.getBoundingClientRect();
-    if (box.bottom < 0 || box.top > innerHeight) continue;
-    const top = step.firstElementChild!.getBoundingClientRect().top, rest = top - box.bottom + innerHeight, line = start + Math.min(feet - innerHeight * 0.02, rest - innerHeight * 0.08);
-    step.style.setProperty('--rise', String(Math.min(1, Math.max(0, (top - line) / (innerHeight * 0.07))).toFixed(3)));
+    if (!small.matches) { step.style.removeProperty('--rise'); continue; }
+    const left = resting(step, true) / innerHeight;
+    step.style.setProperty('--rise', Math.min(1, Math.max(0, left < 0 ? 1 + (left + 0.01) / 0.06 : 1 - (left - 0.1) / 0.2)).toFixed(3));
   }
 }
 
 export function scenes() {
   document.querySelectorAll<HTMLElement>('[data-steps]').forEach((list) => {
-    const steps = [...list.children] as HTMLElement[], hold = list.closest('.shot')?.querySelector('[data-hold]');
+    const steps = [...list.children] as HTMLElement[];
     let active = -1;
     const find = () => {
       let i = 0, best = Infinity;
       steps.forEach((step, k) => { const d = Math.abs(resting(step)); if (d < best) { best = d; i = k; } });
       if (i !== active) { active = i; steps.forEach((step, k) => step.toggleAttribute('data-active', k === i)); tell(steps[i]?.dataset.cue, list); }
-      fade(steps, hold);
+      fade(steps);
     };
     ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: find });
     find();

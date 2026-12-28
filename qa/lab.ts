@@ -38,7 +38,7 @@ export async function show(shot: Shot) {
   scene.add(key, rim, fill, actor.root, actor.shadow);
   const air = { ...weather.still, key: shot.key ?? 1, rim: shot.rim ?? 0.6, auraX: 0.3, auraY: 0.1, floor: 0 };
   const view: View = { W: w, H: h, dt: 1 / 60, time: 0, pointer: { x: w / 2, y: h / 2, on: 0 }, quick: false, narrow: false, air, day: shot.day ?? (shot.ground && shot.ground[0] < 0.5 ? 0 : 1), ratio: 1 };
-  const second = shot.at ?? 5, moment: Moment = { does: '', face: shot.who === 'ayam' ? 'calm' : 'smirk', pose: 'cross', ...shot.ask, ends: [second] };
+  const second = shot.at ?? 5, moment: Moment = { does: '', face: shot.who === 'ayam' ? 'calm' : 'smirk', pose: 'cross', ...shot.ask, ...(shot.ask?.outfit === 'sunglasses' && { outfit: 'none', beats: [{ at: 0.1, outfit: 'sunglasses' }] }), ends: [second] };
   actor.setMarks([{ el: box, section: document.querySelector('section')!, ask: {}, enter: 'here', moment, at: 1 }]);
   actor.root.rotation.set(0, 0, 0);
   actor.root.position.set(0, 0, 0);

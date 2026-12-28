@@ -141,7 +141,8 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   chest.add(part(dress(collar, (_x, y, z, i) => (collar.attributes.aAt!.getY(i) >= 2 ? 0.4 : 1) * (z < 0 && y > 1.0 ? 0.6 : 1), (_x, _y, _z, i) => [collar.attributes.aAt!.getX(i), collar.attributes.aAt!.getY(i)]), cloth(DARK, { near: [3] }, { roughness: 0.5 })));
 
   /* ---------- coat and cape ---------- */
-  const follow1 = `
+  /** `push`: how far a leg that comes forward takes the cloth with it. */
+  const follow = (push: string) => `
     uniform vec3 uDrag; uniform float uFlare, uWind, uTimeC; uniform vec2 uLegs;
     vec3 shape(vec3 p) {
       float w = clamp((0.72 - p.y) / 0.62, 0.0, 1.0), w2 = w * w, side = atan(p.x, p.z);
@@ -149,7 +150,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
       p.xz += uDrag.xy * w2; p.y += uDrag.z * w2;
       p.xz += way * w2 * (uFlare * 0.16 + (0.006 + 0.03 * uWind) * sin(uTimeC * 1.7 + side * 2.0 - w * 2.6) + 0.006 * sin(uTimeC * 0.9 + side * 5.0));
       // Legs push it from inside.
-      p.z += (p.x < 0.0 ? uLegs.x : uLegs.y) * w * smoothstep(0.0, 0.12, abs(p.x)) * 0.5;
+      p.z += (p.x < 0.0 ? uLegs.x : uLegs.y) * w * smoothstep(0.0, 0.12, abs(p.x)) * ${push};
       p.y = max(p.y, 0.02);
       return p;
     }`;
@@ -180,7 +181,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   const teal = `glow += in1 * ${CYAN} * (0.006 + 0.36 * deep * deep * deep * deep) * vOpen + rim * ${CYAN} * 1.3;`;
   dress(cape, (_x, y, _z, i) => { const v = cape.attributes.aAt!.getY(i); return v >= 1.9 ? Math.min(1, 0.28 + 0.72 * Math.max(0, (v - 2.35) / 0.65)) : y > 0.86 ? 0.75 : 1; }, (_x, _y, _z, i) => [cape.attributes.aAt!.getX(i), cape.attributes.aAt!.getY(i)]);
   chest.add(part(cape, cloth(DARK, {
-    shape: follow1, uniforms: { ...flow, uLab: own.uLab }, near: [0, 1, 2], declare: `uniform float uLab; ${mark}`,
+    shape: follow('0.5'), uniforms: { ...flow, uLab: own.uLab }, near: [0, 1, 2], inside: true, declare: `uniform float uLab; ${mark}`,
     tint: `${lining}
       float pale = smoothstep(${(SEAM - 0.0025).toFixed(4)}, ${(SEAM + 0.0025).toFixed(4)}, vAt.x);
       vec3 out1 = mix(tint, ${glsl(WHITE)}, max(pale, uLab)); out1 *= 1.0 - 0.6 * exp(-pow((vAt.x - ${SEAM}) / 0.0018, 2.0));
@@ -189,10 +190,11 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
       tint = mix(mix(out1, ${glsl('#06353d')}, in1), ${glsl('#17a5b4')}, rim);`,
     glow: `${teal} glow += tint * 0.03 * max(pale, uLab) * (1.0 - in1);`,
   })));
-  // The narrow white panel in front of her right leg.
-  const panel = sheet((u, v) => { const k = v * (1 - 0.02 * Math.abs(u * 2 - 1) ** 7), lean = Math.max(0, (k - 0.18) / 0.82) ** 1.2, x0 = -0.132 + u * 0.062, x1 = -0.335 + u * 0.135, x = x0 + (x1 - x0) * lean, y = 0.925 + (0.232 - u * 0.05 - 0.925) * k; return [x, y, over(0.012 + 0.1 * Math.min(1, k * 2.4) ** 1.3 + 0.1 * lean, legFront(x, y, -1)) + 0.008 * Math.sin(u * Math.PI)]; }, 14, 40, 0.014);
+  // The narrow white panel hangs close in front of her right leg.
+  const rightLeg = (x: number, y: number) => { const k = Math.max(0, Math.min(1, (0.6 - y) / 0.6)), wide = k < 0.5 ? 0.086 + 0.02 * k : 0.096 + 0.084 * (k - 0.5), o = Math.min(1, Math.abs(x + 0.075 + 0.155 * k) / (wide * 1.35)); return 0.045 * k + wide * Math.sqrt(1 - o * o * 0.8) + 0.03 - 0.5 * Math.max(0, y - 0.6) / 0.1; };
+  const panel = sheet((u, v) => { const k = v * (1 - 0.02 * Math.abs(u * 2 - 1) ** 7), lean = Math.max(0, (k - 0.18) / 0.82) ** 1.2, x0 = -0.132 + u * 0.062, x1 = -0.335 + u * 0.135, x = x0 + (x1 - x0) * lean, y = 0.925 + (0.232 - u * 0.05 - 0.925) * k; return [x, y, over(0.012 + 0.1 * Math.min(1, k * 2.4) ** 1.3 + 0.04 * lean, rightLeg(x, y), 0.06) + 0.008 * Math.sin(u * Math.PI)]; }, 14, 40, 0.014);
   dress(panel, (_x, _y, _z, i) => (panel.attributes.aAt!.getY(i) >= 1.9 ? 0.6 : 1), (_x, _y, _z, i) => [panel.attributes.aAt!.getX(i), panel.attributes.aAt!.getY(i)]);
-  chest.add(part(panel, white({ shape: follow1, uniforms: flow, near: [0, 1, 6] })));
+  chest.add(part(panel, white({ shape: follow('1.0'), uniforms: flow, near: [0, 1, 6] })));
 
   /* ---------- arms, hands, legs, shoes ---------- */
   const arms = [limbUniforms(), limbUniforms()], legs = [limbUniforms(), limbUniforms()], hands: Group[] = [], shoes: Group[] = [], tube = soft(small ? 18 : 28, small ? 18 : 30, 8);

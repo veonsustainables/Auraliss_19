@@ -199,7 +199,8 @@ export class ZyrenActor extends Living {
     const ground = this.grounding(view);
     this.shadow.position.set(body.position.x, this.floor, body.position.z);
     this.shadow.rotation.set(-Math.PI / 2, 0, 0);
-    this.shadow.scale.set(k * 0.5, k * 0.36, 1);
+    // In daylight the shadow is what keeps her on the floor, so it is wider there.
+    this.shadow.scale.set(k * mix(0.5, 0.62, view.day), k * mix(0.36, 0.42, view.day), 1);
     this.shadow.material.uniforms.uPower!.value = 0.9 * ground;
     this.pool.position.set(body.position.x, this.floor - 0.5, body.position.z);
     this.pool.scale.set(k * 0.78, 1, k * 0.85);

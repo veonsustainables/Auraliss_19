@@ -165,8 +165,8 @@ dl { margin: 0; }
   .shot--intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .shot--intro .shot__intro, .shot--intro.shot--left .shot__intro { grid-column: 1; min-height: 0; padding: var(--space-section) 0 0; }
   .shot--intro .shot__view, .shot--intro .shot__text, .shot--left.shot--intro .shot__view, .shot--left.shot--intro .shot__text { position: relative; grid-area: 2 / 1; margin: 0; }
-  .step { transition-duration: 0.25s; }
-  html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0; }
+  .step { transition: none; }
+  html.js:not([data-motion='reduce']) .shot__text > .step { opacity: var(--rise, 1); }
   html[data-motion='reduce'] .shot__view, html:not(.js) .shot__view { position: relative; inset: auto; }
   html[data-motion='reduce'] .shot__hold, html:not(.js) .shot__hold { position: relative; height: auto; margin-bottom: var(--s4); }
   html[data-motion='reduce'] .shot__text > *, html:not(.js) .shot__text > * { min-height: 0; padding: var(--s5) 0; }

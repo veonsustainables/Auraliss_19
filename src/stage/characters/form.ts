@@ -139,6 +139,8 @@ export interface Finish {
   uniforms?: Record<string, { value: unknown }>;
   /** Which of the round shapes in `uNear` keep light away from this part. */
   near?: number[];
+  /** The neighbours only shade the lining of a sheet. An arm under the cape leaves no mark on its outside. */
+  inside?: boolean;
   /** How strongly the turquoise edge light and the warm light from the other side show. */
   edge?: number; warm?: number;
   /** Colour of the light around the edge, if it is not the brand turquoise. */
@@ -172,14 +174,19 @@ export function vinyl(look: BodyLook, env: Texture, params: MeshPhysicalMaterial
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 tint = diffuseColor.rgb;\n${f.tint ?? ''}\ndiffuseColor.rgb = tint;`)
       .replace('#include <emissivemap_fragment>', `
         vec3 glow = vec3(0.0); vec3 eyeWay = normalize(vViewPosition); float facing = clamp(dot(normal, eyeWay), 0.0, 1.0), edge = pow(1.0 - facing, 2.2);
-        float clear = vOpen; ${(f.near ?? []).map((i) => `clear *= 1.0 - 0.85 * hide(uNear[${i}], normal);`).join(' ')}
+        float clear = vOpen; ${(f.near ?? []).map((i) => `clear *= 1.0 - 0.85 * hide(uNear[${i}], normal)${f.inside ? ' * step(1.9, vAt.y)' : ''};`).join(' ')}
         glow += ${f.rim ?? TURQ} * (0.16 + tint * 0.75) * edge * smoothstep(-0.15, 0.75, dot(normal, normalize(uFrom))) * uRim * ${(f.edge ?? 1).toFixed(2)} * mix(clear, 1.0, 0.2);
         glow += vec3(1.0, 0.6, 0.4) * (0.05 + tint * 0.4) * edge * smoothstep(0.05, 0.85, -normal.x) * uKey * ${(0.5 * (f.warm ?? 1)).toFixed(2)} * clear;
         ${f.broad ? `glow += (${f.rim ?? TURQ} * (0.05 + min(tint, vec3(0.08)) * 3.4) * pow(smoothstep(0.0, 1.0, dot(normal, vec3(0.93, 0.28, -0.1))), 1.6) * uRim + vec3(1.0, 0.72, 0.58) * (0.012 + min(tint, vec3(0.08)) * 1.9) * pow(smoothstep(0.1, 1.0, dot(normal, vec3(-0.92, 0.32, 0.1))), 1.6) * uKey + tint * 0.42 * uKey * facing * (0.75 + 0.25 * normal.y)) * clear * ${f.broad.toFixed(2)};` : ''}
+        // Dark clothes stand out from the dark by a soft light around their edge, and white clothes from the light by a soft shade.
+        float light1 = dot(tint, vec3(0.3, 0.59, 0.11)), dim = 1.0 - smoothstep(0.02, 0.16, light1), turned = 1.0 - facing;
+        glow += vec3(0.055, 0.17, 0.158) * dim * (turned * turned * 0.8 + 0.018) * (1.0 - uDay) * uRim * (0.35 + 0.65 * vOpen);
+        float outline = uDay * smoothstep(0.3, 0.6, light1) * (0.1 + 0.9 * smoothstep(0.12, 0.85, turned));
         ${f.glow ?? ''}
-        totalEmissiveRadiance += glow;`)
+        totalEmissiveRadiance += glow * (1.0 - 0.6 * outline);`)
       .replace('#include <aomap_fragment>', `
-        float open = clear * clear;
+        float open = clear * clear; vec3 shade = mix(vec3(1.0), vec3(0.3, 0.44, 0.46), outline);
+        reflectedLight.directDiffuse *= shade; reflectedLight.indirectDiffuse *= shade;
         reflectedLight.directDiffuse *= mix(clear, 1.0, 0.3); reflectedLight.directSpecular *= mix(open, 1.0, 0.2);
         reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= mix(open, 1.0, 0.08);
         #ifdef USE_CLEARCOAT
@@ -193,7 +200,7 @@ export function vinyl(look: BodyLook, env: Texture, params: MeshPhysicalMaterial
         reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, tint * dot(reflectedLight.directDiffuse, GREY) / max(dot(tint, GREY), 0.001), OWN);`)
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor *= remains(vPlace);');
   };
-  const key = [f.shape, f.tint, f.glow, f.declare, (f.near ?? []).join(), f.edge, f.warm, f.own, f.rim, f.broad].join('|');
+  const key = [f.shape, f.tint, f.glow, f.declare, (f.near ?? []).join(), f.edge, f.warm, f.own, f.rim, f.broad, f.inside].join('|');
   material.customProgramCacheKey = () => key;
   return material;
 }
