@@ -38,7 +38,7 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
         <g data-row>
           <path class="wire" d="M62 113V126M88 113V126M156 113V126M188 113V126M220 113V126M75 190V205M170 190V205M206 190V205"></path>
           <rect class="part part--light" x="28" y="126" width="94" height="64" rx="4"></rect><path class="vent" d="M38 138H112M38 146H112M38 154H112"></path><circle class="led" cx="42" cy="176" r="4.5"></circle>
-          <rect class="part" x="132" y="126" width="140" height="64" rx="4"></rect><rect class="glass" x="142" y="136" width="78" height="44" rx="2"></rect><path class="wave" d="M148 160H162L168 146L176 172L184 152L190 160H214"></path>
+          <rect class="part" x="132" y="126" width="140" height="64" rx="4"></rect><rect class="glass" x="142" y="136" width="78" height="44" rx="2"></rect><path class="wave" d="M151 174V162M161 174V150M171 174V156M181 174V144M191 174V153M201 174V147M211 174V160"></path>
           {[0, 1, 2, 3].map((k) => <circle class="led" cx={234 + (k % 2) * 20} cy={148 + Math.floor(k / 2) * 20} r="4.5"></circle>)}
         </g>
         <g data-row>
@@ -111,7 +111,7 @@ const dials = [{ x: 150, y: 118, r: 74, at: 38 }, { x: 80, y: 278, r: 50, at: -5
   [data-flip] { transform: translateY(calc(var(--on) * -14px)); }
   .vent { stroke: rgb(0 0 0 / 0.55); stroke-width: 2.5; }
   .glass { fill: color-mix(in srgb, var(--turquoise) calc(8% + var(--on) * 24%), var(--black)); }
-  .wave { fill: none; stroke: var(--turquoise); stroke-width: 2; opacity: var(--on); }
+  .wave { fill: none; stroke: var(--turquoise); stroke-width: 5; opacity: var(--on); }
   .led { fill: color-mix(in srgb, var(--turquoise) calc(18% + var(--on) * 82%), var(--black)); filter: drop-shadow(0 0 calc(var(--on) * 5px) var(--turquoise)); }
   .screw { fill: rgb(0 0 0 / 0.6); }
   .wire { fill: none; stroke: color-mix(in srgb, var(--turquoise) calc(26% + var(--on) * 74%), var(--black)); stroke-width: 2.6; stroke-linecap: round; }

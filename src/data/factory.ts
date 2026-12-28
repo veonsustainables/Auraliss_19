@@ -29,7 +29,7 @@ export const signatures = {
     { kind: 'temperature', name: 'Temperature', text: 'Heat builds slowly. That is why nobody sees it.' },
     { kind: 'pressure', name: 'Pressure', text: 'It should rise, hold and fall. A leak never holds.' },
     { kind: 'current', name: 'Current', text: 'A motor that works too hard draws more.' },
-    { kind: 'flow', name: 'Flow', text: 'What really goes through the pipe, pulse by pulse.' },
+    { kind: 'flow', name: 'Flow', text: 'What really goes through the pipe, turn by turn.' },
     { kind: 'level', name: 'Level', text: 'How full the tank is, without climbing up to look.' },
   ],
 } as const;

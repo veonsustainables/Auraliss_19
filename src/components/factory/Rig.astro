@@ -24,7 +24,7 @@ const leds = [3, 5, 1, 4, 2, 0];
   {spots.map((s, i) => <path class="trace r-line" data-wire={i} d={s.d}></path>)}
   <g class="r-unit" data-unit>
     <rect class="r-box" x="325" y="70" width="160" height="120" rx="8"></rect>
-    <path class="r-fine" d="M337 84H423V128H337Z"></path><path class="r-wave" d="M341 106H352L357 94L364 118L370 100L376 110L382 106H419"></path>
+    <path class="r-fine" d="M337 84H423V128H337Z"></path><path class="r-wave" d="M347 121V112M358 121V103M369 121V108M380 121V94M391 121V105M402 121V99M413 121V110"></path>
     <path class="r-antenna" d="M452 84V70M452 70V46M440 58A16 16 0 0 1 440 34M464 58A16 16 0 0 0 464 34M432 64A27 27 0 0 1 432 28M472 64A27 27 0 0 0 472 28"></path>
     {spots.map((_, i) => <circle class="r-led" data-led={i} data-on cx={345 + leds[i]! * 24} cy="172" r="5"></circle>)}
     <text class="r-text r-text--unit" x="337" y="152">{journey.unit}</text>
@@ -45,7 +45,7 @@ const leds = [3, 5, 1, 4, 2, 0];
   .r-line { stroke: var(--turquoise); stroke-width: 1.4; }
   .r-box { fill: rgb(4 22 21 / 0.95); stroke: var(--white); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
   .r-fine { fill: rgb(44 221 203 / 0.08); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .r-wave { fill: none; stroke: var(--turquoise); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .r-wave { fill: none; stroke: var(--turquoise); stroke-width: 5; }
   .r-antenna { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; transition: stroke var(--t-ui); }
   .r-unit[data-sending] .r-antenna { stroke: var(--turquoise); }
   .r-led { fill: rgb(255 255 255 / 0.16); transition: fill 0.3s; }

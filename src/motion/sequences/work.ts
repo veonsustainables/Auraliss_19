@@ -37,19 +37,19 @@ export function throughput(el: HTMLElement) {
   }, { from: 'top 80%', to: 'center 42%' });
 }
 
-/** The same formula as in src/components/seq/InStep.astro. */
-const beat = (x: number) => { const t = (((x % 125) + 125) % 125) / 125; return 110 - 78 * Math.exp(-(((t - 0.3) / 0.055) ** 2)) + 34 * Math.exp(-(((t - 0.42) / 0.05) ** 2)) - 20 * Math.exp(-(((t - 0.68) / 0.09) ** 2)); };
+/** Two drawings of one machine. The wheels of the twin run behind and overshoot a little less each time, until every tooth lies on its tooth. */
 export function inStep(el: HTMLElement) {
-  const real = el.querySelector<SVGPathElement>('.real')!, copy = el.querySelector<SVGPathElement>('.copy')!, glow = el.querySelector<HTMLElement>('.lock')!, rest = copy.getAttribute('d')!, step = onPhone() ? 8 : 4, n = 1000 / step;
-  atEnd(() => { real.setAttribute('d', rest); copy.setAttribute('d', rest); glow.style.opacity = ''; });
+  const bodies = (['real', 'twin'] as const).map((id) => { const g = el.querySelector<SVGGElement>(`[data-body="${id}"]`)!; return { id, g, wheels: all<SVGGElement>(g, '[data-wheel]').map((wheel) => ({ wheel, ratio: Number(wheel.dataset.wheel) })) }; }), glow = el.querySelector<HTMLElement>('.lock')!, small = onPhone();
+  atEnd(() => { bodies.forEach((b) => { b.g.style.transform = ''; b.wheels.forEach((q) => { q.wheel.style.transform = ''; }); }); glow.style.opacity = ''; el.style.removeProperty('--met'); });
   scrub(el, (p) => {
-    // The machine runs on. The copy starts late and too soft, overshoots once, and locks.
-    const run = p * 375, k = part(p, 0.12, 0.8), late = (1 - soft(k)) * 88 * Math.cos(k * 7.5), size = mix(0.35, 1, soft(part(p, 0.08, 0.72)));
-    let a = '', b = '';
-    for (let i = 0; i <= n; i++) { const x = i * step; a += `${i ? 'L' : 'M'}${x} ${beat(x + run).toFixed(1)}`; b += `${i ? 'L' : 'M'}${x} ${(110 + (beat(x + run - late) - 110) * size + (1 - size) * 5 * Math.sin(x * 0.31)).toFixed(1)}`; }
-    real.setAttribute('d', a);
-    copy.setAttribute('d', b);
-    glow.style.opacity = String(soft(part(p, 0.78, 0.92)));
+    const run = p * 300, near = soft(part(p, 0.18, 0.76)), k = part(p, 0.14, 0.82), late = 74 * (1 - soft(k)) * Math.cos(k * 8.5), met = soft(part(p, 0.8, 0.9));
+    for (const { id, g, wheels } of bodies) {
+      const side = id === 'real' ? -1 : 1, turn = id === 'real' ? run : run - late;
+      g.style.transform = `translate(${(side * (1 - near) * (small ? 26 : 300)).toFixed(2)}px, ${(side * (1 - near) * (small ? 96 : -26)).toFixed(2)}px)`;
+      for (const { wheel, ratio } of wheels) wheel.style.transform = `rotate(${(turn * ratio).toFixed(2)}deg)`;
+    }
+    el.style.setProperty('--met', met.toFixed(3));
+    glow.style.opacity = met.toFixed(3);
   });
 }
 

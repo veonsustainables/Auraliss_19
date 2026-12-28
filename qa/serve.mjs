@@ -1,5 +1,5 @@
 /** Serves a built site on a free port, for the tests in this folder. */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 
@@ -13,4 +13,8 @@ export async function serve(folder) {
   });
   await new Promise((done) => server.listen(0, done));
   return { url: `http://localhost:${server.address().port}`, close: () => server.close() };
+}
+/** The address of every page of a built site, without redirects and the page for a wrong address. */
+export function pagesOf(folder) {
+  return readdirSync(folder, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => f.endsWith('index.html') && readFileSync(join(folder, f), 'utf8').includes('data-page=')).map((f) => '/' + f.replace(/\/?index\.html$/, '')).sort();
 }

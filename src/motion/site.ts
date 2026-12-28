@@ -176,7 +176,7 @@ async function build() {
   });
   onScreen.disconnect();
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));
-  if (first) gsap.from('[data-header] .brand, [data-sound-slot], [data-header] .item, [data-header] [data-menu-button]', { autoAlpha: 0, y: -14, duration: time.reveal, ease: ease.settle, stagger: 0.04, clearProps: 'all' });
+  if (first) gsap.from('[data-header] .brand, [data-sound-slot], [data-header] .item, [data-header] [data-menu-button]', { y: -14, duration: time.reveal, ease: ease.settle, stagger: 0.04, clearProps: 'all' });
   // In the order of the page, and measured again once everything has arrived.
   ScrollTrigger.sort();
   ScrollTrigger.refresh();

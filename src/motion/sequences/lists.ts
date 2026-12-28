@@ -105,7 +105,7 @@ export function tremble(el: HTMLElement) {
 
 /** Nimolink, "Where its readings go": a drop of light falls through the rules, and each one swings behind it. */
 export function pluck(el: HTMLElement) {
-  const rows = rowsOf(el), drop = el.querySelector<HTMLElement>('.drop')!, strings = rows.map((r) => ({ r, line: r.querySelector('path')!, d: 0, held: false, top: 0 })), x = onPhone() ? 950 : 470, REACH = 30;
+  const rows = rowsOf(el), drop = el.querySelector<HTMLElement>('.bead')!, strings = rows.map((r) => ({ r, line: r.querySelector('path')!, d: 0, held: false, top: 0 })), x = onPhone() ? 950 : 470, REACH = 30;
   let high = 0;
   const measure = () => { strings.forEach((s) => { s.top = s.r.offsetTop; }); high = el.offsetHeight; };
   measure();

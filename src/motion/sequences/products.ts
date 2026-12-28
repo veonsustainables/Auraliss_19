@@ -200,7 +200,7 @@ export function arrivals(el: HTMLElement) {
   const plates = all(box, 'li').map((li) => ({ li, beam: li.querySelector<HTMLElement>('.sweep')! })), n = plates.length;
   atEnd(() => { plates.forEach((q) => { q.li.style.cssText = ''; q.li.dataset.lit = ''; delete q.li.dataset.front; q.beam.style.removeProperty('--sweep'); }); cone.style.cssText = ''; });
   scrub(el, (p) => {
-    const k = part(p, 0.04, 0.94) * n;
+    const k = part(p, 0.04, 0.94) * (n + 0.4);
     plates.forEach(({ li, beam }, i) => {
       const t = k - i, near = soft(part(t, -0.35, 0.4)) * (1 - soft(part(t, 0.65, 1.35))), side = small ? 0 : (i - (n - 1) / 2) / ((n - 1) / 2);
       li.style.transform = `translateY(${(-near * innerHeight * (small ? 0.012 : 0.05)).toFixed(1)}px) rotateY(${(side * -9 * (1 - near)).toFixed(2)}deg) scale(${mix(1, small ? 1.05 : 1.12, near).toFixed(3)})`;
@@ -213,6 +213,6 @@ export function arrivals(el: HTMLElement) {
     const at = Math.min(n - 1, Math.max(0, k - 0.5)), a = plates[Math.floor(at)]!.li, b = plates[Math.ceil(at)]!.li, middle = (li: HTMLElement) => li.offsetLeft + li.offsetWidth / 2;
     cone.style.transform = `translateX(${(mix(middle(a), middle(b), at % 1) - box.clientWidth / 2).toFixed(1)}px)`;
     cone.style.opacity = (soft(part(k, 0, 0.5)) * (1 - soft(part(k, n - 0.5, n)))).toFixed(3);
-    words(k >= n - 0.3 ? 1 : 0);
+    words(k >= n - 0.1 ? 1 : 0);
   }, { from: 'top 45%' });
 }

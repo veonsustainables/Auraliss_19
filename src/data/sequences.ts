@@ -23,7 +23,7 @@ export const services = {
 };
 
 export const twin = {
-  step: { title: 'Until both beat as one', text: 'At first the copy trails behind. Reading by reading, the sensors teach it the machine’s rhythm.', real: 'The machine', copy: 'Its twin', note: 'Illustrative.' },
+  step: { title: 'Until both move as one', text: 'At first the twin stands beside its machine and trails behind. Reading by reading, the sensors bring the two together.', real: 'The machine', copy: 'Its twin', note: 'Illustrative.' },
   futures: { title: 'Four futures, one choice', text: 'Every branch runs on the twin. Only the one you choose reaches the floor.', now: 'Today', branches: ['Run it faster', 'Change the tool', 'Add a shift', 'Leave it as it is'], chosen: 1 },
 };
 

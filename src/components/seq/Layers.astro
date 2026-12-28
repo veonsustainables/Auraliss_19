@@ -5,7 +5,8 @@ import { services } from '../../data/sequences';
 import { dice } from '../../lib/dice';
 const { title, items } = services.layers, random = dice(31);
 const dots = Array.from({ length: 49 }, (_, i) => ({ x: 22 + (i % 7) * 26, y: 22 + Math.floor(i / 7) * 26, r: 2 + random() * 5 }));
-const waves = [0, 1, 2, 3, 4].map((k) => `M16 ${36 + k * 32}` + Array.from({ length: 12 }, (_, i) => `l14 ${((i % 2 ? 1 : -1) * (4 + random() * 16)).toFixed(0)}`).join(''));
+/** The software in the middle: rows of readings, some long and some short. */
+const waves = Array.from({ length: 7 }, (_, k) => { let d = '', x = 24; while (x < 166) { const long = Math.min(176 - x, 14 + random() * 44); d += `M${x.toFixed(0)} ${28 + k * 24}h${long.toFixed(0)}`; x += long + 12; } return d; });
 ---
 
 <section class="seq layers" data-scene="studio" data-air='{"auraX":0.4,"floor":0}' data-seq="layers">

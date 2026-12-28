@@ -40,10 +40,10 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
                 >
                   <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
                 </button>
-                <ul class="drop" id={`drop-${item.label.toLowerCase()}`}>
+                <ul class="submenu" id={`drop-${item.label.toLowerCase()}`}>
                   {item.children.map((child) => (
                     <li>
-                      <a class="drop-link" href={link(child.href)} aria-current={current(child.href)}>
+                      <a class="submenu-link" href={link(child.href)} aria-current={current(child.href)}>
                         <span>{child.label}</span>
                         <small>{child.note}</small>
                       </a>
@@ -89,7 +89,7 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   .header { transition: color var(--t-ui); }
   .header[data-day]:not([data-menu-open]) { color: var(--black); }
   .header[data-day]::before { background: rgb(234 252 250 / 0.72); }
-  .header[data-day] .drop { color: var(--white); }
+  .header[data-day] .submenu { color: var(--white); }
   .header[data-day] .progress i { background: var(--black); }
   /* Reading progress. */
   .progress { position: absolute; inset: auto 0 0; height: 1px; opacity: 0; transition: opacity var(--t-ui); }
@@ -120,16 +120,16 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   .toggle svg { transition: transform var(--t-ui) var(--ease-settle); }
   .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 
-  .drop-link { display: grid; gap: var(--s1); padding: var(--s3); border-radius: 0.5rem; line-height: 1.3; transition: background-color var(--t-react); }
-  .drop-link:hover, .drop-link[aria-current] { background: rgb(44 221 203 / 0.14); }
-  .drop-link small { font-size: 0.9375rem; color: var(--turquoise-25); }
+  .submenu-link { display: grid; gap: var(--s1); padding: var(--s3); border-radius: 0.5rem; line-height: 1.3; transition: background-color var(--t-react); }
+  .submenu-link:hover, .submenu-link[aria-current] { background: rgb(44 221 203 / 0.14); }
+  .submenu-link small { font-size: 0.9375rem; color: var(--turquoise-25); }
 
   .menu-button { display: none; align-items: center; gap: var(--s3); min-height: 2.75rem; font-size: var(--size-small); }
   .menu-button path { transition: d var(--t-ui) var(--ease-settle); }
   .menu-button[aria-expanded='true'] path { d: path('M5 2L17 14M5 14L17 2'); }
 
   @media (min-width: 62rem) {
-    .drop {
+    .submenu {
       position: absolute;
       top: 100%;
       left: calc(var(--s3) * -1);
@@ -145,7 +145,9 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
       clip-path: inset(0 0 100% 0);
       transition: clip-path var(--t-ui) var(--ease-settle), opacity var(--t-react), visibility 0s var(--t-ui);
     }
-    .item[data-open] .drop { visibility: visible; opacity: 1; clip-path: inset(0); transition-delay: 0s; }
+    /* Open by hover and by keyboard without any script. The script adds taps, the arrow button and Escape. */
+    .item:is([data-open], :has(:focus-visible)):not([data-shut]) .submenu { visibility: visible; opacity: 1; clip-path: inset(0); transition-delay: 0s; }
+    @media (hover: hover) { .item:hover:not([data-shut]) .submenu { visibility: visible; opacity: 1; clip-path: inset(0); transition-delay: 0s; } }
   }
 
   @media (max-width: 61.99rem) {
@@ -168,7 +170,7 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     .item { display: block; padding: var(--s3) 0; border-bottom: 1px solid var(--line-soft); }
     .link { font-size: 1.75rem; font-weight: var(--weight-display); letter-spacing: -0.02em; }
     .toggle { display: none; }
-    .drop-link { padding: var(--s2) 0 var(--s2) var(--s3); border-left: 1px solid var(--line); border-radius: 0; font-size: 1.125rem; }
+    .submenu-link { padding: var(--s2) 0 var(--s2) var(--s3); border-left: 1px solid var(--line); border-radius: 0; font-size: 1.125rem; }
     .item--cta { border: 0; padding-top: var(--s4); }
     .item--cta .link { font-size: 1.125rem; font-weight: var(--weight-strong); letter-spacing: 0; min-height: 3rem; }
   }
@@ -178,14 +180,15 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   import { lockScroll } from '../motion/site';
 
   const wide = matchMedia('(min-width: 62rem)');
-  const canHover = matchMedia('(hover: hover)');
 
-  function setDrop(item: HTMLElement, open: boolean) {
+  /** Hover and focus open a submenu in CSS. `data-open` is a tap or a click, and `data-shut` keeps it closed after Escape although the pointer is still there. */
+  function setDrop(item: HTMLElement, open: boolean, shut = false) {
     item.toggleAttribute('data-open', open);
+    item.toggleAttribute('data-shut', shut);
     item.querySelector('[data-drop-button]')?.setAttribute('aria-expanded', String(open));
   }
-  const closeDrops = (except?: Element | null) =>
-    document.querySelectorAll<HTMLElement>('[data-drop][data-open]').forEach((item) => item !== except && setDrop(item, false));
+  const drops = () => document.querySelectorAll<HTMLElement>('[data-header] [data-drop]');
+  const closeDrops = (except?: Element | null) => drops().forEach((item) => item !== except && (item.hasAttribute('data-open') || item.hasAttribute('data-shut')) && setDrop(item, false));
 
   function setMenu(open: boolean) {
     const header = document.querySelector<HTMLElement>('[data-header]');
@@ -199,22 +202,40 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   }
   const menuOpen = () => document.querySelector('[data-header]')?.hasAttribute('data-menu-open') ?? false;
 
+  // Everything listens on the document, so nothing has to start again when the page changes.
+  let touch = false;
+  document.addEventListener('pointerdown', (event) => { touch = event.pointerType !== 'mouse'; }, { capture: true, passive: true });
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse' || !wide.matches) return;
+    const item = (event.target as Element).closest<HTMLElement>('[data-drop]');
+    closeDrops(item);
+    if (item && !item.hasAttribute('data-shut') && !item.hasAttribute('data-open')) setDrop(item, true);
+  }, { passive: true });
+  document.addEventListener('focusin', (event) => {
+    if (!wide.matches) return;
+    const target = event.target as Element, item = target.closest<HTMLElement>('[data-drop]');
+    closeDrops(item);
+    if (item && target.matches(':focus-visible') && !item.hasAttribute('data-shut')) setDrop(item, true);
+  });
+
   document.addEventListener('click', (event) => {
     const target = event.target as Element;
     if (target.closest('[data-menu-button]')) return setMenu(!menuOpen());
-    const button = target.closest('[data-drop-button]');
-    const item = target.closest<HTMLElement>('[data-drop]');
-    if (button && item) setDrop(item, button.getAttribute('aria-expanded') !== 'true');
+    const item = target.closest<HTMLElement>('[data-drop]'), open = item?.hasAttribute('data-open') ?? false;
+    if (item && target.closest('[data-drop-button]')) setDrop(item, !open, open);
+    // The first tap on the word shows its pages, the second one goes there.
+    else if (item && wide.matches && touch && !open && target.closest('.link')) { event.preventDefault(); event.stopPropagation(); setDrop(item, true); }
+    else if (item && target.closest('a')) setDrop(item, false, true);
     closeDrops(item);
     if (menuOpen() && target.closest('[data-nav] a')) setMenu(false);
-  });
+  }, { capture: true });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     const open = document.querySelector<HTMLElement>('[data-drop][data-open]');
     if (open) {
       if (open.contains(document.activeElement)) open.querySelector<HTMLElement>('[data-drop-button]')?.focus();
-      closeDrops();
+      setDrop(open, false, true);
     } else if (menuOpen()) {
       setMenu(false);
       document.querySelector<HTMLElement>('[data-menu-button]')?.focus();
@@ -240,17 +261,10 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
         else a.setAttribute(name, value);
       }
     });
-    closeDrops();
+    // On the new page the list stays closed until the pointer comes back to it.
+    drops().forEach((item) => setDrop(item, false, item.matches(':hover')));
     if (menuOpen()) setMenu(false);
   });
 
-  document.addEventListener('astro:page-load', () => {
-    onScroll();
-    document.querySelectorAll<HTMLElement>('[data-drop]:not([data-ready])').forEach((item) => {
-      item.dataset.ready = '';
-      item.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && canHover.matches && wide.matches && setDrop(item, true));
-      item.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && wide.matches && setDrop(item, false));
-      item.addEventListener('focusout', (e) => wide.matches && !item.contains(e.relatedTarget as Node | null) && setDrop(item, false));
-    });
-  });
+  document.addEventListener('astro:page-load', onScroll);
 </script>
