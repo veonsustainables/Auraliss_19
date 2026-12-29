@@ -1,5 +1,76 @@
 # Progress
 
+## The third fix, 29 December 2026
+
+On the branch `fix-characters-travel`, from the tag `before-fix-3`. On this computer only, not pushed.
+
+| Step | State |
+|---|---|
+| 0. Tag, branch, list of every hold | done, see [holds.md](holds.md) |
+| 1. No waiting | done. All holds and spacers for characters are gone. Seven sections still hold still, because their words change at each step |
+| 2. Characters travel with the text | done, see [characters.md](characters.md) and [placements.md](placements.md) |
+| 3. One calm action per block, speed limit | done, 45 actions beside 34 blocks. Hard hat in 21 of Ayam's 23 (91 percent) |
+| 4. Flicker | done, the causes are in [bugs.md](bugs.md) |
+| 5. Overlapping text | done, on all pages at five sizes |
+| 6. Tests | done, see below |
+
+### Results
+
+Chrome on this computer, on the finished build. "Five sizes" are 1920 x 950, 1536 x 730, 1366 x 650, 1024 x 768 and 390 x 844.
+
+| Test | Sizes | Result |
+|---|---|---|
+| Single wheel steps, every page: never more than two steps in a row without something new (`qa/steps.mjs`) | 1440 x 900 and the four large ones of the five | all 19 pages passed at each size. Before: 18 of 19 failed at 1440 x 900, with up to 19 empty steps in a row |
+| The same on a phone | 390 x 844 | 13 of 19 passed. The other six have a stretch of 3 or 4 steps, see below |
+| Characters in wheel steps and hard flings: no jump, no flash, speed limit, no action played on the way, the right one at rest (`qa/travel.mjs`) | five sizes and 1440 x 900 | 1,976 checks passed |
+| To and fro over the border of two blocks: no flipping | the same six | 145 passed |
+| Nobody over words or under the header, nobody alone on the screen | the same six | 1,669 and 30 passed |
+| Standing still half a second after the scroll. Who still has a way to go gets the time for it at walking pace | the same six | 262 of 270. See below |
+| Words over words, cut words, sideways scrolling, console (`qa/overlaps.mjs`) | 19 pages at the five sizes | 380 checks passed. The build before fails with "What she keeps an eye on" at all four large sizes |
+| Eyes and head on the mouse, touch, small motion, new window size, reload, first screens, one character per page (`qa/live.mjs`) | 1440 x 900, 390 x 844 | 722 checks passed |
+| Header and menus on every page (`qa/header.mjs`) | mouse, tablet, phone | 2,010 checks passed |
+| Every page (`qa/pages.mjs`), six products (`qa/products.mjs`), clicking through the site (`qa/visit.mjs`) | 1440, 1024, 390 | all passed |
+| Empty pictures while the window or the quality changes | 1440 x 900 | none in 804 frames |
+
+### What is not perfect
+
+- **At rest within half a second:** when one of them still has a way to go as the page stops, it takes longer, because the speed is limited. Zyren's last footstep then comes after 0.6 to 0.9 seconds. The longest are in her walk through the decision, which was to stay as it is, and at 1366 x 650.
+- **In that walk** she may go up to 5.4 metres a second in a hard fling, so that she stays beside her point. Everywhere else the limit is 2.7.
+- **On phones** six pages have a stretch of 3 or 4 steps of 100 pixels with nothing new to read. That is the height of one character, and the sizes were to stay. There are always words on the screen beside them.
+
+### Height of each page, before → after, in pixels
+
+| Page | 1440 x 900 | 1920 x 950 | 1536 x 730 | 1366 x 650 | 1024 x 768 | 390 x 844 |
+|---|---|---|---|---|---|---|
+| / | 19,302 → 11,363 | 20,507 → 12,200 | 16,599 → 10,247 | 15,407 → 9,688 | 16,917 → 10,095 | 19,883 → 12,723 |
+| /agents | 12,959 → 8,273 | 13,661 → 8,759 | 10,637 → 7,009 | 9,536 → 6,342 | 11,137 → 7,170 | 12,784 → 7,829 |
+| /blog | 5,801 → 4,289 | 6,166 → 4,570 | 5,226 → 3,992 | 4,924 → 3,812 | 5,174 → 3,869 | 5,874 → 4,507 |
+| /blog/questions-before-you-connect-a-machine | 3,341 → 3,197 | 3,779 → 3,627 | 3,311 → 3,183 | 3,207 → 3,079 | 3,013 → 2,885 | 3,368 → 3,165 |
+| /blog/what-is-a-digital-twin | 2,681 → 2,537 | 2,875 → 2,723 | 2,647 → 2,519 | 2,579 → 2,451 | 2,440 → 2,312 | 2,910 → 2,708 |
+| /blog/where-to-start-with-automation | 2,896 → 2,752 | 3,182 → 3,030 | 2,872 → 2,744 | 2,786 → 2,658 | 2,593 → 2,465 | 3,039 → 2,836 |
+| /contact | 1,602 → 1,602 | 1,615 → 1,615 | 1,591 → 1,591 | 1,593 → 1,593 | 1,550 → 1,550 | 2,702 → 2,702 |
+| /products | 15,073 → 7,660 | 15,916 → 8,119 | 12,473 → 6,510 | 11,251 → 5,967 | 12,978 → 6,647 | 14,395 → 7,745 |
+| /products/auraflow | 8,067 → 4,647 | 8,522 → 4,912 | 6,816 → 4,051 | 6,241 → 3,788 | 7,118 → 4,263 | 8,107 → 5,086 |
+| /products/ayam | 11,642 → 7,262 | 12,451 → 7,828 | 9,952 → 6,418 | 9,145 → 5,971 | 10,101 → 6,353 | 11,803 → 7,478 |
+| /products/eidos | 6,175 → 4,033 | 6,523 → 4,262 | 5,262 → 3,514 | 4,822 → 3,251 | 5,387 → 3,554 | 6,207 → 4,384 |
+| /products/guardian | 6,625 → 5,041 | 6,998 → 5,326 | 5,627 → 4,331 | 5,147 → 3,979 | 5,825 → 4,469 | 6,038 → 4,822 |
+| /products/nimolink | 7,255 → 5,041 | 7,665 → 5,328 | 6,237 → 4,441 | 5,785 → 4,177 | 6,409 → 4,606 | 7,152 → 5,203 |
+| /products/zyren | 14,895 → 7,373 | 15,725 → 7,861 | 12,251 → 6,350 | 11,012 → 5,822 | 12,790 → 6,500 | 13,670 → 7,325 |
+| /research | 7,824 → 4,943 | 8,244 → 5,172 | 6,609 → 4,283 | 6,061 → 3,965 | 6,782 → 4,346 | 7,755 → 5,590 |
+| /services | 9,810 → 7,506 | 10,244 → 7,812 | 8,380 → 6,489 | 7,780 → 6,040 | 8,598 → 6,622 | 9,376 → 7,055 |
+| /services/application | 7,824 → 5,358 | 8,255 → 5,670 | 6,604 → 4,647 | 6,022 → 4,291 | 6,805 → 4,713 | 7,238 → 5,255 |
+| /services/automation | 12,865 → 9,125 | 13,561 → 9,699 | 10,812 → 7,880 | 9,869 → 7,289 | 11,260 → 8,048 | 12,026 → 9,030 |
+| /services/electrical-instrumentation | 7,194 → 4,926 | 7,590 → 5,196 | 6,093 → 4,275 | 5,595 → 3,987 | 6,348 → 4,408 | 6,833 → 4,968 |
+| **All 19** | **-35 %** | **-34 %** | **-33 %** | **-32 %** | **-34 %** | **-31 %** |
+
+Not tested: a real phone, a real touch screen (touch was simulated in Chrome), Safari and Firefox.
+
+Decided on the way:
+
+- **Second and third line of "The work and the decision, in one place"** stand on the right, and the last one comes a little later, because nobody may stand over the words and every scroll has to bring something.
+- **The step-by-step walk** kept its hold, its points and its movement. Only her pace has a limit now, and the lights wait for her.
+- **The menu** closed by Escape no longer opens again when something moves under a mouse that lies still. Nothing else in the header changed.
+
 ## The fix of 29 December 2026
 
 On the branch `fix-characters-hold`, from the tag `before-fix-2`. On this computer only, not pushed.

@@ -178,7 +178,9 @@ const PARTS = {
           const does = () => __stage().actors.get(who).shown.moment?.does, two = () => new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d))); go(a); await two(); await two();
           const from = does(); let y = a; while (y < b && does() === from) { y += 6; go(y); await two(); }
           if (does() === from) return 0;
-          let n = 0, last = does(); for (let k = 0; k < 8; k++) { go(y + (k % 2 ? 1 : -1) * innerHeight * 0.025); await two(); if (does() !== last) { n++; last = does(); } } return n;
+          // Only what can be seen counts: at the end of one place he or she is behind the header, and at the beginning of the next one still under the window.
+          const shows = () => { const q = __stage().actors.get(who), feet = innerHeight / 2 - q.floor; return q.visible && Math.min(feet, innerHeight) - Math.max(feet - q.height * q.scale, 80) > innerHeight * 0.05; };
+          let n = 0, last = does(); for (let k = 0; k < 8; k++) { go(y + (k % 2 ? 1 : -1) * innerHeight * 0.025); await two(); if (does() !== last && shows()) { n++; last = does(); } } return n;
         }, { who, a: a.y, b: b.y });
         say('edge', flips <= 1, `${label} ${who}: between "${a.does}" and "${b.does}" it flips ${flips} times`);
       }

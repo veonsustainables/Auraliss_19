@@ -1,8 +1,70 @@
 # Where Ayam and Zyren appear
 
-## Now (29 December 2026)
+## Now (fix brief 3, 29 December 2026)
 
-One rule for every place, on a desktop and on a phone:
+Nothing waits for them any more. The text scrolls normally, and each of them stands beside the block that is being read, scrolls with it, and does **one** calm thing that belongs to its heading. The action is spread over the whole time the block is on the screen.
+
+When the next block has a place of its own, Zyren walks there and Ayam bounces. Nobody is ever in two places: the next one is taken as soon as the last one has gone behind the header.
+
+45 actions beside 34 blocks of text. The last two columns say where the character stands: on a desktop beside the words, on a phone above or below them.
+
+| Page | Words | Who | What he or she does | Desktop | Phone |
+|---|---|---|---|---|---|
+| Home | We are a technology company for people who run machines. We … | Zyren | Uncrosses her arms and opens her hand to the words | right | middle |
+| Home | Automation as a Service | Ayam | Turns from the machine to the words | middle | middle |
+| Home | Auraflow, the digital twin | Zyren | In her lab coat, takes out her tablet and compares the motor with its twin | middle | middle |
+| Home | The work and the decision, in one place | Ayam | In sunglasses, looks up at her | left | right |
+| Home | The work and the decision, in one place | Zyren | In sunglasses, crosses her arms | left | left |
+| Products | Ayam | Ayam | Leans over to you, curious | left | middle |
+| Products | Zyren | Zyren | Folds her arms and turns to the words | right | middle |
+| Products | A machine makes a new noise | Ayam | Leans down to the new noise and listens | middle | left |
+| Products | A machine makes a new noise | Zyren | Thinks about what a stop would delay | right | comes as soon as the place before is gone |
+| Products | An order changes | Ayam | Looks up and works out the new settings | middle | left |
+| Products | An order changes | Zyren | Takes out her tablet and moves the plan | right | right |
+| Products | Two repairs are due at once | Ayam | Straightens up and says how long each one takes | middle | left |
+| Products | Two repairs are due at once | Zyren | Points to the one that goes first | right | right |
+| Products | Listen in | Ayam | Leans across and tells her what he has heard | left | left |
+| Products | Listen in | Zyren | Opens her hand and answers him | right | right |
+| Ayam page | Ayam | Ayam | Stretches up and turns to you | right | middle |
+| Ayam page | He looks before he touches | Ayam | Looks along the machine, from one side to the other | right | middle |
+| Ayam page | Something does not add up | Ayam | Tilts his head: something does not add up | right | middle |
+| Ayam page | He gets down to the cause | Ayam | Ducks down to the cause | right | middle |
+| Ayam page | And then he knows | Ayam | Comes up again, and knows | right | middle |
+| Ayam page | Every part knows where it belongs | Ayam | In his lab coat, follows the parts from the first to the last | left | middle |
+| Ayam page | Ayam finds it. Zyren decides when. | Ayam | Turns to the words and winks | comes as soon as the place before is gone | middle |
+| Zyren page | Zyren | Zyren | Uncrosses her arms and opens her hand to her name | left | middle |
+| Zyren page | Walk through a decision with her | Zyren | Walks through a decision from point to point, stops at the options, and leaves the last point to you | left | right |
+| Zyren page | What she keeps an eye on | Zyren | Goes through the list on her tablet | right | middle |
+| Zyren page | Nothing happens without you | Zyren | Opens both hands to you: the last word is yours | right | middle |
+| Zyren page | She has the overview. He has the tools. | Zyren | Waves to you | left | middle |
+| Agents | One goes close, one keeps the distance | Ayam | Leans forward into the first light | right | left |
+| Agents | One goes close, one keeps the distance | Zyren | Keeps her distance in the second light and folds her arms | right | right |
+| Agents | Ayam | Ayam | Looks over to the points of light | left | comes as soon as the place before is gone |
+| Agents | He goes closer | Ayam | Goes closer | left | left |
+| Agents | Until one point is wrong | Ayam | Looks up at the one that is wrong | left | left |
+| Agents | Zyren | Zyren | Folds her arms and looks over the floor | right | middle |
+| Agents | She steps back | Zyren | Steps back | right | middle |
+| Agents | Until the floor makes sense | Zyren | Points out what comes first | right | middle |
+| Agents | A machine says something | Ayam | Listens to the machine | left | left |
+| Agents | A machine says something | Zyren | Reads on her tablet | right | right |
+| Agents | Ayam picks it up | Ayam | Bends down to it and knows the cause | left | left |
+| Agents | Ayam picks it up | Zyren | Looks up at him | right | right |
+| Agents | He passes it across | Ayam | Turns to her and sends it across | left | left |
+| Agents | He passes it across | Zyren | Takes it in her open hand | right | right |
+| Agents | Zyren makes it a decision | Ayam | Watches her | left | left |
+| Agents | Zyren makes it a decision | Zyren | Ticks off one task after the other | right | right |
+| Agents | And you have the last word | Ayam | Turns to you | left | left |
+| Agents | And you have the last word | Zyren | Folds her arms and looks at you | right | right |
+
+All other pages have no characters, and their models are not loaded there. `node qa/travel.mjs` follows both of them through every page, frame by frame.
+
+---
+
+# Before fix brief 3 (tag `before-fix-3`)
+
+This part describes the build in which sections were held for the characters. The test it names was replaced by `qa/travel.mjs`.
+
+One rule for every place was, on a desktop and on a phone:
 
 1. The character scrolls in with its section, in the first pose.
 2. As soon as the character is fully in the window, the section is held. This is where the action **starts**.

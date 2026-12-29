@@ -205,8 +205,13 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   // Everything listens on the document, so nothing has to start again when the page changes.
   let touch = false;
   document.addEventListener('pointerdown', (event) => { touch = event.pointerType !== 'mouse'; }, { capture: true, passive: true });
+  let at = '';
   document.addEventListener('pointerover', (event) => {
     if (event.pointerType !== 'mouse' || !wide.matches) return;
+    // The mouse lies still and something on the page moves under it: that says nothing about the menus. One closed by Escape would open again.
+    const now = `${event.clientX} ${event.clientY}`;
+    if (now === at) return;
+    at = now;
     const item = (event.target as Element).closest<HTMLElement>('[data-drop]');
     closeDrops(item);
     if (item && !item.hasAttribute('data-shut') && !item.hasAttribute('data-open')) setDrop(item, true);

@@ -23,6 +23,7 @@ Measured frame by frame on the old build, before anything was changed.
 | Phones: Zyren was alone on the screen for a moment, on Home and on her own page | She stood below the last words of a section | She stands between the heading and the text |
 | Phones: up to 600 pixels of scrolling with nothing new to read | The picture was as high as the window, with room for the header above and empty space under the feet | The picture is only as high as the characters are, and the words follow right under them |
 | After a tablet was turned, or a window went from phone size to desktop size, pictures were moved for the old size, and Zyren stood beside her light | The pictures were set up once, for the size the page opened with, and the last drawing ran after the cleaning up | They are set up again when that line is crossed, and cleaning up comes last (`site.ts`, `kit.ts`) |
+| A menu closed by Escape could open again by itself | A picture moved under a mouse that lay still, and the browser reports that like a movement of the mouse | It only counts when the mouse has moved |
 | Phones: with "Reduce motion" switched on in the middle of a page, words beside pictures stayed invisible | They kept the strength the scroll had given them last | Without motion the scroll no longer says how strong they are |
 
 ---

@@ -9,7 +9,7 @@ A section stands still only when its **text changes at each step**. These seven 
 | Page | Section | What changes while it stands still | Room to scroll |
 | --- | --- | --- | --- |
 | Zyren | Walk through a decision with her | six points light up one after the other, options open, one is chosen | one screen, as before |
-| Zyren | One role at a time | three roles | 24 % of a screen |
+| Zyren | One role at a time | three roles | 24 % of a screen, 10 % on phones |
 | Agents | The hand-off | five texts and a list of tasks | 88 % |
 | Eidos | It scans, and it finds | three texts and seven names | 48 % |
 | Auraflow | First, the sensors tell it everything | three texts | 26 % |
