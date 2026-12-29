@@ -108,7 +108,7 @@ export class ZyrenActor extends Living {
       const way = mix(facing, yaw0, on), wide = 1 - moving, behind = (leg: typeof a) => { const h = this.home(leg.side, x, z, way, wide); return Math.hypot(h.x - leg.planted.x, h.z - leg.planted.z); }, sa = a.step >= 0 ? -1 : behind(a), sb = b.step >= 0 ? -1 : behind(b), leg = sa > sb ? a : b;
       if (Math.max(sa, sb) > (speed > 0.08 ? 0.085 : 0.03)) {
         leg.step = 0;
-        leg.time = clamp(0.18 + Math.min(speed, 0.8) * 0.17 - speed * 0.07, 0.15, 0.32);
+        leg.time = clamp(0.165 + Math.min(speed, 0.8) * 0.19 - speed * 0.07, 0.15, 0.32);
         Object.assign(leg.from, leg.planted);
         const h = this.home(leg.side, x, z, way, wide), ahead = Math.min(leg.time * 1.35, speed > 0.01 ? Math.max(far, Math.abs(vz) * 0.2) / speed : 0);
         Object.assign(leg.to, { x: h.x + vx * ahead, z: h.z + vz * ahead });

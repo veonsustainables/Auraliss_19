@@ -42,8 +42,10 @@ import { pages } from '../../data/pages';
   .pool { position: absolute; left: 0; right: 0; bottom: 0; height: 9svh; translate: 0 50%; border-radius: 50%; border: 1.5px solid rgb(44 221 203 / 0.75); background: radial-gradient(closest-side, rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.08)); box-shadow: 0 0 4rem rgb(44 221 203 / 0.35); opacity: calc(0.35 + var(--on) * 0.65); scale: calc(0.86 + var(--on) * 0.14); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .opening, .words { max-width: none; }
+    .opening { height: auto; min-height: 62svh; }
     .opening h1 { font-size: min(11.4vw, 6.4svh); }
-    /* Below the words. */
+    /* The words, and both of them right under the words. */
+    .seq__hold { height: 78svh; --floor: 72svh; padding-top: 5svh; }
     .spot { height: calc(var(--floor) + 34svh); top: -34svh; } .spot--a { left: 27%; } .spot--z { left: 74%; }
     .cone, .spot--a .cone { background: linear-gradient(transparent, rgb(44 221 203 / 0.26) 28%, transparent 68%); }
     .pool { height: 5svh; }

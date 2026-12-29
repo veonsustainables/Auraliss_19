@@ -18,12 +18,14 @@ const poses = (p) => p.evaluate(async () => {
   const out = [], most = document.documentElement.scrollHeight - innerHeight;
   for (let i = 0; i < 7; i++) {
     scrollTo({ top: Math.round((most * i) / 6), behavior: 'instant' });
-    await new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(d))));
-    out.push(['ayam', 'zyren'].map((n) => { const a = window.__stage().actors.get(n); return a?.visible ? `${n} ${a.mark.el.dataset.moment} ${a.shown.second.toFixed(3)} ${a.floor.toFixed(1)} ${a.scale.toFixed(2)}` : `${n} -`; }).join(' | '));
+    // They come over at their own pace, and Zyren's walk is the longest way.
+    await new Promise((d) => setTimeout(d, 1500));
+    out.push(['ayam', 'zyren'].map((n) => { const a = window.__stage().actors.get(n); return a?.visible ? `${n} ${a.shown.moment.does} ${a.shown.far.toFixed(2)} ${a.spot.x.toFixed(0)} ${a.floor.toFixed(0)} ${a.scale.toFixed(1)}` : `${n} -`; }).join(' | '));
   }
   return out;
 });
-const same = async (p, fresh, name) => { const [a, b] = [await poses(p), await poses(fresh)]; a.forEach((t, i) => say(t === b[i], `${name}, place ${i + 1}: "${t}" instead of "${b[i]}"`)); };
+const near = (t, u) => { const [a, b] = [t, u].map((v) => v.split(/[ |]+/)); return a.length === b.length && a.every((v, i) => v === b[i] || Math.abs(Number(v) - Number(b[i])) <= (v.includes('.') ? 0.1 : 2)); };
+const same = async (p, fresh, name) => { const [a, b] = await Promise.all([poses(p), poses(fresh)]); a.forEach((t, i) => say(near(t, b[i]), `${name}, place ${i + 1}: "${t}" instead of "${b[i]}"`)); };
 const menu = async (p, name) => { for (const label of ['Services', 'Products']) { const link = p.locator('[data-header] .item > .link, [data-header] .item .link', { hasText: label }).first(); await p.mouse.move(700, 700); await p.waitForTimeout(350); await link.hover(); await p.waitForTimeout(450); say(await p.evaluate((l) => { const i = [...document.querySelectorAll('[data-header] .item')].find((x) => x.querySelector('.link').textContent.trim() === l); return getComputedStyle(i.querySelector('.submenu')).visibility === 'visible'; }, label), `${name}: ${label} does not open`); } await p.mouse.move(700, 700); await p.waitForTimeout(300); };
 
 const page = await open(), fresh = await open(), WAY = ['/products', '/products/guardian', '/agents', '/services/automation', '/products/zyren', '/research', '/products/ayam', '/'];

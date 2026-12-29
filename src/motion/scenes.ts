@@ -16,9 +16,12 @@ const small = matchMedia(phone);
 /** Where the pictures end on a phone, as a share of the window. */
 const FOOT = 0.6;
 function fade(steps: HTMLElement[]) {
+  const shot = steps[0]?.closest('.shot'), hold = shot?.querySelector('.shot__hold')?.getBoundingClientRect(), somebody = shot?.querySelector('.figure--held')?.getBoundingClientRect();
+  // Somebody in the picture: then it ends a little under the feet.
+  const foot = hold && somebody ? (somebody.bottom - hold.top) / innerHeight + 0.07 : FOOT;
   steps.forEach((step, i) => {
     if (!small.matches) { step.style.removeProperty('--rise'); return; }
-    const H = innerHeight, left = resting(step, true) / H, clear = ((step.firstElementChild?.getBoundingClientRect().top ?? 0) / H - FOOT) / 0.05;
+    const H = innerHeight, left = step.getBoundingClientRect().bottom / H - 1, clear = ((step.firstElementChild?.getBoundingClientRect().top ?? 0) / H - foot) / 0.05;
     // The last words leave together with their picture, so nothing has to hide them.
     const seen = left >= 0 ? 1 - (left - 0.1) / 0.2 : i === steps.length - 1 ? 1 : Math.max(1 + (left + 0.01) / 0.06, clear);
     step.style.setProperty('--rise', Math.min(1, Math.max(0, seen)).toFixed(3));

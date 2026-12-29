@@ -38,7 +38,7 @@ export class AyamActor extends Living {
   private wants = { body: new Follow(new Float32Array(Object.keys(W).length), new Float32Array([12, 12, 12.5, 15, 15])), face: new Follow(new Float32Array(WIDE - FACE), 15) };
   private goal = { body: new Float32Array(Object.keys(W).length), face: new Float32Array(WIDE - FACE) };
   /** Jelly: how long he is, and how far his top and his hat are behind. */
-  private jelly = { long: new Spring(1, 17, 0.42), x: new Spring(0, 13, 0.3), z: new Spring(0, 13, 0.3), hatX: new Spring(0, 15, 0.5), hatZ: new Spring(0, 15, 0.5) };
+  private jelly = { long: new Spring(1, 17, 0.42), x: new Spring(0, 13, 0.3), z: new Spring(0, 13, 0.3), hatX: new Spring(0, 16, 0.62), hatZ: new Spring(0, 16, 0.62) };
   /** His bounces on the way: how many so far, how much he is on the way (0 to 1), and how much still runs through him. */
   private trip = { far: 0, on: 0, ripple: 0, time: 0, vx: 0, vz: 0 };
   /** Jelly that answers to the scroll and settles by itself. */

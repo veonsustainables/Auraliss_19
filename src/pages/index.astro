@@ -71,10 +71,10 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`} data-act="home/showcase">
     <Iris />
     <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
-    <!-- The decision stands beside the last line, and the work under it: in one place. -->
+    <!-- The work and the decision stand beside the last line: in one place. -->
     <div class="both" data-stay>
       <Figure who="zyren" left="2vw" smallLeft="4vw" from="left" held />
-      <Figure who="ayam" right="17vw" smallRight="6vw" from="right" held />
+      <Figure who="ayam" right="49vw" smallRight="6vw" from="back" held />
     </div>
   </section>
 
@@ -150,10 +150,12 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
 
   /* Showcase */
   .showcase { position: relative; min-height: 102svh; padding: calc(var(--header-h) + 2.5svh) var(--gutter) 0; overflow-x: clip; }
-  /* Three lines, and under them Ayam in his full size: in a low window the letters give way, not he. */
-  .big { max-width: none; font-size: min(9.4vw, (54svh - var(--header-h)) / 2.94); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
+  /* Zyren stands in her full size under the first line: in a low window the letters give way, not she. */
+  .big { max-width: none; font-size: min(9.4vw, (25svh - var(--header-h)) / 0.98); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
   /* Zyren stands under the first line, beside the other two. */
   .big span:nth-child(n + 2) { justify-self: end; }
+  /* The last line comes later, beside both of them. */
+  .big span:nth-child(3) { margin-top: 25svh; }
   .both { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; --floor: 97svh; }
 
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s6); }
@@ -191,6 +193,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     .needs a { grid-template-columns: 1fr; }
     .showcase { min-height: 82svh; }
     .big { font-size: min(13.4vw, 10svh); }
+    .big span:nth-child(3) { margin-top: 0; }
     .quotes ul { grid-template-columns: 1fr; gap: var(--s6); }
     .research { grid-template-columns: 1fr; }
     .research .title { position: static; }

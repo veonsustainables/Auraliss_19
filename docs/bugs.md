@@ -21,6 +21,9 @@ Measured frame by frame on the old build, before anything was changed.
 | The two of them stood over the large words on Home in wide, low windows | The letters grew with the width only | They are measured from the height that is left as well |
 | Guardian: the small note lay on "Company E" | The picture filled the window down to the note | The note has a strip of its own |
 | Phones: Zyren was alone on the screen for a moment, on Home and on her own page | She stood below the last words of a section | She stands between the heading and the text |
+| Phones: up to 600 pixels of scrolling with nothing new to read | The picture was as high as the window, with room for the header above and empty space under the feet | The picture is only as high as the characters are, and the words follow right under them |
+| After a tablet was turned, or a window went from phone size to desktop size, pictures were moved for the old size, and Zyren stood beside her light | The pictures were set up once, for the size the page opened with, and the last drawing ran after the cleaning up | They are set up again when that line is crossed, and cleaning up comes last (`site.ts`, `kit.ts`) |
+| Phones: with "Reduce motion" switched on in the middle of a page, words beside pictures stayed invisible | They kept the strength the scroll had given them last | Without motion the scroll no longer says how strong they are |
 
 ---
 

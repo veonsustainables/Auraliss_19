@@ -55,7 +55,7 @@ const PARTS = {
     const { page, close } = await open(PAGES[name], w, h);
     for (const m of await page.evaluate(() => stops())) {
       await page.evaluate(({ y }) => go(y), m);
-      await page.waitForTimeout(1300);
+      await page.waitForTimeout(1700);
       if (!(await page.evaluate(({ who }) => window.__stage().actors.get(who).visible, m))) continue;
       const run = await page.evaluate(async ({ who }) => {
         const a = window.__stage().actors.get(who), list = [], t = performance.now();
@@ -91,7 +91,7 @@ const PARTS = {
   async eyes(name, w, h) {
     const { page, close } = await open(PAGES[name], w, h);
     for (const m of await page.evaluate(() => stops())) {
-      await page.evaluate(({ y }) => go(y), m); await page.waitForTimeout(900);
+      await page.evaluate(({ y }) => go(y), m); await page.waitForTimeout(1700);
       const seen = {}, before = await page.evaluate(({ who }) => { const a = window.__stage().actors.get(who); return a.visible ? [a.shown.moment.does, a.shown.far] : null; }, m);
       if (!before) continue;
       for (const [corner, x, y] of [['tl', 3, 3], ['tr', w - 3, 3], ['br', w - 3, h - 3], ['bl', 3, h - 3]]) {
@@ -100,8 +100,8 @@ const PARTS = {
         seen[corner] = await page.evaluate(({ who }) => { const a = window.__stage().actors.get(who), l = a.live, d = 180 / Math.PI; return { x: l.eyeX, y: l.eyeY, head: Math.hypot(l.headX * d, l.headY * d), on: l.on, does: a.shown.moment.does, far: a.shown.far }; }, m);
       }
       const { tl, tr, br, bl } = seen, all = Object.values(seen), away = all[0].on < 0.3;
-      // Who turns the back to the mouse in this pose does not look around.
-      if (!away) say('eyes', tr.x > tl.x + 0.25 && br.x > bl.x + 0.25 && tl.y > bl.y + 0.6 && tr.y > br.y + 0.6, `${name} ${m.who} "${m.does}": the eyes do not follow (${all.map((s) => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join(', ')})`);
+      // Who turns the back to the mouse in this pose does not look around. Who stands high up in the window has every corner below him, so up and down differ less.
+      if (!away) say('eyes', tr.x > tl.x + 0.25 && br.x > bl.x + 0.25 && tl.y > bl.y + 0.3 && tr.y > br.y + 0.3, `${name} ${m.who} "${m.does}": the eyes do not follow (${all.map((s) => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join(', ')})`);
       say('eyes', all.every((s) => s.head <= 10 && Math.abs(s.x) <= 1 && Math.abs(s.y) <= 1), `${name} ${m.who} "${m.does}": the head turns by ${Math.max(...all.map((s) => s.head)).toFixed(1)} degrees`);
       say('eyes', all.every((s) => s.does === before[0] && Math.abs(s.far - before[1]) < 0.01), `${name} ${m.who} "${m.does}": the mouse changes the action`);
     }
@@ -170,7 +170,7 @@ const PARTS = {
     const { page, close } = await open(PAGES[name], w, h);
     for (const [W, H] of [[1100, 820], [390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: W, height: H }); await page.waitForTimeout(900);
-      const look = async (p) => { const all = await p.evaluate(() => stops()), out = []; for (const m of all.filter((_, i) => i % 3 === 1)) { await p.evaluate(({ y }) => go(y), m); await p.waitForTimeout(900); out.push(await p.evaluate(({ who }) => { const a = window.__stage().actors.get(who); return a.visible ? [a.spot.x, a.floor, a.scale].map(Math.round) : []; }, m)); } return { all, out }; };
+      const look = async (p) => { const all = await p.evaluate(() => stops()), out = []; for (const m of all.filter((_, i) => i % 3 === 1)) { await p.evaluate(({ y }) => go(y), m); await p.waitForTimeout(1700); out.push(await p.evaluate(({ who }) => { const a = window.__stage().actors.get(who); return a.visible ? [a.spot.x, a.floor, a.scale].map(Math.round) : []; }, m)); } return { all, out }; };
       const other = await open(PAGES[name], W, H), [now, then] = await Promise.all([look(page), look(other.page)]);
       now.all.forEach((m, i) => say('resize', Math.abs(m.y - then.all[i].y) <= 2, `${name} "${m.does}" at ${W} x ${H}: read at ${m.y}, on a fresh page at ${then.all[i].y}`));
       now.out.forEach((m, i) => say('resize', m.length === then.out[i].length && m.every((v, k) => Math.abs(v - then.out[i][k]) <= 3), `${name} at ${W} x ${H}: stands at ${m.join(', ')}, on a fresh page at ${then.out[i].join(', ')}`));

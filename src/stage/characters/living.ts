@@ -183,7 +183,8 @@ export abstract class Living extends Actor {
 
     /* The way there. */
     this.scale = spot.scale;
-    const k = spot.scale, goalX = (box ? wayAt(p) * box.width : spot.x) + wish.x * k, goalZ = wish.z - (this.came ? 0 : 0.6), resized = this.size.W !== W || this.size.H !== H;
+    // On a phone a block passes in less than half the scroll, so they go less than half as far in it and are there just as soon.
+    const k = spot.scale, far = small ? 0.4 : 1, goalX = (box ? wayAt(p) * box.width : spot.x) + wish.x * far * k, goalZ = wish.z * far - (this.came ? 0 : 0.6), resized = this.size.W !== W || this.size.H !== H;
     this.size = { W, H };
     if (still || arrives) {
       const outside = (this.width * k) / 2 + 30;

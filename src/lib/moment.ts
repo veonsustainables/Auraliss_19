@@ -54,5 +54,5 @@ export function ease(value: number, speed: number, goal: number, quick: number, 
   return Math.abs(at - value) > most * dt ? [value + Math.sign(at - value) * most * dt, Math.sign(at - value) * most] : [at, v];
 }
 
-/** How many pixels are still to be scrolled until a step beside a picture rests: in the middle of the window, or on phones at its lower edge, under the picture. */
-export const resting = (step: Element, small = matchMedia(phone).matches) => { const s = step.getBoundingClientRect(); return small ? s.bottom - innerHeight : s.top + s.height / 2 - innerHeight / 2; };
+/** How many pixels are still to be scrolled until a step beside a picture rests: in the middle of the window, or on phones under the picture, at the lower edge of what holds still. */
+export const resting = (step: Element, small = matchMedia(phone).matches) => { const s = step.getBoundingClientRect(); return small ? s.bottom - (step.closest('.shot')?.querySelector<HTMLElement>('.shot__hold')?.offsetHeight ?? innerHeight) : s.top + s.height / 2 - innerHeight / 2; };

@@ -10,7 +10,7 @@ import { startForm } from './form';
 import { isReduced } from './preference';
 import { reveal } from './reveal';
 import { scenes } from './scenes';
-import { ease, time } from './tokens';
+import { ease, phone, time } from './tokens';
 
 gsap.registerPlugin(ScrollTrigger);
 gsap.ticker.lagSmoothing(0);
@@ -25,6 +25,9 @@ const extras: Record<string, () => Promise<{ default: () => void | (() => void) 
 const root = document.documentElement;
 let lenis: Lenis | null = null;
 let page: gsap.Context | null = null;
+/** The pictures that move with the scroll. On a phone they are laid out differently, so they are set up again when a tablet is turned or a window crosses that line. */
+let pictures: gsap.Context | null = null;
+const phones = matchMedia(phone);
 let stage: Stage | null = null;
 let visit = 0;
 
@@ -171,8 +174,10 @@ async function build() {
     const leave = extra?.default();
     scenes();
     reveal();
-    const finish = sequences?.default();
-    return () => { finish?.(); leave?.(); };
+    const draw = () => { pictures?.revert(); pictures = gsap.context(() => sequences?.default()); }, again = () => { draw(); ScrollTrigger.sort(); ScrollTrigger.refresh(); };
+    draw();
+    if (sequences) phones.addEventListener('change', again);
+    return () => { phones.removeEventListener('change', again); pictures?.revert(); pictures = null; leave?.(); };
   });
   onScreen.disconnect();
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));

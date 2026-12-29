@@ -16,14 +16,14 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const onPhone = () => matchMedia(phone).matches;
 export const all = <T extends Element = HTMLElement>(el: ParentNode, selector: string) => [...el.querySelectorAll<T>(selector)];
 
-const finals = new Set<() => void>(), again = new Set<() => void>();
+const finals = new Set<() => void>(), undo = new Set<() => void>(), again = new Set<() => void>();
 /** Leaves every picture finished. Runs when the page goes away or motion is switched off. */
-export function finish() { again.clear(); finals.forEach((f) => f()); finals.clear(); }
+export function finish() { again.clear(); for (const list of [finals, undo]) { list.forEach((f) => f()); list.clear(); } }
 // Whenever the page has been measured, every picture is drawn for the place the page is at. After a reload further down there is no scroll that would do it.
 // It comes after everything else that listens, because some pictures measure themselves first.
 ScrollTrigger.addEventListener('refresh', () => queueMicrotask(() => again.forEach((f) => f())));
-/** Something to undo when the page goes away. */
-export const atEnd = (f: () => void) => { finals.add(f); };
+/** Something to undo when the page goes away. It comes after the last drawing, so that nothing of it stays behind. */
+export const atEnd = (f: () => void) => { undo.add(f); };
 
 /** The scroll position at which an edge of an element reaches a height of the window: 'top 84%', 'center 46%', 'bottom bottom'. */
 function reaches(el: Element, when: string) {

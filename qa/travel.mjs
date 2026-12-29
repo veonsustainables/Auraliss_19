@@ -153,10 +153,10 @@ const PARTS = {
       const at = await page.evaluate(() => ({ y: Math.round(scrollY), who: ['ayam', 'zyren'].map((n) => [n, __stage().actors.get(n)]).filter(([, a]) => a?.visible).map(([n, a]) => ({ n, does: a.shown.moment.does, want: wanted(n) })) }));
       for (const { n: who, does, want } of at.who) { const near = want.filter((w) => w[0] - want[0][0] < H * 0.07).map((w) => w[1]); say('fling', near.includes(does), `${label} ${who} at ${at.y}: "${does}", but "${want[0]?.[1]}" is on the screen`); }
       for (const who of Object.keys(log[0].who)) {
-        // How long an action was wanted that is neither the first nor the last one, while the page was slow enough for it to be followed.
+        // How long an action was wanted that is neither the first nor the last one, while the page was slow enough for it to be followed. When the page only coasts on at a reading pace, the block is on the screen and its action is right.
         const own = log.filter((f) => f.who[who].on && f.who[who].view); if (own.length < 3) continue;
         const first = own[0].who[who].does, last = own.at(-1).who[who].does, time = {};
-        for (let i = 1; i < own.length; i++) { const d = own[i].who[who], ms = own[i].t - own[i - 1].t; if (d.does !== first && d.does !== last && Math.abs(own[i].y - own[i - 1].y) / Math.max(ms, 6) * 1000 < H * 1.5) time[d.does] = (time[d.does] ?? 0) + Math.min(ms, 100); }
+        for (let i = 1; i < own.length; i++) { const d = own[i].who[who], ms = own[i].t - own[i - 1].t; const pace = Math.abs(own[Math.min(own.length - 1, i + 3)].y - own[Math.max(0, i - 3)].y) / Math.max(6, own[Math.min(own.length - 1, i + 3)].t - own[Math.max(0, i - 3)].t) * 1000; if (d.does !== first && d.does !== last && pace < H * 1.5 && pace > H * 0.4) time[d.does] = (time[d.does] ?? 0) + Math.min(ms, 100); }
         const [which, longest] = Object.entries(time).sort((p, q) => q[1] - p[1])[0] ?? ['', 0];
         most('fling: longest time for an action in between, ms', longest, `${label} ${who} "${which}"`);
         say('fling', longest < 350, `${label} ${who}: "${which}" for ${Math.round(longest)} ms on the way`);
@@ -189,13 +189,15 @@ const PARTS = {
   async settle(name, W, H) {
     const { page, label, close } = await open(name, W, H), stops = await page.evaluate(() => stops());
     for (const s of stops) {
-      if (W < 600) { await page.evaluate((y) => go(y - 140), s.y); await page.waitForTimeout(350); await page.evaluate((y) => go(y), s.y); }
+      if (W < 600) { await page.evaluate((y) => go(y - 140), s.y); await page.waitForTimeout(350);
+        // A finger that moves the page by 140 pixels in a quarter of a second and then stops.
+        await page.evaluate(async (y) => { const t = performance.now(); for (let k = 0; k < 1; ) { await new Promise((d) => requestAnimationFrame(d)); k = Math.min(1, (performance.now() - t) / 250); go(y - 140 * (1 - k) ** 2); } }, s.y); }
       else { await page.evaluate((y) => go(Math.max(0, y - 420)), s.y); await page.waitForTimeout(350); for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 105); await page.waitForTimeout(40); } }
       const ms = await page.evaluate(async ({ who }) => {
-        const a = __stage().actors.get(who), own = who === 'ayam' ? 9 : -1, read = () => [a.spot.x / a.scale, a.body3.position.z / a.scale, ...a.now].filter((_, i) => i !== own + 2); await calm(); const t = performance.now(), list = [];
+        const a = __stage().actors.get(who), own = who === 'ayam' ? 9 : 11, read = () => [a.spot.x / a.scale, a.body3.position.z / a.scale, ...a.now].filter((_, i) => i !== own + 2); await calm(); const t = performance.now(), list = [];
         while (performance.now() - t < 1300) { list.push([performance.now() - t, read()]); await new Promise((d) => requestAnimationFrame(d)); }
         const end = list.at(-1)[1], start = list[0][1], wide = Math.max(...end.map((v, i) => Math.abs(v - start[i]))); let last = 0;
-        // Ayam's ripple has a clock of its own, which is not a movement (channel 9).
+        // Ayam's ripple has a clock of its own, which is not a movement (channel 9). Neither is how much Zyren stands (channel 11): her feet show it, and they count.
         // Settled: nothing is more than two hundredths (of a metre, or of a radian) from where it ends.
         for (const [when, v] of list) if (v.some((x, i) => Math.abs(x - end[i]) > 0.02)) last = when; return { last, wide, way: Math.max(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1])) };
       }, s), walks = ms.way > 0.1;
