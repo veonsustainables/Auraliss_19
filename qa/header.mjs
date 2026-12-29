@@ -24,7 +24,8 @@ const links = (page, label) => page.evaluate((label) => {
   if (style.visibility !== 'visible' || Number(style.opacity) < 0.97) return 0;
   return [...list.querySelectorAll('a')].filter((a) => { const r = a.getBoundingClientRect(), on = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return on && a.contains(on); }).length;
 }, label);
-const until = async (page, label, n) => { for (let i = 0; i < 24; i++) { if ((await links(page, label)) === n) return true; await page.waitForTimeout(50); } return false; };
+/** Four pages share one graphics card here. While one of them starts, the others stand still for up to two seconds, so there is time for that. */
+const until = async (page, label, n) => { for (let i = 0; i < 60; i++) { if ((await links(page, label)) === n) return true; await page.waitForTimeout(50); } return false; };
 const place = (page, label) => page.evaluate((label) => { const a = [...document.querySelectorAll('[data-header] .link')].find((x) => x.textContent.trim() === label), r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, label);
 
 async function check(page, path) {

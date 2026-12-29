@@ -1,8 +1,28 @@
 # Progress
 
+## Published on 29 December 2026
+
+In `veonsustainables/Auraliss_19`, at https://veonsustainables.github.io/Auraliss_19/, when the user asked for it. The whole history is there, and the versions before are the tags `start`, `before-fix`, `before-fix-2` and `before-fix-3`. The pictures in `references/`, the comparisons in `qa/characters/` and the brief documents stay on this computer.
+
+Every push to `main` builds the site and puts it on the branch `gh-pages`, which GitHub Pages shows.
+
+Before that every page was opened like a visitor does (`qa/health.mjs`), and what was broken was repaired. The list is at the top of [bugs.md](bugs.md).
+
+| Opened with | Pages | Result |
+|---|---|---|
+| Chrome, 1440 x 900 and 390 x 844, on the published address | all 19, both sizes | nothing broken |
+| Firefox, 1440 x 900 | all 19 | nothing broken |
+| Safari's engine, 1440 x 900 or 390 x 844 | all 19 | nothing broken |
+| A device without 3D graphics | the nine with the most movement, both sizes | nothing broken |
+| Clicking through the published site: menus, back, forward, reload in the middle, a wrong address | Chrome, Firefox, Safari's engine | nothing broken |
+
+Not tested: a real iPhone, a real Android phone, Safari on a Mac.
+
+Known: on phones five pages have a stretch of 3 or 4 steps of 100 pixels with nothing new to read, as high as one character.
+
 ## The third fix, 29 December 2026
 
-On the branch `fix-characters-travel`, from the tag `before-fix-3`. On this computer only, not pushed.
+On the branch `fix-characters-travel`, from the tag `before-fix-3`.
 
 | Step | State |
 |---|---|

@@ -11,6 +11,7 @@ Every page was opened the way a visitor does, in the engines of Chrome, Firefox 
 | Phones: the first role on the Zyren page was over before its words came into the window | The words stand under the wheel and come later than it does | The wheel turns while the words can be read |
 | Firefox: the page stood still for two to five seconds shortly after it opened | Firefox prepares each shader the moment it is used, and all of them came in one go | They are prepared one by one with a pause after each. What is hidden at first follows while nobody scrolls. The longest stop is now about half a second |
 | Automation, Products, Home: some lines came later than the eye when somebody scrolled quickly | Long delays, and a row that was open for one step of the wheel only | Shorter delays, and each row stays open longer |
+| iPhones before iOS 18: the words of the page could be read behind the menu | Safari knew the blur only under an older name | The older name is there too, and a browser that cannot blur gets a darker header |
 | On GitHub Pages every click was first sent on to another address | Links were written without the slash at the end | `link()` writes it |
 
 # The third fix, 29 December 2026 (tag `before-fix-3`)

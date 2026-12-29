@@ -80,6 +80,8 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
     inset: 0;
     z-index: -1;
     background: rgb(0 0 0 / 0.66);
+    /* iPhones before iOS 18 only know the first of the two. */
+    -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
     opacity: 0;
     transition: opacity var(--t-ui) var(--ease-settle), background-color var(--t-ui);
@@ -89,6 +91,12 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
   .header { transition: color var(--t-ui); }
   .header[data-day]:not([data-menu-open]) { color: var(--black); }
   .header[data-day]::before { background: rgb(234 252 250 / 0.72); }
+  /* A browser that cannot blur would show the words of the page behind the menu. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header::before { background: rgb(0 0 0 / 0.94); }
+    .header[data-day]::before { background: rgb(234 252 250 / 0.96); }
+    .submenu { background: var(--black); }
+  }
   .header[data-day] .submenu { color: var(--white); }
   .header[data-day] .progress i { background: var(--black); }
   /* Reading progress. */
@@ -139,6 +147,7 @@ const inside = (href: string) => href !== '/' && (path === href || path.startsWi
       border-top-color: var(--turquoise);
       border-radius: 0 0 0.75rem 0.75rem;
       background: rgb(0 0 0 / 0.86);
+      -webkit-backdrop-filter: blur(16px);
       backdrop-filter: blur(16px);
       visibility: hidden;
       opacity: 0;
