@@ -73,6 +73,8 @@ const PACE = { x: 2.7, z: 2.2 };
 const MARGIN = 0.06;
 /** While the page rushes past faster than this, in windows a second, they stay with what they are doing. The next action is the one of the block where the page comes to rest. */
 const RUSH = 1.5;
+/** Whoever stands higher than this is behind the header, and free to stand beside the next words. In pixels, see `--header-h`. */
+const HEADER = 78;
 /** They step in when their feet are between these two heights of the window, seen from the top. */
 const STEP_IN = [0.42, 1.6] as const;
 
@@ -87,7 +89,7 @@ export abstract class Living extends Actor {
   /** For tests: what is shown, and how far its block has passed (0 to 1). */
   readonly shown = { moment: null as Moment | null, block: null as Block | null, far: 0 };
   /** Where they are across the page, in pixels from the left edge of the window or of the picture they walk through, how far toward you in metres, and how fast that changes, in metres a second. */
-  protected readonly at = { x: 0, z: 0, vx: 0, vz: 0, edge: 0, left: 0 };
+  protected readonly at = { x: 0, z: 0, vx: 0, vz: 0, edge: 0, deep: 0, left: 0, walks: false };
   /** They have stepped up to their place. */
   private came = false;
   private size = { W: 0, H: 0 };
@@ -155,7 +157,7 @@ export abstract class Living extends Actor {
   update(view: View) {
     const { W, H, narrow: small } = view, live = this.live, shown = this.shown, dt = view.dt, still = view.still || this.marks.some((m) => m.at !== undefined), fast = Math.abs(view.flow) > H * 3 * Math.max(dt, 0.004) || Math.abs(view.flow) > H * 0.5;
     /* They are never in two places. Who is still in the window stays with the text there, and the next place waits until then. */
-    const seen = (m: MarkData) => { const r = m.el.getBoundingClientRect(); return r.height > 0 && r.bottom > H * 0.05 && r.top < H * 0.99; }, near = (m: MarkData): MarkData[] => [this.next(m, small, -1), m, this.next(m, small, 1)].filter((n) => !!n);
+    const seen = (m: MarkData) => { const r = m.el.getBoundingClientRect(); return r.height > 0 && r.bottom > HEADER && r.top < H * 0.99; }, near = (m: MarkData): MarkData[] => [this.next(m, small, -1), m, this.next(m, small, 1)].filter((n) => !!n);
     const mine = this.mark && near(this.mark).some(seen) ? near(this.mark) : null, places = mine ?? this.marks.filter(seen);
     let block: Block | null = null, best = Infinity;
     for (const m of places) for (const b of m.blocks) { const d = this.away(b, H, small) + (b === shown.block ? -MARGIN * H : 0); if (d < best) { best = d; block = b; } }
@@ -196,7 +198,7 @@ export abstract class Living extends Actor {
       const [x, vx] = ease(at.x, at.vx * k, goalX, box ? 30 : 11.5, dt, PACE.x * k * (box ? 2 : 1)), [z, vz] = ease(at.z, at.vz, goalZ, 11.5, dt, PACE.z);
       at.x = x; at.vx = vx / k; at.z = z; at.vz = vz;
     }
-    at.edge = goalX - at.x; at.left = left;
+    at.edge = goalX - at.x; at.deep = goalZ - at.z; at.left = left; at.walks = !!box;
     this.floor = H / 2 - spot.y;
     this.spot.set(left + at.x - W / 2, this.floor, 0);
     this.act(wish, p, dt, still || arrives);

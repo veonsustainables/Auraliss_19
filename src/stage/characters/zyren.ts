@@ -84,10 +84,12 @@ export class ZyrenActor extends Living {
     const n = this.now, { at, wants, goal, legs, gait } = this, { vx, vz } = at, x = at.x / this.scale, z = at.z, g = goal.body, reading = (wish.a.pose === 'read' ? 1 - wish.k : 0) + (wish.b.pose === 'read' ? wish.k : 0), waving = (wish.a.pose === 'wave' ? 1 - wish.k : 0) + (wish.b.pose === 'wave' ? wish.k : 0), thinking = (wish.a.pose === 'think' ? 1 - wish.k : 0) + (wish.b.pose === 'think' ? wish.k : 0);
     /* She turns the way she walks. Going back she keeps facing you. */
     const speed = there ? 0 : Math.hypot(vx, vz), moving = ramp(0.08, 0.55, speed), back = ramp(0.02, 0.2, -vz) * (1 - ramp(0.1, 0.4, Math.abs(vx)));
-    gait.on = there ? 0 : gait.on + (moving - gait.on) * follow(moving > gait.on ? 10 : 14, dt);
+    // On the last steps she already turns to you again. In the walk through the decision the scroll says where it ends.
+    const under = moving * (at.walks ? 1 : ramp(0.08, 0.65, Math.hypot(at.edge / this.scale, at.deep)));
+    gait.on = there ? 0 : gait.on + (under - gait.on) * follow(under > gait.on ? 10 : 14, dt);
     gait.stood = there ? 1 : gait.stood + (1 - moving - gait.stood) * follow(10, dt);
     const { on } = gait, facing = clamp(wish.yaw * 0.85, -75, 75) * (Math.PI / 180), body = wants.body.at, yaw0 = body[W.yaw]!;
-    g[W.yaw] = mix(facing, Math.atan2(vx, Math.abs(vz) + 0.2), moving * (1 - back));
+    g[W.yaw] = mix(facing, Math.atan2(vx, Math.abs(vz) + 0.2), under * (1 - back));
 
     /* Eyes, then head, then shoulders. */
     const gx = clamp(wish.look[0] - clamp(yaw0, -1, 1) * 0.7, -1, 1), gy = clamp(wish.look[1] * 0.85, -1, 1), turning = wants.body.speed[W.yaw]!;
