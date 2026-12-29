@@ -59,11 +59,38 @@ export function spectrum(el: HTMLElement) {
 
 export function detect(el: HTMLElement) {
   const scene = el.querySelector<HTMLElement>('.scene')!, goods = el.querySelector<HTMLElement>('.goods')!, boxes = all(el, '.boxes li'), finder = el.querySelector<HTMLElement>('.finder')!, count = el.querySelector<HTMLElement>('[data-count]')!, counter = count.parentElement!, words = captions(el), rest = boxes.map((b) => b.style.cssText), n = boxes.length, small = onPhone(), pad = small ? 4 : 10;
-  let p = 0, found = -1;
+  let p = 0, found = -1, by = '';
+  /** On a device without 3D graphics a still picture stands there. The page has the places in it, in hundredths of the picture. */
+  const spots = boxes.map((b) => [b.style.left, b.style.top, b.style.width, b.style.height].map((v) => parseFloat(v) / 100) as [number, number, number, number]), picture = goods.querySelector('img');
+  /** Who says where the things are: the stage or the picture. */
+  const follow = (who: 'stage' | 'picture') => {
+    if (by === who) return;
+    by = who; found = -1;
+    boxes.forEach((b) => { b.style.cssText = 'left: 0; top: 0'; b.toggleAttribute('data-on', false); });
+    finder.style.opacity = '0';
+  };
+  const tell = (now: number) => { if (now === found) return; found = now; count.textContent = String(now); direct('goods', { step: now }); };
   atEnd(() => { boxes.forEach((b, i) => { b.style.cssText = rest[i]!; b.dataset.on = ''; }); finder.style.cssText = ''; counter.style.opacity = ''; count.textContent = String(n); });
   sweep('goods', 2.8, 0.5);
   /** From the first thing to the last, with a stop at each. The first and the last part belong to the words. */
   const place = () => {
+    const page = document.documentElement.classList;
+    if (!page.contains('stage-on')) {
+      if (page.contains('stage-wait')) return;
+      follow('picture');
+      if (!picture?.naturalWidth) return;
+      // The picture keeps its shape and stands on the floor in the middle of its place.
+      const now = p > 0.19 ? Math.floor(part(p, 0.2, 0.84) * n + 0.4) : 0, box = goods.getBoundingClientRect(), base = scene.getBoundingClientRect(), k = Math.min(box.width / picture.naturalWidth, box.height / picture.naturalHeight), w = picture.naturalWidth * k, h = picture.naturalHeight * k;
+      boxes.forEach((b, j) => {
+        const [x, y, wide, high] = spots[j]!;
+        b.toggleAttribute('data-on', j < now);
+        b.style.transform = `translate(${(box.left - base.left + (box.width - w) / 2 + x * w).toFixed(1)}px, ${(box.bottom - base.top - h + y * h).toFixed(1)}px)`;
+        b.style.width = `${(wide * w).toFixed(1)}px`;
+        b.style.height = `${(high * h).toFixed(1)}px`;
+      });
+      return tell(Math.min(n, now));
+    }
+    follow('stage');
     const home = scene.getBoundingClientRect(), room = goods.getBoundingClientRect(), k = part(p, 0.2, 0.84) * n, i = Math.min(n - 1, Math.floor(k)), f = k >= n ? 1 : k - i;
     // The stage says where the things are on the screen. That is only true while they are on it. Afterwards the boxes stay where they were and leave with the scene.
     if (!seen[i] || room.bottom <= 0 || room.top >= innerHeight) return;
@@ -84,10 +111,10 @@ export function detect(el: HTMLElement) {
       b.style.opacity = Math.min(1, c * 1.6).toFixed(2);
     });
     const now = Math.min(n, i + (f > 0.6 ? 1 : 0)) * (p > 0.19 ? 1 : 0);
-    if (now !== found) { found = now; count.textContent = String(now); direct('goods', { step: now }); }
+    tell(now);
   };
-  // Until the stage says where the things are, there is nothing to put a box around.
-  boxes.forEach((b) => { b.style.left = '0'; b.style.top = '0'; b.toggleAttribute('data-on', false); });
+  // Until somebody says where the things are, there is nothing to put a box around.
+  follow('stage');
   counter.style.opacity = '0';
   scrub(el, (v) => {
     p = v;

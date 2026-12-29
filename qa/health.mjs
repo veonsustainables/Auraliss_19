@@ -5,6 +5,7 @@
  *   node qa/health.mjs dist --engine firefox                        or webkit, which is Safari's engine
  *   node qa/health.mjs https://name.github.io/folder --pages dist   the live site, with the list of pages from a folder
  *   --slow   a slow phone connection. Only in Chrome
+ *   --flat   a device without 3D graphics: still pictures take the place of the stage. Only in Chrome
  *
  *   load     the page answers, the loader goes, the 3D stage or its still pictures are there
  *   files    nothing is missing, whatever the page asks for
@@ -21,9 +22,9 @@ import { pagesOf, serve } from './serve.mjs';
 
 const playwright = createRequire(process.env.PLAYWRIGHT_FROM ? join(resolve(process.env.PLAYWRIGHT_FROM), 'x.js') : import.meta.url)('playwright');
 const args = process.argv.slice(2), value = (name) => { const i = args.indexOf(name); return i < 0 ? undefined : args.splice(i, 2)[1]; }, flag = (name) => { const i = args.indexOf(name); return i >= 0 && !!args.splice(i, 1); };
-const engine = value('--engine') ?? 'chromium', list = value('--pages'), only = value('--size'), hands = Number(value('--hands') ?? 0), slow = flag('--slow'), where = args.shift() ?? 'dist', live = /^https?:/.test(where);
+const engine = value('--engine') ?? 'chromium', list = value('--pages'), only = value('--size'), hands = Number(value('--hands') ?? 0), slow = flag('--slow'), flat = flag('--flat'), where = args.shift() ?? 'dist', live = /^https?:/.test(where);
 const site = live ? { url: where.replace(/\/$/, ''), close() {} } : await serve(where), pages = pagesOf(list ?? where).filter((p) => !args.length || args.includes(p === '/' ? 'home' : p.slice(1)));
-const gpu = ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])], browser = await playwright[engine].launch(engine === 'chromium' ? { args: gpu } : engine === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {});
+const gpu = ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])], browser = await playwright[engine].launch(engine === 'chromium' ? { args: flat ? ['--disable-3d-apis'] : gpu } : engine === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {});
 const total = {}, failed = [], stages = new Set(), wanted = new Map();
 const say = (kind, ok, text) => { (total[kind] ??= [0, 0])[ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 
@@ -72,7 +73,7 @@ async function look(path, W, H) {
     for (const href of links) if (href.startsWith(new URL(site.url).origin)) (wanted.get(href) ?? wanted.set(href, new Set()).get(href)).add(path);
   } catch (error) { say('load', false, `${label}: ${error.message.split('\n')[0]}`); }
   // Remarks of a browser about its own work are no fault of the page: the graphics driver, and Safari's engine about files it has fetched early.
-  const real = [...new Set(loud)].filter((t) => !/GPU stall|GL Driver Message|swap(?:ping)? chain|no further warnings will be reported for this WebGL|microtasks on this page was reordered|scroll-linked positioning effect|preloaded using link preload|lazy initialization|WebGL warning: .*(?:Drawing buffer|preserveDrawingBuffer)/i.test(t));
+  const real = [...new Set(loud)].filter((t) => !/GPU stall|GL Driver Message|swap(?:ping)? chain|no further warnings will be reported for this WebGL|microtasks on this page was reordered|scroll-linked positioning effect|preloaded using link preload|lazy initialization|Error creating WebGL context|WebGL warning: .*(?:Drawing buffer|preserveDrawingBuffer)/i.test(t));
   say('console', !real.length, `${label}: ${real.slice(0, 3).join(' | ')}`);
   say('files', !lost.length, `${label}: ${[...new Set(lost)].slice(0, 4).join(', ')}`);
   await context.close();
@@ -88,6 +89,6 @@ for (const [href, from] of wanted) {
 }
 await browser.close();
 site.close();
-console.log(`${engine}${slow ? ', slow connection' : ''}: ${pages.length} pages, shown with ${[...stages].join(' and ')}`);
+console.log(`${engine}${slow ? ', slow connection' : ''}${flat ? ', no 3D graphics' : ''}: ${pages.length} pages, shown with ${[...stages].join(' and ')}`);
 for (const [kind, [ok, bad]] of Object.entries(total)) console.log(`  ${bad ? 'FAILED' : 'passed'}  ${kind}: ${ok} of ${ok + bad}`);
 if (failed.length) { console.log(failed.slice(0, 40).map((f) => '    ' + f).join('\n')); process.exitCode = 1; }
