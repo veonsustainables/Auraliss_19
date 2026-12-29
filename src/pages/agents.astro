@@ -18,7 +18,7 @@ const { ayam, zyren } = agents;
   <!-- He goes close. -->
   <section class="shot shot--short shot--intro shot--left" data-scene="studioLeft">
     <div class="shot__intro"><h2 class="name-big" data-reveal>{ayam.name}</h2><p class="role" data-rise="0.2">{ayam.role}</p><p class="lead" data-rise="0.3">{ayam.text}</p><div data-rise="0.4"><a class="button button--line" href={link(ayam.href)}>{ayam.label}</a></div></div>
-    <div class="shot__view"><div class="shot__hold" data-hold><Close /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold data-pin><Close /></div></div>
     <div class="shot__text" data-steps>
       {ayam.steps.map((s) => <div class="step"><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
     </div>
@@ -27,7 +27,7 @@ const { ayam, zyren } = agents;
   <!-- She steps back. -->
   <section class="shot shot--short shot--intro" data-scene="studio" data-air='{"floor":0.35}'>
     <div class="shot__intro"><h2 class="name-big" data-reveal>{zyren.name}</h2><p class="role" data-rise="0.2">{zyren.role}</p><p class="lead" data-rise="0.3">{zyren.text}</p><div data-rise="0.4"><a class="button button--line" href={link(zyren.href)}>{zyren.label}</a></div></div>
-    <div class="shot__view"><div class="shot__hold" data-hold><Far /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold data-pin><Far /></div></div>
     <div class="shot__text" data-steps>
       {zyren.steps.map((s) => <div class="step"><h3>{s.title}</h3><p class="lead">{s.text}</p></div>)}
     </div>

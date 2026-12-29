@@ -1,5 +1,5 @@
 ---
-/** Ayam: a turntable in one light. He hops on as it comes into view, and it turns under him with the scroll. */
+/** Ayam: a turntable in one light. He stands on it, and it turns once under him while the picture holds still. */
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
 const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 === 0 }));
@@ -10,14 +10,13 @@ const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 ===
     <circle class="plate" r="97"></circle><circle class="ring" r="97"></circle><circle class="ring ring--in" r="70"></circle>
     <g data-wheel>{ticks.map((t) => <path class:list={['tick', { 'tick--long': t.long }]} d={t.long ? 'M0 -92V-74' : 'M0 -92V-86'} transform={`rotate(${t.a})`}></path>)}<circle class="dot" cy="-82" r="3"></circle></g>
   </svg>
-  <!-- The only place where he is a little larger than on the other pages. -->
-  <Figure who="ayam" moment="ayam/table" class="star" grow={1.2} held describe />
+  <!-- Here and on the first screen of this page he is a little larger than on the other pages. -->
+  <Figure who="ayam" moment="ayam/table" class="star" grow={1.2} held />
 </div>
 
 <style>
   .turn { position: relative; height: 100%; --wide: min(38vw, 66svh); }
-  .turn :global(.mark.star) { --l: calc(50% - var(--stature) * 0.3); --sl: calc(50% - var(--stature) * 0.3); }
-  .disc { position: absolute; left: 50%; top: calc(var(--stand, var(--floor)) - var(--wide) / 2); width: var(--wide); aspect-ratio: 1; translate: -50%; transform: perspective(70rem) rotateX(77deg); mask: linear-gradient(transparent 30%, rgb(0 0 0 / 0.35) 45%, #000 70%); overflow: visible; }
+  .disc { position: absolute; left: 50%; top: calc(var(--stand, var(--floor)) - var(--wide) / 2); width: var(--wide); aspect-ratio: 1; transform: translateX(-50%) perspective(70rem) rotateX(77deg); mask: linear-gradient(transparent 30%, rgb(0 0 0 / 0.35) 45%, #000 70%); overflow: visible; }
   .plate { fill: rgb(44 221 203 / 0.06); }
   .ring { fill: none; stroke: var(--turquoise); stroke-width: 1.4; }
   .ring--in { stroke: var(--line-strong); stroke-width: 0.7; }

@@ -11,8 +11,10 @@ const h = agents.handoff;
 ---
 
 <section class="seq handoff" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.55}' data-seq="handoff">
-  <div class="seq__hold">
-    <div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div>
+  <!-- The words come first and wait at the top. The two of them come up below, and then everything holds still. -->
+  <div class="say"><div class="captions">{h.steps.map((s, i) => <div data-active={i ? undefined : ''}><h2>{s.title}</h2><p class="lead">{s.text}</p></div>)}</div></div>
+  <div class="floor">
+  <div class="seq__hold" data-hold data-pin>
     <Mark actor="motor" still="nimolink" class="machine" id="hand-machine" ask={{ yaw: -34, clamp: 1, tilt: 1, speed: 0.8 }} describe />
     <Figure who="ayam" moment="agents/handoff" class="sender" left="19%" smallLeft="0" held />
     <Figure who="zyren" moment="agents/handoff" class="taker" right="-2%" smallRight="0" held />
@@ -24,12 +26,16 @@ const h = agents.handoff;
     {h.tasks.map(() => <i class="light" aria-hidden="true"></i>)}
     <p class="seq__note">{h.note}</p>
   </div>
+  </div>
 </section>
 
 <style>
-  .handoff { height: 200svh; overflow-x: clip; }
-  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 5svh); }
-  .captions { z-index: 1; max-width: min(38rem, 46%); }
+  .handoff { height: auto; overflow-x: clip; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .say, .floor { grid-area: 1 / 1; }
+  /* Zyren has just been above. She has left the window before she comes up here. */
+  .floor { margin-top: 68svh; height: 200svh; }
+  .say { padding: calc(var(--header-h) + 5svh) 0 calc(51svh - var(--header-h)); }
+  .captions { position: sticky; top: calc(var(--header-h) + 5svh); height: 44svh; align-content: start; z-index: 1; max-width: min(38rem, 46%); }
   .machine { position: absolute !important; left: -4%; width: 25%; bottom: 13svh; height: min(34svh, 25rem); }
   .tasks { position: absolute; z-index: 1; right: calc(var(--stature) * 0.6 - 1%); width: min(21rem, 98% - 19% - var(--stature) * 1.12); top: 33svh; display: grid; gap: 1.4svh; }
   li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem; padding: 0.8rem 1.1rem; border-radius: 0.25rem 1.2rem 0.25rem 1.2rem; background: linear-gradient(160deg, color-mix(in srgb, var(--turquoise) 18%, var(--black)), rgb(0 0 0 / 0.92)); box-shadow: inset 0 0 0 1px var(--line-strong); transform-origin: 1.7rem 50%; }
@@ -47,18 +53,24 @@ const h = agents.handoff;
   .light { position: absolute; left: 0; top: 0; width: 1rem; height: 1rem; margin: -0.5rem; border-radius: 50%; background: var(--white); box-shadow: 0 0 1.6rem 0.5rem var(--turquoise); opacity: 0; z-index: 2; }
   .seq__note { position: absolute; left: 0; bottom: 3svh; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .seq__hold { align-content: end; padding-bottom: 5svh; --stand: 64svh; }
-    .captions { height: 25svh; max-width: none; }
+    .handoff { margin-top: 24svh; }
+    .floor { margin-top: 0; }
+    .seq__hold { --stand: 64svh; }
+    .say { padding: 70svh 0 5svh; }
+    .captions { top: 70svh; height: 25svh; max-width: none; }
     .machine { display: none; }
     .tasks { left: 0; right: auto; width: min(56%, 100% - var(--stature) * 0.52); top: calc(var(--header-h) + 1.5svh); gap: 0.8svh; }
     li { padding: 0.45rem 0.7rem; gap: 0.6rem; font-size: var(--size-small); } li span { font-size: 0.8rem; } .tick { width: 1.2rem; height: 1.2rem; }
     .seq__note { bottom: 1.5svh; font-size: 0.8rem; }
   }
+  :global(html[data-motion='reduce']) .handoff, :global(html:not(.js)) .handoff { display: block; margin-top: 0; }
+  :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { margin: 0; height: auto; }
+  :global(html[data-motion='reduce']) .say, :global(html:not(.js)) .say { padding: var(--space-section) 0 0; }
   :global(html[data-motion='reduce']) .handoff .seq__hold, :global(html:not(.js)) .handoff .seq__hold { padding-bottom: var(--s6); grid-template-columns: auto auto minmax(0, 1fr); align-items: end; }
-  :global(html[data-motion='reduce']) .handoff :is(.captions, .seq__note), :global(html:not(.js)) .handoff :is(.captions, .seq__note) { grid-column: 1 / -1; }
+  :global(html[data-motion='reduce']) .handoff .seq__note, :global(html:not(.js)) .handoff .seq__note { grid-column: 1 / -1; }
   :global(html[data-motion='reduce']) .handoff :global(.mark.figure--held), :global(html:not(.js)) .handoff :global(.mark.figure--held) { margin: 0; }
   @media (max-width: 36rem) { :global(html[data-motion='reduce']) .handoff .tasks, :global(html:not(.js)) .handoff .tasks { grid-column: 1 / -1; } }
-  :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { height: auto; max-width: none; }
+  :global(html[data-motion='reduce']) .handoff .captions, :global(html:not(.js)) .handoff .captions { position: relative; top: auto; height: auto; max-width: none; }
   :global(html[data-motion='reduce']) .handoff :is(.tasks, .seq__note), :global(html:not(.js)) .handoff :is(.tasks, .seq__note) { position: relative; inset: auto; width: min(21rem, 100%); }
   :global(html[data-motion='reduce']) .handoff .machine, :global(html:not(.js)) .handoff .machine { display: none; }
 </style>

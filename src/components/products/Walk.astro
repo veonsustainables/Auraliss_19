@@ -13,7 +13,7 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
 <section class="walk" data-scene="studio" data-air='{"auraX":0,"auraY":0.02,"auraR":0.3,"power":0.5,"horizon":-0.32}' data-seq="walk">
   <div class="head head--wide"><h2 class="title" data-reveal>{w.title}</h2><p class="lead" data-rise>{w.text}</p></div>
   <div class="room" data-room>
-    <div class="seq__hold">
+    <div class="seq__hold" data-hold data-pin>
       <div class="head head--small"><h2 class="title">{w.title}</h2><p class="lead">{w.text}</p></div>
       <div class="world" data-world>
         <svg class="links" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -21,7 +21,7 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
           <path class="trace trace--strong" data-way d={`M${at[0] * 10} 870H${at[5] * 10}`}></path>
           {rows.map((y, i) => <path class="trace" data-branch={i} d={`M${from} 870C${from + 24} 870 ${from - 6} ${y * 10} ${side} ${y * 10}`}></path>)}
         </svg>
-        <Figure who="zyren" moment="zyren/walk" class="walker" held describe />
+        <Figure who="zyren" moment="zyren/walk" class="walker" held />
         <ol class="points">{w.points.map((p, i) => <li id={`walk-${i}`} style={`left:${at[i]}%`} data-lit data-yours={i === 5 ? '' : undefined}><i aria-hidden="true"></i><span>{p}</span></li>)}</ol>
         <ul class="options">{options.map((o, i) => <li style={`left:${side / 10}%;top:${rows[i]}%`} data-chosen={i === 1 ? '' : undefined}>{o}</li>)}</ul>
       </div>
@@ -32,10 +32,10 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
 
 <style>
   .walk { position: relative; overflow-x: clip; }
-  .room { position: relative; height: 170svh; padding: 0 var(--gutter); }
+  .room { position: relative; height: 200svh; padding: 0 var(--gutter); }
   .seq__hold { align-content: end; padding: 0 0 1.5svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
-  .head--wide { padding: var(--space-section) var(--gutter) 0; }
+  .head--wide { padding: calc(var(--space-section) + 14svh) var(--gutter) 18svh; }
   .head--small { display: none; }
   .head .lead { max-width: 28rem; flex: 0 1 28rem; }
   .world { position: absolute; inset: 0; }
@@ -61,6 +61,7 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
     .options li { font-size: var(--size-small); }
   }
   /* Without motion: the words, then the finished graph. */
+  :global(html[data-motion='reduce']) .head--wide, :global(html:not(.js)) .head--wide { padding: var(--space-section) var(--gutter) 0; }
   :global(html[data-motion='reduce']) .room, :global(html:not(.js)) .room { height: auto; }
   :global(html[data-motion='reduce']) .seq__hold, :global(html:not(.js)) .seq__hold { overflow-x: auto; padding: 0 0 var(--s5); }
   :global(html[data-motion='reduce']) .world, :global(html:not(.js)) .world { position: relative; inset: auto; height: 100svh; min-width: 60rem; }

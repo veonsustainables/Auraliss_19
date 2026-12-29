@@ -1,5 +1,5 @@
 ---
-/** Agents, opening: two circles of light with nobody in them. Once you scroll, Ayam and Zyren step into them. */
+/** Agents, opening: the words, and two beams of light that come down beside them. One screen further down Ayam and Zyren stand at the foot of the light and step into it. */
 import { link } from '../../lib/link';
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
@@ -7,45 +7,48 @@ import { agents } from '../../data/agents';
 import { pages } from '../../data/pages';
 ---
 
-<section class="seq duo" data-scene="hall" data-air='{"auraX":0,"auraY":0.36,"auraR":0.2,"power":0.4,"beams":0.35}' data-seq="duo">
-  <div class="seq__hold" data-stay>
-    <div class="captions">
-      <div data-active>
-        <h1 class="huge" data-reveal data-quiet>{pages.agents.headline}</h1>
-        <p class="lead" data-rise="0.4">{pages.agents.summary}</p>
-        <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
-      </div>
-      <div><h2>{agents.duo.title}</h2><p class="lead">{agents.duo.text}</p></div>
+<section class="duo" data-scene="hall" data-air='{"auraX":0,"auraY":0.36,"auraR":0.2,"power":0.4,"beams":0.35}' data-seq="duo">
+  <!-- Nobody is on the first screen. -->
+  <div class="opening">
+    <h1 class="huge" data-reveal data-quiet>{pages.agents.headline}</h1>
+    <p class="lead" data-rise="0.4">{pages.agents.summary}</p>
+    <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
+  </div>
+  <div class="floor">
+    <div class="seq__hold" data-hold data-pin data-stay>
+      <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
+      <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
+      <div class="words"><h2>{agents.duo.title}</h2><p class="lead">{agents.duo.text}</p></div>
+      <Figure who="ayam" moment="agents/duo" left="calc(60% - var(--stature) * 0.25)" smallLeft="calc(27% - var(--stature) * 0.25)" held describe />
+      <Figure who="zyren" moment="agents/duo" left="calc(86% - var(--stature) * 0.3)" smallLeft="calc(74% - var(--stature) * 0.3)" held describe />
     </div>
-    <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
-    <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
-    <Figure who="ayam" moment="agents/duo" left="calc(60% - var(--stature) * 0.25)" smallLeft="calc(27% - var(--stature) * 0.25)" held describe />
-    <Figure who="zyren" moment="agents/duo" left="calc(86% - var(--stature) * 0.3)" smallLeft="calc(74% - var(--stature) * 0.3)" held describe />
   </div>
 </section>
 
 <style>
-  .duo { height: 170svh; overflow-x: clip; }
-  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 6svh); }
-  .captions { z-index: 1; max-width: min(46rem, 50%); }
-  .captions h1 { max-width: 11ch; font-size: min(calc(var(--size-hero) * 0.82), 13svh); }
+  .duo { position: relative; padding: 0 var(--gutter); overflow-x: clip; }
+  .floor { height: 200svh; }
+  .opening, .words { position: relative; z-index: 1; display: grid; gap: var(--s3); align-content: start; justify-items: start; max-width: min(46rem, 50%); }
+  .opening { height: 100svh; padding-top: calc(var(--header-h) + 6svh); }
+  .opening h1 { max-width: 11ch; font-size: min(calc(var(--size-hero) * 0.82), 13svh); }
   .actions { margin-top: var(--s2); }
-  .spot { position: absolute; width: calc(var(--stature) * 0.6); height: 100svh; top: calc(var(--floor) - 100svh); translate: -50%; --on: 1; }
+  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 6svh); }
+  .words h2 { font-size: var(--size-title); max-width: 16ch; }
+  /* The light comes from the top of the page and ends on the floor, one screen further down. */
+  .spot { position: absolute; width: calc(var(--stature) * 0.6); height: calc(var(--floor) + 100svh); top: -100svh; translate: -50%; --on: 1; }
   .spot--a { left: 60%; } .spot--z { left: 86%; }
-  .cone { position: absolute; inset: 0; background: linear-gradient(rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.12) 24%, transparent 40%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: var(--on); }
-  /* The light is only seen in the air above them. In front of them it would change their colours. */
-  .spot--a .cone { background: linear-gradient(rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.14) 45%, transparent 66%); }
+  /* It is only seen in the air above them. In front of them it would change their colours. */
+  .cone { position: absolute; inset: 0; background: linear-gradient(rgb(44 221 203 / 0.32), rgb(44 221 203 / 0.14) 40%, transparent 61%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: var(--on); }
+  .spot--a .cone { background: linear-gradient(rgb(44 221 203 / 0.32), rgb(44 221 203 / 0.15) 52%, transparent 74%); }
   .pool { position: absolute; left: 0; right: 0; bottom: 0; height: 9svh; translate: 0 50%; border-radius: 50%; border: 1.5px solid rgb(44 221 203 / 0.75); background: radial-gradient(closest-side, rgb(44 221 203 / 0.3), rgb(44 221 203 / 0.08)); box-shadow: 0 0 4rem rgb(44 221 203 / 0.35); opacity: calc(0.35 + var(--on) * 0.65); scale: calc(0.86 + var(--on) * 0.14); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .captions { max-width: none; }
-    .captions h1 { font-size: min(11.4vw, 6.4svh); }
-    .spot { height: 56svh; top: calc(var(--floor) - 56svh); } .spot--a { left: 27%; } .spot--z { left: 74%; }
+    .opening, .words { max-width: none; }
+    .opening h1 { font-size: min(11.4vw, 6.4svh); }
+    /* Below the words. */
+    .spot { height: calc(var(--floor) + 34svh); top: -34svh; } .spot--a { left: 27%; } .spot--z { left: 74%; }
+    .cone, .spot--a .cone { background: linear-gradient(transparent, rgb(44 221 203 / 0.26) 28%, transparent 68%); }
     .pool { height: 5svh; }
   }
-  :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 200svh; --floor: 190svh; }
-  :global(html[data-motion='reduce']) .duo .captions > :last-child, :global(html:not(.js)) .duo .captions > :last-child { margin-top: 52svh; }
-  :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: 42%; }
-  @media (max-width: 54rem) { :global(html[data-motion='reduce']) .duo .captions, :global(html:not(.js)) .duo .captions { max-width: none; } }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { min-height: 146svh; --floor: 138svh; }
-    :global(html[data-motion='reduce']) .duo .captions > :last-child, :global(html:not(.js)) .duo .captions > :last-child { margin-top: 14svh; } }
+  :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { height: auto; }
+  :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { height: 100svh; padding: calc(var(--header-h) + 6svh) 0 0; }
 </style>

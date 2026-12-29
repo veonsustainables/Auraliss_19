@@ -2,7 +2,9 @@
  * Zyren's parts, built from the six reference views. Measured in metres: she is 1.58 tall and stands on y = 0, facing z.
  * x above 0 is her left. The coat, the sleeves and the trousers are bent by the shader, so they stay soft when she moves.
  */
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CatmullRomCurve3, Group, Vector2, Vector3, Vector4, type MeshPhysicalMaterialParameters, type Texture } from 'three';
+import { AROUND, CHAINS, JOINTS, WAIST } from './cloth';
 import { ball, dress, limb, melt, part, sculpt, sheet, skin, soft, sweep, vinyl, type Finish } from './form';
 import { glsl, paint, type BodyLook, type V3 } from './look';
 
@@ -12,8 +14,12 @@ const DARK = '#363539', WHITE = '#c6c3c0', BLACK = '#19181b', CYAN = 'vec3(0.004
 export const zyrenUniforms = () => ({
   /** Her face: eyes and strokes (open, lift, slant, curve), (arc, size, shut) for each side, and the mouth. */
   uInkA: { value: [new Vector4(), new Vector4()] }, uInkB: { value: [new Vector4(), new Vector4()] }, uMouth: { value: new Vector4() }, uMouthOpen: { value: 0 }, uGaze: { value: new Vector2() },
-  /** How far the hem is behind her, how wide it stands, and the wind in it. */
-  uDrag: { value: new Vector3() }, uFlare: { value: 0 }, uWind: { value: 0 }, uLegs: { value: new Vector2() },
+  /** The joints of her clothes (cloth.ts), the seconds and the strength of the ripples in them, and how far each leg pushes from inside. */
+  uBone: { value: Array.from({ length: CHAINS * JOINTS }, () => new Vector3()) }, uWave: { value: 0 }, uWind: { value: 0 }, uLegs: { value: new Vector2() },
+  /** Her forearms, from the elbow to the finger tips, first the right one. The cloth gives way to them. */
+  uArm: { value: Array.from({ length: 4 }, () => new Vector3()) },
+  /** How bright the screen in her hands is. */
+  uScreen: { value: 0 },
   /** 1: the dark parts of the coat are white, like a lab coat. */
   uLab: { value: 0 },
 });
@@ -46,7 +52,7 @@ const mark = /* glsl */ `
   /** 1 inside the mark. The size is its height. */
   float mark(vec2 p, float size) { p /= size; float d = tri(p), hollow = tri((p - vec2(0.02, -0.06)) / 0.48) * 0.48, foot = length((p - vec2(0.03, -0.52)) / vec2(0.2, 0.17)) - 1.0, w = 0.035; return (1.0 - smoothstep(-w, w, d)) * smoothstep(-w, w, hollow) * smoothstep(-0.12, 0.12, foot); }`;
 
-export interface Figure { /** Turns at the waist. */ upper: Group; /** Inside it, measured from the floor. */ chest: Group; /** Turns at the neck. */ skull: Group; head: Group; arms: LimbUniforms[]; legs: LimbUniforms[]; hands: Group[]; shoes: Group[]; own: ZyrenUniforms; all: Group }
+export interface Figure { /** Turns at the waist. */ upper: Group; /** Inside it, measured from the floor. */ chest: Group; /** Turns at the neck. */ skull: Group; head: Group; arms: LimbUniforms[]; legs: LimbUniforms[]; hands: Group[]; shoes: Group[]; /** Her tablet. It is held in front of the chest. */ tablet: Group; /** Every chain of the clothes at rest: a fixed joint and three others. */ chains: V3[][]; own: ZyrenUniforms; all: Group }
 
 export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure {
   // Each group turns around its own joint. Inside it everything is measured from the floor.
@@ -62,7 +68,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
     glow: 'glow += tint * 0.17 * vOpen;',
     own: 0.65, rim: RIM, edge: 0.5, warm: 0.7, uniforms: { uInkA: own.uInkA, uInkB: own.uInkB, uMouth: own.uMouth, uMouthOpen: own.uMouthOpen, uGaze: own.uGaze },
     declare: `uniform vec4 uInkA[2], uInkB[2], uMouth; uniform float uMouthOpen, uPixels; uniform vec2 uGaze;
-      /** Ink on her face: returns how much of a point is covered. */
+      /** Ink on her face: returns how much of a point is covered. uGaze is how far the pupils are from the middle. */
       float inkAt(vec2 p, float px) {
         float cover = 0.0;
         for (int i = 0; i < 2; i++) {
@@ -71,7 +77,8 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
           // A smile or a wink is one arc.
           float w = o / 0.215, y2 = a.y - 0.085 + 0.15 * (1.0 - w * w), arc = max(abs(p.y - y2) / sqrt(1.0 + w * w * 1.9) - mix(0.034, 0.014, smoothstep(0.3, 1.0, abs(w))), abs(w) * 0.215 - 0.215);
           float cut = max(-(o + 0.27), ((o - 0.33) - (p.y - y1) * 1.1) * 0.7), lash = max(abs(p.y - y1) - half1, cut);
-          vec2 e = vec2(o - uGaze.x * side * 0.045, p.y - uGaze.y * 0.02); float r = 0.137 * b.y, deep = max(0.0, 2.0 * a.x * (1.0 - shut)), tall = max(r, a.x * 1.05), mid = mix(inner, outer, 0.55) + a.w - drop;
+          // The pupils are loose: they slide under the lid, and stay between its ends.
+          vec2 e = vec2(o - clamp(uGaze.x * side, -0.115, 0.15), p.y - uGaze.y); float r = 0.137 * b.y, deep = max(0.0, 2.0 * a.x * (1.0 - shut)), tall = max(r, a.x * 1.05), mid = mix(inner, outer, 0.55) + a.w - drop;
           float eye = max((length(vec2(e.x / r, (e.y - (mid - deep + tall)) / tall)) - 1.0) * r, p.y - y1);
           float d = min(lash, deep < 0.012 ? 1.0 : eye); d = mix(d, arc, smoothstep(0.35, 0.65, b.x));
           cover = max(cover, 1.0 - smoothstep(-px, px, d));
@@ -141,23 +148,9 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   chest.add(part(dress(collar, (_x, y, z, i) => (collar.attributes.aAt!.getY(i) >= 2 ? 0.4 : 1) * (z < 0 && y > 1.0 ? 0.6 : 1), (_x, _y, _z, i) => [collar.attributes.aAt!.getX(i), collar.attributes.aAt!.getY(i)]), cloth(DARK, { near: [3] }, { roughness: 0.5 })));
 
   /* ---------- coat and cape ---------- */
-  /** `push`: how far a leg that comes forward takes the cloth with it. */
-  const follow = (push: string) => `
-    uniform vec3 uDrag; uniform float uFlare, uWind, uTimeC; uniform vec2 uLegs;
-    vec3 shape(vec3 p) {
-      float w = clamp((0.72 - p.y) / 0.62, 0.0, 1.0), w2 = w * w, side = atan(p.x, p.z);
-      vec2 way = normalize(p.xz + 1e-4);
-      p.xz += uDrag.xy * w2; p.y += uDrag.z * w2;
-      p.xz += way * w2 * (uFlare * 0.16 + (0.006 + 0.03 * uWind) * sin(uTimeC * 1.7 + side * 2.0 - w * 2.6) + 0.006 * sin(uTimeC * 0.9 + side * 5.0));
-      // Legs push it from inside.
-      p.z += (p.x < 0.0 ? uLegs.x : uLegs.y) * w * smoothstep(0.0, 0.12, abs(p.x)) * ${push};
-      p.y = max(p.y, 0.02);
-      return p;
-    }`;
-  const flow = { uDrag: own.uDrag, uFlare: own.uFlare, uWind: own.uWind, uTimeC: look.uTime, uLegs: own.uLegs };
   /** The hem, from the edge at her right hip, around her back, to the front corner on her left. */
   const hem = new CatmullRomCurve3(([[-0.122, 0.665, 0.1], [-0.235, 0.53, 0.095], [-0.36, 0.468, 0.065], [-0.452, 0.415, -0.005], [-0.486, 0.33, -0.1], [-0.45, 0.225, -0.205], [-0.34, 0.135, -0.3], [-0.19, 0.103, -0.37], [-0.02, 0.15, -0.42], [0.14, 0.222, -0.44], [0.29, 0.283, -0.405], [0.395, 0.31, -0.29], [0.42, 0.3, -0.14], [0.385, 0.232, 0.0], [0.31, 0.155, 0.09], [0.222, 0.1, 0.145]] as V3[]).map((p) => new Vector3(...p)), false, 'centripetal');
-  const h = new Vector3(), SEAM = 0.655;
+  const h = new Vector3(), SEAM = 0.655, round = (x: number, z: number) => { const a = Math.atan2(x, z); return a < 0 ? -a : Math.PI * 2 - a; }, FROM = round(-0.122, 0.1), SPAN = round(0.222, 0.145) - FROM;
   /** The front of a resting leg at this place, so that the coat hangs in front of it. */
   const legFront = (x: number, y: number, side: number) => { const k = Math.max(0, Math.min(1, (0.6 - y) / 0.6)), cx = side * (0.062 + (side < 0 ? 0.168 : 0.08) * k), rx = 0.094 + 0.055 * k, o = (x - cx) / (rx * 1.35); return Math.max(-1, (side < 0 ? 0.045 * k : 0) + 0.04 * Math.sin(Math.PI * k) + (0.1 + 0.04 * k) * (1 - o * o) + 0.022 - 0.5 * Math.max(0, y - 0.6) / 0.1); };
   const over = (a: number, b: number, d = 0.03) => { const w = Math.max(d - Math.abs(a - b), 0) / d; return Math.max(a, b) + w * w * d * 0.25; };
@@ -168,6 +161,43 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
     const p0 = s * s * s, p1 = 3 * s * s * k, p2 = 3 * s * k * k, p3 = k * k * k, x = p0 * tx + p1 * wx + p2 * cx + p3 * h.x, y = p0 * ty + p1 * wy + p2 * cy + p3 * h.y, z = p0 * tz + p1 * wz + p2 * cz + p3 * h.z, front = Math.max(0, Math.min(1, (u - 0.8) / 0.12));
     return [x, y, front > 0 ? z + (over(z, legFront(x, y, 1), 0.09) - z) * front : z];
   };
+  /* The joints: seven chains at equal angles from the first edge of the hem to the last, each from the waist down to the hem. */
+  const find = (test: (k: number) => number) => { let best = 0; for (let k = 0; k <= 1; k += 0.004) if (Math.abs(test(k)) < Math.abs(test(best))) best = k; return best; };
+  const chains: V3[][] = Array.from({ length: AROUND }, (_, c) => {
+    const u = find((k) => { hem.getPointAt(k, h); return round(h.x, h.z) - FROM - (SPAN * c) / (AROUND - 1); }), low = cloak(u, 1)[1];
+    return Array.from({ length: JOINTS + 1 }, (_, j) => cloak(u, find((v) => cloak(u, v)[1] - WAIST - ((low - WAIST) * j) / JOINTS)));
+  });
+  /** `take`: GLSL that adds the way of the joints to p. `push`: how far a leg that comes forward takes the cloth with it. */
+  const follow = (take: string, push: string) => `
+    uniform vec3 uBone[${CHAINS * JOINTS}], uArm[4]; uniform float uWave, uWind; uniform vec2 uLegs;
+    /** Her arms are outside the coat. Where one lies on the cloth, the cloth makes a soft hollow for it. */
+    vec3 under(vec3 p, vec3 a, vec3 b) {
+      vec3 l = b - a; float h = clamp(dot(p - a, l) / dot(l, l), 0.0, 1.0); vec3 c = a + l * h, d = p - c, o = normalize(vec3(c.x, 0.0, c.z)); float r = mix(0.066, 0.05, h), deep = dot(d, o), lay = dot(d, d) - deep * deep;
+      float most1 = lay / (r * 1.9) - 1.12 * r - (aAt.y >= 1.9 ? 0.013 : aAt.y >= 1.25 ? 0.0065 : 0.0);
+      float e = deep - most1;
+      return p - o * 0.5 * (e + sqrt(e * e + 0.0025)) * smoothstep(0.17, 0.06, deep) * smoothstep(0.3, 0.12, sqrt(max(lay, 0.0)));
+    }
+    /** The way of one chain, a share s down from the waist. Soft through its joints. */
+    vec3 bone(int c, float s) {
+      vec3 a = uBone[c * 3], b = uBone[c * 3 + 1], d = uBone[c * 3 + 2]; float x = s * 3.0;
+      vec3 p0 = a, p1 = vec3(0.0), p2 = a, p3 = b;
+      if (x >= 2.0) { p0 = a; p1 = b; p2 = d; p3 = 2.0 * d - b; x -= 2.0; } else if (x >= 1.0) { p0 = vec3(0.0); p1 = a; p2 = b; p3 = d; x -= 1.0; }
+      return 0.5 * (2.0 * p1 + (p2 - p0) * x + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * x * x + (3.0 * p1 - p0 - 3.0 * p2 + p3) * x * x * x);
+    }
+    vec3 shape(vec3 p) {
+      float w = clamp((0.72 - p.y) / 0.62, 0.0, 1.0), side = atan(p.x, p.z), s = 0.0; vec2 way = normalize(p.xz + 1e-4); vec3 p1 = p;
+      ${take}
+      p1.xz += way * w * w * (0.002 + 0.014 * uWind) * sin(uWave * 1.7 + side * 3.0 - w * 2.6);
+      // Legs push it from inside.
+      p1.z += (p.x < 0.0 ? uLegs.x : uLegs.y) * w * smoothstep(0.0, 0.12, abs(p.x)) * ${push};
+      p1 = under(under(p1, uArm[0], uArm[1]), uArm[2], uArm[3]);
+      p1.y = max(p1.y, 0.02);
+      return p1;
+    }`;
+  const lows = chains.map((c) => c[JOINTS]![1].toFixed(4));
+  const onCape = `const float low[${AROUND}] = float[${AROUND}](${lows.join(', ')}); float t = clamp(((side < 0.0 ? -side : 6.28319 - side) - ${FROM.toFixed(4)}) / ${SPAN.toFixed(4)}, 0.0, 1.0) * ${(AROUND - 1).toFixed(1)}, k = min(floor(t), ${(AROUND - 2).toFixed(1)}); int c = int(k); k = t - k; k = k * k * (3.0 - 2.0 * k);
+      s = clamp((${WAIST} - p.y) / (${WAIST} - mix(low[c], low[c + 1], k)), 0.0, 1.05); p1 += mix(bone(c, s), bone(c + 1, s), k);`;
+  const flow = { uBone: own.uBone, uWave: own.uWave, uWind: own.uWind, uLegs: own.uLegs, uArm: own.uArm };
   const cape = sheet(cloak, small ? 90 : 150, small ? 28 : 44, 0.012);
   // The mark on the cape lies flat on the cloth: its place, and the two directions along the cloth.
   const MU = 0.15;
@@ -181,7 +211,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   const teal = `glow += in1 * ${CYAN} * (0.006 + 0.36 * deep * deep * deep * deep) * vOpen + rim * ${CYAN} * 1.3;`;
   dress(cape, (_x, y, _z, i) => { const v = cape.attributes.aAt!.getY(i); return v >= 1.9 ? Math.min(1, 0.28 + 0.72 * Math.max(0, (v - 2.35) / 0.65)) : y > 0.86 ? 0.75 : 1; }, (_x, _y, _z, i) => [cape.attributes.aAt!.getX(i), cape.attributes.aAt!.getY(i)]);
   chest.add(part(cape, cloth(DARK, {
-    shape: follow('0.5'), uniforms: { ...flow, uLab: own.uLab }, near: [0, 1, 2], inside: true, declare: `uniform float uLab; ${mark}`,
+    shape: follow(onCape, '0.5'), uniforms: { ...flow, uLab: own.uLab }, near: [0, 1, 2], inside: true, declare: `uniform float uLab; ${mark}`,
     tint: `${lining}
       float pale = smoothstep(${(SEAM - 0.0025).toFixed(4)}, ${(SEAM + 0.0025).toFixed(4)}, vAt.x);
       vec3 out1 = mix(tint, ${glsl(WHITE)}, max(pale, uLab)); out1 *= 1.0 - 0.6 * exp(-pow((vAt.x - ${SEAM}) / 0.0018, 2.0));
@@ -192,9 +222,11 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   })));
   // The narrow white panel hangs close in front of her right leg.
   const rightLeg = (x: number, y: number) => { const k = Math.max(0, Math.min(1, (0.6 - y) / 0.6)), wide = k < 0.5 ? 0.086 + 0.02 * k : 0.096 + 0.084 * (k - 0.5), o = Math.min(1, Math.abs(x + 0.075 + 0.155 * k) / (wide * 1.35)); return 0.045 * k + wide * Math.sqrt(1 - o * o * 0.8) + 0.03 - 0.5 * Math.max(0, y - 0.6) / 0.1; };
-  const panel = sheet((u, v) => { const k = v * (1 - 0.02 * Math.abs(u * 2 - 1) ** 7), lean = Math.max(0, (k - 0.18) / 0.82) ** 1.2, x0 = -0.132 + u * 0.062, x1 = -0.335 + u * 0.135, x = x0 + (x1 - x0) * lean, y = 0.925 + (0.232 - u * 0.05 - 0.925) * k; return [x, y, over(0.012 + 0.1 * Math.min(1, k * 2.4) ** 1.3 + 0.04 * lean, rightLeg(x, y), 0.06) + 0.008 * Math.sin(u * Math.PI)]; }, 14, 40, 0.014);
+  const strip = (u: number, v: number): V3 => { const k = v * (1 - 0.02 * Math.abs(u * 2 - 1) ** 7), lean = Math.max(0, (k - 0.18) / 0.82) ** 1.2, x0 = -0.132 + u * 0.062, x1 = -0.335 + u * 0.135, x = x0 + (x1 - x0) * lean, y = 0.925 + (0.232 - u * 0.05 - 0.925) * k; return [x, y, over(0.012 + 0.1 * Math.min(1, k * 2.4) ** 1.3 + 0.04 * lean, rightLeg(x, y), 0.06) + 0.008 * Math.sin(u * Math.PI)]; };
+  const panel = sheet(strip, small ? 14 : 24, small ? 40 : 60, 0.014);
+  chains.push(Array.from({ length: JOINTS + 1 }, (_, j) => strip(0.5, find((v) => strip(0.5, v)[1] - WAIST - ((strip(0.5, 1)[1] - WAIST) * j) / JOINTS))));
   dress(panel, (_x, _y, _z, i) => (panel.attributes.aAt!.getY(i) >= 1.9 ? 0.6 : 1), (_x, _y, _z, i) => [panel.attributes.aAt!.getX(i), panel.attributes.aAt!.getY(i)]);
-  chest.add(part(panel, white({ shape: follow('1.0'), uniforms: flow, near: [0, 1, 6] })));
+  chest.add(part(panel, white({ shape: follow(`s = clamp((${WAIST} - p.y) / ${(WAIST - chains[AROUND]![JOINTS]![1]).toFixed(4)}, 0.0, 1.05); p1 += bone(${AROUND}, s);`, '1.0'), uniforms: flow, near: [0, 1, 6] })));
 
   /* ---------- arms, hands, legs, shoes ---------- */
   const arms = [limbUniforms(), limbUniforms()], legs = [limbUniforms(), limbUniforms()], hands: Group[] = [], shoes: Group[] = [], tube = soft(small ? 18 : 28, small ? 18 : 30, 8);
@@ -219,6 +251,18 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
     hips.add(g);
     g.userData.side = i ? 1 : -1;
   });
+
+  /* ---------- her tablet ---------- */
+  // Dark glass with her mark on the back. The light of the screen is on her side.
+  const tablet = new Group(), slab = dress(new RoundedBoxGeometry(0.215, 0.15, 0.014, 4, 0.0065));
+  tablet.add(part(slab, cloth(BLACK, {
+    edge: 0.9, broad: 0.5, near: [], uniforms: { uScreen: own.uScreen }, declare: `uniform float uScreen; ${mark}`,
+    glow: `vec2 q = abs(vRest.xy) - vec2(0.0935, 0.061); float screen = smoothstep(0.004, -0.004, max(q.x, q.y)) * step(vRest.z, -0.004), border = smoothstep(0.0022, 0.0008, abs(vRest.z)) , sign1 = mark(vRest.xy, 0.05) * step(0.004, vRest.z);
+      float rows = smoothstep(0.3, 0.5, abs(fract(vRest.y / 0.017) - 0.5) * 2.0) * step(vRest.x, 0.07 - 0.09 * fract(sin(floor(vRest.y / 0.017) * 91.7) * 47.3));
+      glow += uScreen * (${CYAN} * (screen * (0.55 + 0.9 * rows) + border * 1.5) + ${glsl('#8fe6ea')} * sign1 * 0.8);`,
+  }, { roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 })));
+  chest.add(tablet);
+
   const all = new Group();
   upper.position.y = CHEST;
   chest.position.y = -CHEST;
@@ -228,7 +272,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
   chest.add(skull);
   skull.add(head);
   all.add(hips, upper);
-  return { upper, chest, skull, head, arms, legs, hands, shoes, own, all };
+  return { upper, chest, skull, head, arms, legs, hands, shoes, tablet, chains, own, all };
 }
 
 /** Turns a surface inside out. */

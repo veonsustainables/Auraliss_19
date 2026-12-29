@@ -1,13 +1,16 @@
 /**
  * What Ayam and Zyren have in common. A moment of theirs is acted once, out of sight, and written down as a clip.
- * On the page the scroll position says which second of the clip is shown. No clock, no chance and no cursor has a part in it.
+ * On the page the scroll position says which second of the clip is shown, so a jump shows the right pose at once.
+ *
+ * On top of that lies a second, small layer that never touches the first: breathing, blinking, eyes that follow the mouse or a finger,
+ * and clothes and jelly that swing after what the scroll has moved. When the scroll stops, only this layer goes on.
  */
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, AdditiveBlending } from 'three';
 import type { Beat, Moment } from '../../data/moments';
 import { glide, howFar } from '../../lib/moment';
 import { Actor, type MarkData, type View } from '../actor';
 import type { ActorName } from '../score';
-import { clamp, mix } from '../shared/motion';
+import { clamp, follow, mix } from '../shared/motion';
 import { Clip } from './clip';
 import type { BodyLook } from './look';
 
@@ -16,8 +19,8 @@ export const ramp = (a: number, b: number, v: number) => { const t = clamp((v - 
 /** How far the lids are down, `t` seconds after a blink began: quick to close, slower to open. */
 export const lids = (t: number) => (t < 0 ? 0 : t < 0.075 ? ramp(0, 0.075, t) : t < 0.11 ? 1 : 1 - ramp(0.11, 0.29, t));
 
-/** The room a moment has, in metres: the width of its mark, and how far it is from the middle of the mark to just outside the window. */
-export interface Room { wide: number; out: number }
+/** The room a moment has, in metres: the width of its mark. */
+export interface Room { wide: number }
 
 /** A way from one place to the next, with a soft start and a soft end. */
 class Way {
@@ -39,16 +42,13 @@ class Way {
 export class Part {
   readonly now;
   readonly way: Way;
-  /** Which side they come from: -1, 1, or 0. */
-  readonly side: number;
   private next = 0;
   private readonly beats: Beat[];
-  constructor(moment: Moment, private room: Room, /** How far they come in from the side, in metres, and the seconds it takes. */ near: number, over: number) {
+  constructor(moment: Moment, private room: Room) {
     this.now = { yaw: moment.yaw ?? 0, look: moment.look ?? ([0, 0] as readonly [number, number]), pose: moment.pose ?? 'rest', face: moment.face, tilt: 0, sunglasses: false };
     this.beats = [...(moment.beats ?? [])].sort((a, b) => a.at - b.at);
-    this.side = moment.from === 'left' ? -1 : moment.from === 'right' ? 1 : 0;
-    this.way = new Way(moment.start !== undefined ? this.place(moment.start) : this.side * (moment.far ? room.out : near), 0);
-    if (this.side) this.way.go(0, 0, moment.wait ?? 0.1, moment.far ? Math.max(over, room.out * 1.1) : over);
+    const [x, z] = moment.stands ?? [0, 0];
+    this.way = new Way(moment.start !== undefined ? this.place(moment.start) : x, z);
   }
   private place(share: number) { return (share - 0.5) * this.room.wide; }
   /** Everything that begins at this second. */
@@ -62,11 +62,26 @@ export class Part {
       if (b.face) n.face = b.face;
       if (b.tilt !== undefined) n.tilt = b.tilt;
       if (b.outfit === 'sunglasses') n.sunglasses = true;
-      if (b.x !== undefined || b.z !== undefined || b.share !== undefined) this.way.go(b.share !== undefined ? this.place(b.share) : (b.x ?? this.way.at.x), b.z ?? this.way.at.z, t, b.over ?? 1.4);
+      if (b.x !== undefined || b.z !== undefined || b.share !== undefined) this.way.go(b.share !== undefined ? this.place(b.share) : (b.x ?? this.way.goal.x), b.z ?? this.way.goal.z, t, b.over ?? 1.3);
     }
     return this.beats.slice(from, this.next);
   }
 }
+
+/** Blinks now and then, never twice in the same rhythm, and when the face changes. A blink always ends by itself, so the eyes are open again whenever the scroll stops. */
+class Blink {
+  private left = 1.6; private since = 9; private seed: number;
+  constructor(seed: number) { this.seed = seed; }
+  now() { if (this.since > 0.3) this.since = 0; }
+  step(dt: number) {
+    this.since += dt; this.left -= dt;
+    if (this.left < 0) { this.seed = (this.seed * 16807) % 2147483647; this.left = 2.2 + (this.seed / 2147483647) * 3.6; this.since = 0; }
+    return lids(this.since);
+  }
+}
+
+/** At most this much is added to the head for the mouse: together less than 10 degrees. */
+const HEAD_X = (8.2 * Math.PI) / 180, HEAD_Y = (5 * Math.PI) / 180;
 
 export abstract class Living extends Actor {
   /** Everything that turns and walks, in metres. */
@@ -75,37 +90,41 @@ export abstract class Living extends Actor {
   /** Every value of the picture shown now. */
   protected abstract readonly now: Float32Array;
   private clips = new WeakMap<Moment, Map<string, Clip>>();
-  /** For tests: which moment, how far it has come, and its second. */
+  /** For tests: which moment, how far it has come (0 to 1), and its second. */
   readonly shown = { moment: null as Moment | null, far: 0, second: 0 };
+  /**
+   * The small layer on top. `still`: it is switched off, for pictures and comparisons. `jump`: the picture is another one than a frame ago.
+   * `gust`: how fast the page is scrolled, 0 to 1. `on`: how much the mouse counts. `eyeX` and `eyeY` go from -1 to 1, `headX` and `headY` are angles, `shut` closes the lids.
+   */
+  readonly live = { still: true, dt: 0, time: 0, jump: true, gust: 0, on: 0, eyeX: 0, eyeY: 0, headX: 0, headY: 0, shut: 0 };
+  private blink: Blink;
 
   constructor(name: ActorName, readonly look: BodyLook, height: number, width: number, pool: string) {
     super(name, [look], height, width);
     this.pool = lightPool(pool);
     this.root.add(this.body3, this.pool);
+    this.blink = new Blink(name.length * 7919);
   }
   /** Acts the whole moment and writes it down. */
   protected abstract record(moment: Moment, room: Room): Clip;
-  /** Shows the values in `now`. */
+  /** Shows the values in `now`, and the small layer on top of them. */
   protected abstract show(moment: Moment, view: View): void;
 
   private clip(moment: Moment, room: Room) {
     let mine = this.clips.get(moment);
     if (!mine) this.clips.set(moment, (mine = new Map()));
     // Only a moment that uses the room is different in another window.
-    const free = moment.far || moment.start !== undefined || moment.beats?.some((b) => b.share !== undefined), key = free ? `${room.wide.toFixed(2)} ${room.out.toFixed(2)}` : '';
+    const free = moment.start !== undefined || moment.beats?.some((b) => b.share !== undefined), key = free ? room.wide.toFixed(2) : '';
     let clip = mine.get(key);
     if (!clip) { if (mine.size > 6) mine.clear(); mine.set(key, (clip = this.record(moment, room))); }
     return clip;
   }
   /** Writes down every moment of the page, so that nothing has to be worked out while scrolling. */
-  override setMarks(marks: MarkData[]) { super.setMarks(marks); for (const m of marks) if (m.moment) { const r = m.el.getBoundingClientRect(); if (r.height) this.clip(m.moment, this.space(r)); } }
-  private space(r: DOMRect): Room {
-    const s = r.height / this.height, middle = r.left + r.width / 2;
-    return { wide: r.width / s, out: (Math.min(Math.max(0, middle), Math.max(0, innerWidth - middle)) / s) + this.width * 0.6 };
-  }
+  override setMarks(marks: MarkData[]) { super.setMarks(marks); this.live.jump = true; for (const m of marks) if (m.moment) { const r = m.el.getBoundingClientRect(); if (r.height) this.clip(m.moment, this.space(r)); } }
+  private space(r: DOMRect): Room { return { wide: r.width / (r.height / this.height) }; }
 
   update(view: View) {
-    const { W, H } = view;
+    const { W, H } = view, before = this.mark, live = this.live;
     let mark: MarkData | null = null, rect: DOMRect | null = null;
     // They are never in two places. Who has not left the window yet stays, and the next place waits until then.
     for (const m of this.marks) {
@@ -115,19 +134,46 @@ export abstract class Living extends Actor {
       if (mark && rect!.bottom > 0) break;
       mark = m; rect = r;
     }
-    const p = mark ? (mark.at ?? howFar(mark.el)) : 0;
     this.mark = mark;
-    this.present(p > 0);
-    if (!p || !mark || !rect) return;
-    const moment = mark.moment!, { ends } = moment, i = Math.min(ends.length - 1, Math.floor(p)), second = mix(i ? ends[i - 1]! : 0, ends[i]!, clamp(p - i));
+    this.present(!!mark);
+    if (!mark || !rect) return;
+    const moment = mark.moment!, p = mark.at ?? howFar(mark.el), second = p * moment.ends, still = view.still || mark.at !== undefined;
+    // Before the hold they stand in the first pose, and after it in the last one.
+    if (!still) {
+      const was = this.shown.second;
+      live.jump ||= mark !== before || Math.abs(second - was) > 0.7;
+      if (!live.jump && moment.beats?.some((b) => b.face && b.at > Math.min(was, second) && b.at <= Math.max(was, second))) this.blink.now();
+      live.dt = view.dt; live.time = view.time;
+      live.gust += (clamp(Math.abs(view.flow) / Math.max(view.dt, 0.004) / (H * 3.2)) - live.gust) * follow(live.gust > 0.02 ? 5 : 9, view.dt);
+      live.shut = this.blink.step(view.dt);
+    }
+    live.still = still;
     Object.assign(this.shown, { moment, far: p, second });
     this.scale = rect.height / this.height;
     this.floor = H / 2 - rect.bottom;
     this.spot.set(rect.left + rect.width / 2 - W / 2, this.floor, 0);
     this.clip(moment, this.space(rect)).setTime(second, this.now);
-    this.light(view, second);
+    this.light(view, still ? second : view.time);
     this.show(moment, view);
+    if (!still) live.jump = false;
     this.ground(H, (mark.section as HTMLElement).dataset.ground === 'light');
+  }
+
+  /**
+   * Eyes and head on the mouse or the finger. `x`, `high`: the middle of the face, in metres from the place he or she stands on. `yaw`: which way it is turned.
+   * What comes out is how far the eyes and the head go, seen from that face: whoever has turned to the left has to look to the right to meet a mouse in the middle.
+   */
+  protected watch(view: View, x: number, high: number, yaw: number) {
+    const live = this.live, { aim, dt } = view;
+    if (live.still) return;
+    const far = view.H * 0.6, side = Math.atan2(aim.x - view.W / 2 - (this.spot.x + x * this.scale), far), up = Math.atan2(view.H / 2 - aim.y - (this.floor + high * this.scale), far), off = Math.atan2(Math.sin(side - yaw), Math.cos(side - yaw));
+    // With the back to the mouse there is nothing to see.
+    const seen = 1 - ramp(1.7, 2.3, Math.abs(off)), eyes = live.jump && live.on < 0.02 ? 1 : follow(11, dt), head = live.jump && live.on < 0.02 ? 1 : follow(5, dt), soft = (v: number, w: number) => v / Math.sqrt(v * v + w * w);
+    live.on += (aim.on * seen - live.on) * follow(aim.on ? 7 : 3.4, dt);
+    live.eyeX += (soft(off, 0.3) - live.eyeX) * eyes;
+    live.eyeY += (soft(up, 0.26) - live.eyeY) * eyes;
+    live.headX += (HEAD_X * soft(off, 0.6) * aim.on * seen - live.headX) * head;
+    live.headY += (HEAD_Y * soft(up, 0.4) * aim.on * seen - live.headY) * head;
   }
 
   /** The light of this place on the page. */

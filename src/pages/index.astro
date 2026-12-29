@@ -29,13 +29,16 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </div>
   </section>
 
-  <section class="section about" data-ground="light" data-scene="day">
+  <div class="holds">
+  <section class="section about" data-ground="light" data-scene="day" data-pin>
     <h2 class="statement" data-reveal data-seq="decode">{about.statement}</h2>
     <p class="lead" data-rise>{about.note}</p>
     <Figure who="zyren" moment="home/about" right="1.5vw" describe />
   </section>
+  </div>
 
-  <section class="section work" data-scene="hall">
+  <div class="holds">
+  <section class="section work" data-scene="hall" data-pin>
     <Motif class="machine" label="Sensors on an existing pump, the AURALISS unit that reads them, and a phone that shows the live data" />
     <Figure who="ayam" moment="home/automation" column describe />
     <div class="words">
@@ -44,8 +47,10 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
       <div data-rise="0.2"><a class="button button--line" href={link(work.automation.href)}>{work.automation.label}</a></div>
     </div>
   </section>
+  </div>
 
-  <section class="section work work--twin" data-scene="studio">
+  <div class="holds">
+  <section class="section work work--twin" data-scene="studio" data-pin>
     <Figure who="zyren" moment="home/twin" column />
     <div class="pair" data-cue-once='{"motor":{"scan":1},"twin":{"scan":1}}'>
       <Mark actor="motor" ask={{ yaw: -32, scan: 0 }} describe />
@@ -57,6 +62,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
       <div data-rise="0.2"><a class="button button--line" href={link(work.twin.href)}>{work.twin.label}</a></div>
     </div>
   </section>
+  </div>
 
   <section class="section needs" data-scene="still">
     <h2 class="title" data-reveal>{work.needsTitle}</h2>
@@ -68,15 +74,17 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <Ground />
 
   <!-- The full-screen scene: clips from public/videos play here when there are any. -->
-  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`}>
+  <div class="holds">
+  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`} data-pin>
     <Iris />
     <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
-    <!-- They have one full screen of this section to themselves. -->
+    <!-- They have the last screen of this section to themselves, and it holds still there. -->
     <div class="both" data-room data-stay>
       <Figure who="ayam" moment="home/showcase" left="17vw" smallLeft="4vw" held />
       <Figure who="zyren" moment="home/showcase" right="19vw" smallRight="4vw" held />
     </div>
   </section>
+  </div>
 
   <section class="section quotes" data-ground="light" data-scene="day">
     <div class="head"><h2 class="title" data-reveal>{testimonials.title}</h2><p data-rise>{testimonials.note}</p></div>
@@ -128,7 +136,8 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   .hero .lead { max-width: 30rem; }
 
   /* Statement */
-  .about { display: grid; gap: var(--s6); }
+  /* Higher than the window, so that only light is seen while it holds still. */
+  .about { display: grid; gap: var(--s6); align-content: center; min-height: 134svh; }
   .statement { font-size: clamp(2rem, 1rem + 3.5vw, 6.25rem); line-height: 1.06; max-width: 21ch; text-wrap: pretty; }
 
   /* Work */
@@ -177,6 +186,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   @media (min-width: 54.01rem) and (max-height: 46rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) and (max-height: 46rem) { .hero .huge { font-size: min(var(--size-hero), 13svh); } .hero .words { gap: var(--s3); } }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .hero { min-height: 100svh; padding-bottom: var(--s5); }
+    .about { min-height: 0; padding-bottom: calc(var(--space-section) + 10svh); }
     .hero .huge { font-size: clamp(2.1rem, min(12.2vw, 7.4svh), 5rem); }
     .hero .words { gap: var(--s3); }
     .work, .work--twin { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
@@ -191,4 +201,5 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     .research .title { position: static; }
   }
   :global(html[data-motion='reduce']) .research .title { position: static; }
+  :global(html[data-motion='reduce']) .about, :global(html:not(.js)) .about { min-height: 0; padding-bottom: var(--space-section); }
 </style>

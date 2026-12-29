@@ -17,7 +17,8 @@ const EYE = 0.433;
 
 export const gelUniforms = () => ({
   uEye: { value: Array.from({ length: 8 }, () => new Vector4()) },
-  uGaze: { value: new Vector2() }, uSide: { value: 0 }, uBlush: { value: 0.5 }, uRidge: { value: 0 }, uShut: { value: new Vector2() },
+  /** How far each eye has slid over the skin: angles to the side and up. The first is the one on the left of the picture. */
+  uRoam: { value: [new Vector2(), new Vector2()] }, uSide: { value: 0 }, uBlush: { value: 0.5 }, uRidge: { value: 0 }, uShut: { value: new Vector2() },
   /** Jelly: how far the top leans, how strong the ripple is and where it is, and how flat the base is pressed. */
   uSway: { value: new Vector2() }, uRipple: { value: 0 }, uRipplePhase: { value: 0 }, uPress: { value: 0 },
   /** 1 while something sits on the head and holds it in. */
@@ -27,15 +28,18 @@ export type GelUniforms = ReturnType<typeof gelUniforms>;
 
 const shape = /* glsl */ `
   float sq(float x) { return x * x; }
-  uniform vec4 uEye[8]; uniform vec2 uGaze, uSway, uShut; uniform float uRipple, uRipplePhase, uPress, uHeld;
-  /** A point as one eye sees it: to the side, up, and in front of it or not. i is 0 for the eye on the left of the picture. */
-  vec3 toEye(vec3 p, int i) { float side = i == 0 ? -1.0 : 1.0; vec3 e = vec3(side * ${EYE}, 0.0, 0.888); return vec3(dot(p, vec3(e.z, 0.0, -e.x)) * 0.91 , p.y, dot(p, e)); }
+  uniform vec4 uEye[8]; uniform vec2 uRoam[2], uSway, uShut; uniform float uRipple, uRipplePhase, uPress, uHeld;
+  /** A point as one eye sees it: to the side, up, and in front of it or not. i is 0 for the eye on the left of the picture. The eye slides over the skin, so the skin is turned back under it. */
+  vec3 toEye(vec3 p, int i) {
+    vec2 a = uRoam[i], c = cos(a), s = sin(a); p = vec3(p.x * c.x - p.z * s.x, p.y, p.x * s.x + p.z * c.x); p = vec3(p.x, p.y * c.y - p.z * s.y, p.y * s.y + p.z * c.y);
+    float side = i == 0 ? -1.0 : 1.0; vec3 e = vec3(side * ${EYE}, 0.0, 0.888); return vec3(dot(p, vec3(e.z, 0.0, -e.x)) * 0.91 , p.y, dot(p, e));
+  }
   /** Shallow sockets, and the glossy dome of the eye inside them. */
   vec3 dent(vec3 p) {
     vec3 out1 = normalize(p);
     for (int i = 0; i < 2; i++) {
       vec3 q = toEye(p, i); vec4 a = uEye[i * 4], c = uEye[i * 4 + 2];
-      if (q.z > 0.3) { q.xy -= uGaze + vec2(0.0, a.z); float r = length(q.xy / a.xy), much = (1.0 - c.x * 0.75) * (1.0 - uShut[i]) * (1.0 - uEye[i * 4 + 3].y); p += out1 * much * (0.007 * exp(-sq((r - 1.26) / 0.12)) - 0.012 * (1.0 - smoothstep(0.7, 1.2, r)) + 0.016 * max(0.0, 1.0 - r * r)); }
+      if (q.z > 0.3) { q.xy -= vec2(0.0, a.z); float r = length(q.xy / a.xy), much = (1.0 - c.x * 0.75) * (1.0 - uShut[i]) * (1.0 - uEye[i * 4 + 3].y); p += out1 * much * (0.007 * exp(-sq((r - 1.26) / 0.12)) - 0.012 * (1.0 - smoothstep(0.7, 1.2, r)) + 0.016 * max(0.0, 1.0 - r * r)); }
     }
     return p;
   }
@@ -126,17 +130,20 @@ const fragment = /* glsl */ `
       float side = i == 0 ? -1.0 : 1.0; vec3 e = toEye(vRest, i);
       if (e.z < 0.2) continue;
       vec4 a = uEye[i * 4], b = uEye[i * 4 + 1], d1 = uEye[i * 4 + 2], x = uEye[i * 4 + 3];
-      vec2 q = e.xy - uGaze - vec2(0.0, a.z);
-      float shut = uShut[i], o = q.x * side, px = 1.5 / (uUnit * uPixels * 0.5);
+      vec2 q = e.xy - vec2(0.0, a.z);
+      // On the way to a closed eye the open one shuts first, and the arc bends out of the line that is left. So there is always an eye.
+      float shut = max(uShut[i], 0.95 * smoothstep(0.0, 0.5, d1.x)), bent = smoothstep(0.5, 1.0, d1.x), o = q.x * side, px = 1.5 / (uUnit * uPixels * 0.5);
       vec2 size = vec2(a.x * (1.0 + shut * 0.1), a.y * (1.0 - 0.93 * shut));
       // The open eye: round, or a rounded box, cut by the two lids.
       float n1 = mix(2.0, 3.1, a.w); vec2 r2 = abs(q) / size; float r = pow(pow(r2.x, n1) + pow(r2.y, n1), 1.0 / n1), open = (r - 1.0) * min(size.x, size.y);
       float lid = q.y - (b.x + b.y * o), cheek = b.z + b.w * (1.0 - sq(q.x / a.x)) - q.y;
-      open = most(open, lid * (1.0 - shut), 0.035);
-      open = most(open, cheek * (1.0 - shut), mix(0.03, 0.075, a.w));
+      // Closed, the lids meet in a dark line that is still clearly seen.
+      float met = smoothstep(0.5, 0.95, shut) * 0.3;
+      open = most(open, lid * (1.0 - 0.7 * shut) - met, 0.035);
+      open = most(open, cheek * (1.0 - 0.7 * shut) - met, mix(0.03, 0.075, a.w));
       // The closed eye: a soft arc, thick in the middle.
-      float k = clamp(q.x / a.x, -1.0, 1.0), mid = d1.y * a.y * (0.5 - pow(abs(k), 2.5)), arc = d1.x > 0.004 ? bow(q, a.x, d1.y * a.y, d1.z) : 0.0;
-      float d = mix(open, arc, d1.x), in1 = 1.0 - smoothstep(-px * 0.7, px * 0.7, d);
+      float k = clamp(q.x / a.x, -1.0, 1.0), high = d1.y * a.y * bent, mid = high * (0.5 - pow(abs(k), 2.5)), arc = d1.x > 0.5 ? bow(q, a.x, high, mix(0.024, d1.z, bent)) : 0.0;
+      float d = d1.x > 0.5 ? arc : open, in1 = 1.0 - smoothstep(-px * 0.7, px * 0.7, d);
       // The spiral of a dizzy head.
       float turn = atan(q.y, q.x * side) / 6.2832, rr = length(q), coil = abs(fract(rr / 0.088 - turn - uTime * 0.55) - 0.5) * 0.088;
       float swirl = (1.0 - smoothstep(0.0195 - px, 0.0195 + px, coil)) * (1.0 - smoothstep(0.215, 0.242, rr + 0.03 * sin(turn * 6.28 + uTime * 3.4)));
@@ -146,7 +153,7 @@ const fragment = /* glsl */ `
       float ridge = uRidge * (1.0 - smoothstep(0.16, 0.28, b.x)) * (1.0 - d1.x) * (1.0 - smoothstep(a.x * 0.9, a.x * 1.35, abs(q.x))) * (1.0 - shut);
       c = mix(c, s(255.0, 226.0, 90.0), ridge * exp(-sq((lid - 0.042) / 0.019)) * 0.75);
       c = mix(c, s(196.0, 124.0, 0.0), ridge * exp(-sq((lid - 0.008) / 0.013)) * 0.65 * step(-0.02, lid));
-      float around1 = (1.0 - x.y) * smoothstep(0.0, 0.012, d);
+      float around1 = (1.0 - x.y) * (1.0 - 0.9 * shut * step(d1.x, 0.5)) * smoothstep(0.0, 0.012, d);
       c = mix(c, s(188.0, 112.0, 0.0), around1 * exp(-d * 62.0) * 0.6);
       c = mix(c, s(255.0, 224.0, 120.0), around1 * exp(-sq((d - 0.034) / 0.012)) * smoothstep(-0.4, -0.95, q.y / a.y - q.x * 1.6) * 0.62);
 
@@ -216,7 +223,7 @@ function bubbles(look: BodyLook, own: GelUniforms, count: number) {
         vec3 p = shape(rest + (side * position.x + up * position.y) * aSeed.z) + d * 0.011;
         vP = position.xy; vTone = fract(abs(aSeed.w));
         vA = big ? 1.0 : smoothstep(0.0, 0.08, rise) * smoothstep(1.0, 0.92, rise);
-        for (int i = 0; i < 2; i++) { vec3 q = toEye(rest, i); vA *= q.z > 0.2 ? smoothstep(1.12, 1.3, length((q.xy - uGaze - vec2(0.0, uEye[i * 4].z)) / vec2(0.21, 0.26))) : 1.0; }
+        for (int i = 0; i < 2; i++) { vec3 q = toEye(rest, i); vA *= q.z > 0.2 ? smoothstep(1.12, 1.3, length((q.xy - vec2(0.0, uEye[i * 4].z)) / vec2(0.21, 0.26))) : 1.0; }
         vA *= smoothstep(0.02, 0.2, dot(normalize(mat3(modelMatrix) * d), vec3(0.0, 0.0, 1.0)));
         vec4 world = modelMatrix * vec4(p, 1.0); vPlace = world.xyz;
         gl_Position = projectionMatrix * viewMatrix * world;

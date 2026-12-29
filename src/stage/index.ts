@@ -173,10 +173,13 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
 
   /* Cursor */
   const pointer = { x: W / 2, y: H / 2, on: 0 }, cursor = { x: W / 2, y: H / 2, on: 0 }, lean = new Vector2();
-  if (!coarse) {
-    addEventListener('pointermove', (e) => { cursor.x = e.clientX; cursor.y = e.clientY; cursor.on = 1; }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { cursor.on = 0; });
-  }
+  /** What the eyes of Ayam and Zyren follow: the mouse, or a finger while it is on the screen. */
+  const aim = { x: W / 2, y: H / 2, on: 0 };
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; Object.assign(aim, { x: e.clientX, y: e.clientY, on: 1 }); if (!coarse) Object.assign(cursor, aim); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { cursor.on = aim.on = 0; });
+  // A finger also scrolls the page. Touch events go on while it does, pointer events do not.
+  const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t) Object.assign(aim, { x: t.clientX, y: t.clientY, on: 1 }); else aim.on = 0; };
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) addEventListener(type, touch, { passive: true });
 
   let running = false, last = 0, slow = 0, checked = 0, time = 0, shown = 0, held = false;
   const tick = (seconds: number) => {
@@ -204,7 +207,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     atmosphere.update(dt);
 
     // Characters and machines take their light from this place on the page. It depends on the scroll position and on nothing else.
-    const view: View = { W, H, dt, time, pointer, quick, narrow: narrow.matches, air: place, day, ratio };
+    const view: View = { W, H, dt, time, pointer, quick, narrow: narrow.matches, air: place, day, ratio, aim, flow: moved, still: held };
     key.intensity = place.key * 1.5;
     rim.intensity = place.rim * 1.7;
     rim.position.set(place.auraX * (W / H) * 0.5 + 0.12, place.auraY + shift * 0.45 + 0.35, -0.75);
@@ -246,7 +249,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     setPage,
     start() { if (running) return; running = true; last = gsap.ticker.time; gsap.ticker.add(tick); },
     stop() { running = false; gsap.ticker.remove(tick); },
-    /** For tests: the background holds still and the machines are gone, so that two pictures can be compared. The characters are not told. */
+    /** For tests: the background and the small motion of the characters hold still and the machines are gone, so that two pictures of an action can be compared. */
     hold(on: boolean) { held = on; if (on) { time = 0; atmosphere.rest(); } },
     /** For tests and for the still pictures (scripts/stills.mjs). */
     renderer, layer: picture.layer, howFar,

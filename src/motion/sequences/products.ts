@@ -183,7 +183,7 @@ export function flow(el: HTMLElement) {
 export function turntable(el: HTMLElement) {
   const wheel = el.querySelector<SVGGElement>('[data-wheel]')!;
   atEnd(() => { wheel.style.transform = ''; });
-  together(el.querySelector('.figure')!, (p) => { wheel.style.transform = `rotate(${(p * 90).toFixed(2)}deg)`; });
+  together(el.querySelector('.figure')!, (p) => { wheel.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`; });
 }
 
 /* ---------- Zyren ---------- */
@@ -193,7 +193,7 @@ export function walk(el: HTMLElement) {
   const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [one, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
   atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...branches].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { ['opacity', 'transform', 'background', 'color', 'boxShadow'].forEach((k) => { o.style[k as 'opacity'] = ''; }); }); });
   together(el.querySelector('.walker')!, (p) => {
-    const t = Math.min(1, p) * walkWay.ends, x = t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over)), arrived = soft(part(t, 9, 9.8));
+    const t = p * walkWay.ends, x = t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over)), arrived = soft(part(t, ...walkWay.yours));
     // The light runs a little ahead of her, and at the end on to the point that is yours.
     trace(way, mix(Math.max(0, (Math.min(at[4]!, x + 0.02) - at[0]!) / (at[5]! - at[0]!)), 1, arrived));
     if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.3, soft(part(t, 3, open))) : mix(0.3, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;

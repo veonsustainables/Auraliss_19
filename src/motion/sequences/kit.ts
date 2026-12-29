@@ -54,12 +54,12 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
 }
-/** Calls `draw` with how far the moment of a character has come, so that the page and the stage always keep step. 1 is finished; with steps beside it, 1 for each of them. */
+/** Calls `draw` with how far the moment of a character has come, so that the page and the stage always keep step: 0 until the section holds still, 1 at the end of the hold. */
 export function together(mark: Element, draw: (p: number) => void) {
-  const go = () => draw(howFar(mark)), trigger = mark.closest('section')!;
+  const go = () => draw(howFar(mark)), trigger = mark.closest('[data-pin]')!.parentElement!;
   ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onUpdate: go, onRefresh: go, onToggle: go });
   go();
-  finals.add(() => draw(99));
+  finals.add(() => draw(1));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */
 export function captions(el: ParentNode) {

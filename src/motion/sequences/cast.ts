@@ -17,7 +17,7 @@ export function talk(el: HTMLElement) {
   };
   // On phones the two stand below the words, so each line counts for itself.
   if (onPhone()) lines.forEach((q) => scrub(q.li, (p) => say(q, p), { from: 'top 86%', to: 'top 52%' }));
-  else together(el.querySelector('.figure--zyren')!, (p) => lines.forEach((q, i) => say(q, part(p, 0.08 + (i * 0.8) / n, 0.08 + ((i + 1.15) * 0.8) / n))));
+  else together(el.querySelector('.figure--zyren')!, (p) => lines.forEach((q, i) => say(q, part(p, 0.01 + (i * 0.86) / n, 0.01 + ((i + 1.15) * 0.86) / n))));
 }
 
 export function orbits(el: HTMLElement) {

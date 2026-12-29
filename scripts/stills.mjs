@@ -14,8 +14,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright').catch(
 const address = process.env.SITE ?? 'http://localhost:4331', only = process.argv.slice(2);
 
 const shots = {
-  zyren: { moment: { does: '', yaw: -12, pose: 'cross', face: 'smirk', ends: [2] }, box: [600, 1000] },
-  ayam: { moment: { does: '', yaw: -16, face: 'happy', outfit: 'hat', ends: [2] }, box: [900, 1000] },
+  zyren: { moment: { does: '', yaw: -12, pose: 'cross', face: 'smirk', ends: 2 }, box: [600, 1000] },
+  ayam: { moment: { does: '', yaw: -16, face: 'happy', outfit: 'hat', ends: 2 }, box: [900, 1000] },
   motor: { ask: { yaw: -28 }, box: [1300, 760] },
   twin: { ask: { yaw: -28, scan: 1, split: 0 }, box: [1300, 760] },
   nimolink: { actor: 'motor', ask: { yaw: -28, clamp: 1, tilt: 1 }, box: [1300, 760] },

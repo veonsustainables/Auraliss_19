@@ -1,7 +1,7 @@
 /**
  * Puts a character or a machine on the page.
  * A "mark" is an empty box in the layout (src/components/Mark.astro). The actor stands in that box and belongs to it:
- * it scrolls with the page like everything else and keeps its distance from the text. Machines are worked by the page, characters by the scroll alone.
+ * it scrolls with the page like everything else and keeps its distance from the text. Machines are worked by the page. What characters do is worked by the scroll.
  */
 import { Object3D, PlaneGeometry, Mesh, ShaderMaterial, Vector3 } from 'three';
 import type { Moment } from '../data/moments';
@@ -10,7 +10,7 @@ import type { Weather } from './weather';
 import { smooth, Spring } from './shared/motion';
 import type { Surroundings } from './shared/materials';
 
-export interface MarkData { el: HTMLElement; section: Element; ask: Direction; enter: string; /** What a character does here. */ moment?: Moment; /** For pictures of the characters (scripts/stills.mjs, qa/lab.ts): how far, instead of asking the scroll. */ at?: number }
+export interface MarkData { el: HTMLElement; section: Element; ask: Direction; enter: string; /** What a character does here. */ moment?: Moment; /** For pictures of the characters (scripts/stills.mjs, qa/lab.ts): how far, 0 to 1, instead of asking the scroll. */ at?: number }
 export interface View {
   W: number; H: number; dt: number; time: number; pointer: { x: number; y: number; on: number }; quick: boolean;
   /** The phone layout, with words under the picture. */
@@ -19,6 +19,12 @@ export interface View {
   air: Weather; /** 0 at night, 1 in daylight, by the same rule. */ day: number;
   /** How many pixels are drawn for each pixel of the page. */
   ratio: number;
+  /** The mouse or a finger, as it is now, and whether there is one. */
+  aim: { x: number; y: number; on: number };
+  /** How many pixels the page was scrolled since the last picture. */
+  flow: number;
+  /** For tests: nothing but the scroll position counts. */
+  still: boolean;
 }
 
 export abstract class Actor {

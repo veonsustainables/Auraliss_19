@@ -2,20 +2,21 @@
 import { all, atEnd, captions, mix, onPhone, part, scrub, settle, soft, together, trace } from './kit';
 
 export function duo(el: HTMLElement) {
-  const words = captions(el), [a, z] = all(el, '.spot');
+  const [a, z] = all(el, '.spot');
   atEnd(() => { a!.style.removeProperty('--on'); z!.style.removeProperty('--on'); });
   together(el.querySelector('.figure--ayam')!, (p) => {
-    words(p < 0.02 ? 0 : 1);
-    // The lights go up one after the other, each a moment before somebody steps into it.
-    a!.style.setProperty('--on', mix(0.3, 1, soft(part(p, 0, 0.35))).toFixed(3));
-    z!.style.setProperty('--on', mix(0.3, 1, soft(part(p, 0.15, 0.55))).toFixed(3));
+    // The lights go up one after the other, while somebody steps into them.
+    a!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0, 0.3))).toFixed(3));
+    z!.style.setProperty('--on', mix(0.45, 1, soft(part(p, 0.12, 0.45))).toFixed(3));
   });
 }
 
 export function near(el: HTMLElement) {
   const lights = all<SVGCircleElement>(el, '[data-light]').map((c) => ({ c, x: 50 - Number(c.getAttribute('cx')), y: 50 - Number(c.getAttribute('cy')), far: Number(c.dataset.light) })), odd = el.querySelector<SVGGElement>('[data-odd]')!, ring = odd.querySelector<SVGCircleElement>('.ring')!, dot = odd.querySelector<SVGCircleElement>('.light')!, ox = 50 - Number(dot.getAttribute('cx')), oy = 50 - Number(dot.getAttribute('cy'));
   atEnd(() => { [...lights.map((l) => l.c), odd, ring, dot].forEach((n) => { n.style.cssText = ''; }); });
-  together(el.querySelector('.figure')!, (p) => {
+  together(el.querySelector('.figure')!, (whole) => {
+    // First they part, then the wrong one is found.
+    const p = whole * 2;
     // From far away one glow. They part as he comes nearer, and the last ones find their places when he stands before them.
     const place = (x: number, y: number, k: number) => `translate(${(x * (1 - k) * 0.82).toFixed(2)}px, ${(y * (1 - k) * 0.82).toFixed(2)}px)`;
     for (const l of lights) { const k = soft(part(p, 0.12 + l.far * 0.2, 0.75 + l.far * 0.25)); l.c.style.transform = `${place(l.x, l.y, k)} scale(${mix(0.55, 1, k).toFixed(3)})`; l.c.style.opacity = mix(0.45, 1, k).toFixed(3); }
@@ -30,8 +31,8 @@ export function near(el: HTMLElement) {
 export function far(el: HTMLElement) {
   atEnd(() => { el.style.removeProperty('--lit'); el.style.removeProperty('--way'); });
   together(el.querySelector('.figure')!, (p) => {
-    el.style.setProperty('--lit', mix(0, 1.25, part(p, 0.35, 1)).toFixed(3));
-    el.style.setProperty('--way', part(p, 1.15, 1.9).toFixed(3));
+    el.style.setProperty('--lit', mix(0, 1.25, part(p, 0.08, 0.5)).toFixed(3));
+    el.style.setProperty('--way', part(p, 0.56, 0.96).toFixed(3));
   });
 }
 
