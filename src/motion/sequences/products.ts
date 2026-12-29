@@ -193,7 +193,7 @@ export function flow(el: HTMLElement) {
   scrub(el, (v) => {
     p = v;
     const built = soft(part(p, 0.2, 0.6));
-    words(p < 0.24 ? 0 : p < 0.64 ? 1 : 2);
+    words(p < 0.2 ? 0 : p < 0.7 ? 1 : 2);
     lines.forEach((l, i) => { trace(l, soft(part(p, 0.12 + i * 0.025, 0.24 + i * 0.025))); l.style.opacity = p < 0.12 ? '0' : mix(0.85, 0.35, soft(part(p, 0.62, 0.72))).toFixed(2); });
     direct('twin', { scan: built, yaw: mix(-44, -24, soft(p)) });
     direct('motor', { yaw: mix(-44, -24, soft(p)) });

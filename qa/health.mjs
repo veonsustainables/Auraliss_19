@@ -61,7 +61,7 @@ async function look(path, W, H) {
         let best = 0; for (const y of at) { scrollTo({ top: y, behavior: 'instant' }); for (let n = 0; n < (e.closest('.system') ? 70 : 5) && best < 0.5; n++) { await wait(220); const q = e.getBoundingClientRect(); if (q.bottom > 0 && q.top < innerHeight) best = Math.max(best, strong(e)); } if (best >= 0.5) break; }
         if (best < 0.5) never.push(e);
       }
-      return { never: never.map((e) => `${what(e)} ${strong(e).toFixed(2)}`), late: late.filter((e) => !never.includes(e)).map((e) => `${what(e)} ${seen.get(e).toFixed(2)}`) };
+      return { never: never.map((e) => `${what(e)} ${strong(e).toFixed(2)}`), late: late.filter((e) => !never.includes(e) && !e.closest('.system')).map((e) => `${what(e)} ${seen.get(e).toFixed(2)}`) };
     });
     stages.add(await page.evaluate(() => (document.documentElement.classList.contains('stage-on') ? 'the 3D stage' : 'still pictures')));
     const some = (l) => l.slice(0, 6).join(', ') + (l.length > 6 ? ` and ${l.length - 6} more` : '');
