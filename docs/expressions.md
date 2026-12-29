@@ -1,56 +1,75 @@
-# Moments, expressions and outfits
+# Actions, expressions and outfits
 
 Written by `npm run cast` from [src/data/moments.ts](../src/data/moments.ts). Change it there, not here.
 
-Ayam wears his hard hat in **10 of his 12 moments (83 %)**. Without it: Home, "showcase" (as he is, without the hat, then sunglasses); Ayam, "tree" (lab coat and glasses).
+Ayam wears his hard hat in **21 of his 23 actions (91 %)**. Without it: Home, "showcase" (sunglasses); Ayam, "tree" (lab coat and glasses).
 
-## Home: 4 moments
+## Home: 4 blocks of text
 
-| Moment | Who | What happens | Face | Wears |
+| Block | Who | What they do | Face | Wears |
 |---|---|---|---|---|
-| about | Zyren | Walks up to you, waves and opens her hand | smirk, then pleased, then proud | overcoat |
-| automation | Ayam | Hops up to the machine, ducks to look under it, follows the pipes and turns to you with the answer | calm, then focused, then surprised, then excited, then proud | hard hat |
-| twin | Zyren | In her lab coat, turns to the motor, checks it on her tablet, thinks, shows you the twin and winks | smirk, then focused, then thinking, then proud, then wink | overcoat turned white, glasses |
-| showcase | Ayam | Ducks, rolls through the air, and the sunglasses land on him | calm, then excited, then proud | as he is, without the hat, then sunglasses |
-| showcase | Zyren | Turns once around with her coat flying, the sunglasses land on her, and she throws the coat open | smirk, then proud | overcoat, then sunglasses |
+| about | Zyren | Uncrosses her arms and opens her hand to the words | smirk, then pleased, then proud | overcoat |
+| automation | Ayam | Turns from the machine to the words | focused, then happy, then proud | hard hat |
+| twin | Zyren | In her lab coat, takes out her tablet and compares the motor with its twin | smirk, then focused, then proud | overcoat turned white, glasses |
+| showcase | Ayam | In sunglasses, looks up at her | calm, then happy | sunglasses |
+| showcase | Zyren | In sunglasses, crosses her arms | smirk, then proud | sunglasses |
 
-## Products: 4 moments
+## Products: 6 blocks of text
 
-| Moment | Who | What happens | Face | Wears |
+| Block | Who | What they do | Face | Wears |
 |---|---|---|---|---|
-| ayam | Ayam | Rolls to one side and the other, ducks and rolls through the air for joy | calm, then happy, then focused, then excited, then proud | hard hat |
-| zyren | Zyren | Walks up, lets her coat fly open, crosses her arms and points the way to her page | smirk, then pleased, then smirk, then proud | overcoat |
-| pair | Ayam | Hears the new noise, starts and looks for the part; works out the new settings; says how long each repair takes | calm, then surprised, then focused, then puzzled, then serious, then excited, then proud | hard hat |
-| pair | Zyren | Thinks about what it would delay; moves the plan on her tablet; recommends which goes first | smirk, then surprised, then thinking, then focused, then serious, then proud | overcoat |
-| talk | Ayam | Says what he has heard, listens, and knows that the part is there | calm, then serious, then puzzled, then excited, then focused, then proud | hard hat |
-| talk | Zyren | Listens, weighs it, looks at the plan and answers | smirk, then focused, then thinking, then focused, then proud | overcoat |
+| ayam | Ayam | Leans over to you, curious | calm, then happy, then excited | hard hat |
+| zyren | Zyren | Folds her arms and turns to the words | smirk, then proud | overcoat |
+| noise | Ayam | Leans down to the new noise and listens | surprised, then focused | hard hat |
+| noise | Zyren | Thinks about what a stop would delay | smirk, then thinking | overcoat |
+| order | Ayam | Looks up and works out the new settings | focused, then puzzled, then happy | hard hat |
+| order | Zyren | Takes out her tablet and moves the plan | thinking, then focused | overcoat |
+| repairs | Ayam | Straightens up and says how long each one takes | serious, then excited, then proud | hard hat |
+| repairs | Zyren | Points to the one that goes first | focused, then serious, then proud | overcoat |
+| talk | Ayam | Leans across and tells her what he has heard | serious, then excited, then proud | hard hat |
+| talk | Zyren | Opens her hand and answers him | focused, then pleased, then proud | overcoat |
 
-## Ayam: 4 moments
+## Ayam: 7 blocks of text
 
-| Moment | Who | What happens | Face | Wears |
+| Block | Who | What they do | Face | Wears |
 |---|---|---|---|---|
-| hero | Ayam | Greets you: hops closer, rolls to both sides, rolls through the air and lands proudly | calm, then happy, then excited, then surprised, then proud | hard hat |
-| table | Ayam | On the turntable: looks closely; goes around it; gets down to the cause; knows | focused, then puzzled, then serious, then excited, then proud | hard hat |
-| tree | Ayam | In his lab coat, hops from part to part with his eyes and jumps when the last one has its place | calm, then focused, then puzzled, then focused, then excited, then proud | lab coat and glasses |
-| closing | Ayam | Bounces up to the words, rolls over once and winks | calm, then happy, then focused, then excited, then winking | hard hat |
+| hero | Ayam | Stretches up and turns to you | happy, then excited, then calm | hard hat |
+| looks | Ayam | Looks along the machine, from one side to the other | focused | hard hat |
+| doubts | Ayam | Tilts his head: something does not add up | focused, then puzzled | hard hat |
+| cause | Ayam | Ducks down to the cause | serious, then focused | hard hat |
+| knows | Ayam | Comes up again, and knows | surprised, then excited, then proud | hard hat |
+| tree | Ayam | In his lab coat, follows the parts from the first to the last | calm, then focused, then proud | lab coat and glasses |
+| closing | Ayam | Turns to the words and winks | calm, then winking, then happy | hard hat |
 
-## Zyren: 5 moments
+## Zyren: 5 blocks of text
 
-| Moment | Who | What happens | Face | Wears |
+| Block | Who | What they do | Face | Wears |
 |---|---|---|---|---|
-| hero | Zyren | Uncrosses her arms, walks over, turns once around with her coat flying, opens her hand and takes out her tablet | smirk, then pleased, then proud, then smirk | overcoat |
+| hero | Zyren | Uncrosses her arms and opens her hand to her name | smirk, then proud, then pleased | overcoat |
 | walk | Zyren | Walks through a decision from point to point, stops at the options, and leaves the last point to you | smirk, then thinking, then focused, then proud | overcoat |
-| day | Zyren | Takes out her tablet, goes through the list, points at one row and nods | smirk, then focused, then thinking, then serious, then thinking, then proud | overcoat |
-| rule | Zyren | Steps up to you, opens her hands, waits for your answer and is pleased with it: the last word is yours | serious, then thinking, then pleased | overcoat |
-| closing | Zyren | Turns once around, waves, shows the way to him and winks | smirk, then proud, then pleased, then wink | overcoat |
+| day | Zyren | Goes through the list on her tablet | smirk, then focused, then proud | overcoat |
+| rule | Zyren | Opens both hands to you: the last word is yours | serious, then pleased | overcoat |
+| closing | Zyren | Waves to you | smirk, then pleased, then proud | overcoat |
 
-## Agents: 4 moments
+## Agents: 12 blocks of text
 
-| Moment | Who | What happens | Face | Wears |
+| Block | Who | What they do | Face | Wears |
 |---|---|---|---|---|
-| duo | Ayam | Hops into the first light, turns around once and rolls through the air | calm, then happy, then surprised, then excited, then proud | hard hat |
-| duo | Zyren | Walks into the second light, waves and opens her hand | smirk, then pleased, then proud | overcoat |
-| close | Ayam | Hops up to the points of light, ducks to look closer, and finds the one that is wrong | happy, then focused, then puzzled, then surprised, then proud | hard hat |
-| far | Zyren | Steps back until she sees the whole floor, looks at the plan, and says what she would do first | proud, then focused, then thinking, then proud | overcoat |
-| handoff | Ayam | Listens to the machine, knows the cause, and sends it across | calm, then focused, then surprised, then excited, then happy, then proud | hard hat |
-| handoff | Zyren | Looks up from her tablet, takes what he sends in her open hand, and ticks off one task after the other | focused, then smirk, then surprised, then focused, then proud | overcoat |
+| duo | Ayam | Leans forward into the first light | calm, then happy | hard hat |
+| duo | Zyren | Keeps her distance in the second light and folds her arms | smirk, then proud | overcoat |
+| ayam | Ayam | Looks over to the points of light | happy, then focused | hard hat |
+| closer | Ayam | Goes closer | focused | hard hat |
+| wrong | Ayam | Looks up at the one that is wrong | puzzled, then surprised, then proud | hard hat |
+| zyren | Zyren | Folds her arms and looks over the floor | smirk, then proud | overcoat |
+| back | Zyren | Steps back | focused | overcoat |
+| sense | Zyren | Points out what comes first | thinking, then proud | overcoat |
+| says | Ayam | Listens to the machine | calm, then focused | hard hat |
+| says | Zyren | Reads on her tablet | focused | overcoat |
+| picks | Ayam | Bends down to it and knows the cause | focused, then excited | hard hat |
+| picks | Zyren | Looks up at him | focused, then smirk | overcoat |
+| passes | Ayam | Turns to her and sends it across | happy, then excited | hard hat |
+| passes | Zyren | Takes it in her open hand | smirk, then surprised, then pleased | overcoat |
+| decides | Ayam | Watches her | happy | hard hat |
+| decides | Zyren | Ticks off one task after the other | smirk, then focused | overcoat |
+| yours | Ayam | Turns to you | happy, then proud | hard hat |
+| yours | Zyren | Folds her arms and looks at you | focused, then proud | overcoat |

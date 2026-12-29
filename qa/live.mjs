@@ -1,16 +1,16 @@
 /**
- * Tests what lives on top of the scroll-driven actions, and who is allowed where.
+ * Tests what lives on top of the actions, and who is allowed where. How they travel and act is tested by qa/travel.mjs.
  *
  *   npm run build && node qa/live.mjs                every part, on a desktop and on a phone
- *   node qa/live.mjs dist flick eyes                 only these parts
+ *   node qa/live.mjs dist eyes quiet zyren           only these parts and pages
  *
- *   flick    wheel flicks and scrollbar jumps: in every single frame the pose belongs to the scroll position of that frame
  *   quiet    when the scroll stops the action stops with it. Only small motion goes on, and it does go on
  *   eyes     the mouse in each corner: the eyes follow, the head turns by 10 degrees at most, and the action does not change
  *   touch    on a phone the eyes follow a finger and go back to the middle after it
- *   first    who is on the first screen: Ayam on his page and Zyren on hers, in the first pose, after a click in the menu and after a reload. Nobody on the others
+ *   first    who is on the first screen: Ayam on his page and Zyren on hers, after a click in the menu and after a reload. Nobody on the others
  *   alone    the Ayam page never shows or loads Zyren, and the other way round
- *   resize   after a change of the window everything is held where a fresh page holds it
+ *   resize   after a change of the window everything stands where a fresh page puts it
+ *   reload   after a reload in the middle of a page every picture is as far as the scroll says, before anybody scrolls
  *
  * Needs Playwright: npm i --no-save playwright. Or set PLAYWRIGHT_FROM to a folder that has it.
  */
@@ -24,7 +24,7 @@ const server = await serve(root), browser = await chromium.launch({ args: ['--en
 const total = {}, failed = [], notes = [];
 const say = (kind, ok, text) => { (total[kind] ??= [0, 0])[ok ? 0 : 1]++; if (!ok) failed.push(`${kind}: ${text}`); };
 
-const ready = (p) => p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-moment]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
+const ready = (p) => p.waitForFunction(() => window.__stage?.()?.actors && !document.documentElement.classList.contains('loading') && [...document.querySelectorAll('[data-actor="ayam"], [data-actor="zyren"]')].every((m) => window.__stage().actors.has(m.dataset.actor)), null, { timeout: 40000 });
 async function open(path, w = 1440, h = 900) {
   const small = w < 600, context = await browser.newContext({ viewport: { width: w, height: h }, isMobile: small, hasTouch: small, deviceScaleFactor: 1 }), page = await context.newPage(), name = `${path} ${w}`, loaded = [];
   await page.addInitScript(() => localStorage.setItem('auraliss-sound', 'off'));
@@ -34,59 +34,38 @@ async function open(path, w = 1440, h = 900) {
   await page.goto(`${server.url}${path}?stage`);
   await ready(page);
   await page.waitForTimeout(500);
-  await page.evaluate(() => {
-    /** Every hold of the page, from the layout alone. */
-    window.holds = () => [...document.querySelectorAll('[data-moment]')].map((m) => { const pin = m.closest('[data-pin]'), t = pin.parentElement.getBoundingClientRect(), rest = parseFloat(getComputedStyle(pin).top) || 0; return { key: `${m.dataset.moment} ${m.dataset.actor}`, who: m.dataset.actor, start: Math.round(t.top + scrollY - rest), room: Math.round(t.height - pin.offsetHeight) }; });
-    window.go = (y) => new Promise((done) => { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); });
-    window.here = () => [...window.__stage().actors].filter(([, a]) => a.visible && a.floor < innerHeight / 2 + 4 && a.floor + a.height * a.scale > -innerHeight / 2).map(([n, a]) => ({ who: n, key: `${a.mark.el.dataset.moment} ${n}`, second: a.shown.second, top: innerHeight / 2 - a.floor - a.height * a.scale, feet: innerHeight / 2 - a.floor }));
-  });
+  await tools(page);
   return { page, loaded, close: () => context.close() };
 }
 
-const PARTS = {
-  async flick(name, w, h) {
-    const { page, close } = await open(PAGES[name], w, h);
-    // After the page has drawn a frame, the pose is compared with the place the page stands at.
-    await page.evaluate(() => {
-      const log = (window.log = { frames: 0, moved: 0, late: 0, worst: 0, run: true });
-      let y = scrollY;
-      const look = () => {
-        if (!log.run) return;
-        const stage = window.__stage();
-        log.frames++; if (scrollY !== y) log.moved++; y = scrollY;
-        // A jump that came after this frame was drawn belongs to the next one.
-        if (window.jumped) return;
-        for (const [n, a] of stage.actors) if (n !== 'machine' && a.shown && a.visible && a.mark) { const off = Math.abs(a.shown.far - stage.howFar(a.mark.el)); log.worst = Math.max(log.worst, off); if (off > 0.002) log.late++; }
-      };
-      // A message comes after everything that was drawn in this frame.
-      const wire = new MessageChannel(); wire.port1.onmessage = look;
-      const next = () => { window.jumped = false; wire.port2.postMessage(0); if (log.run) requestAnimationFrame(next); }; next();
-    });
-    await page.mouse.move(w / 2, h / 2);
-    if (w >= 600) for (const [n, d] of [[6, 700], [3, -1500], [8, 420], [2, 4000], [4, -900]]) { for (let i = 0; i < n; i++) { await page.mouse.wheel(0, d); await page.waitForTimeout(30); } await page.waitForTimeout(180); }
-    else { const cdp = await page.context().newCDPSession(page); for (const d of [-900, -1500, 1100, -2400, 800]) await cdp.send('Input.synthesizeScrollGesture', { x: w / 2, y: h / 2, yDistance: d, speed: 6000, preventFling: false }); }
-    const most = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    for (const f of [0.9, 0.1, 0.62, 0.35, 0.8, 0.5, 0, 1]) { await page.evaluate((y) => { window.jumped = true; scrollTo({ top: y, behavior: 'instant' }); }, most * f); await page.waitForTimeout(90); }
-    const log = await page.evaluate(() => { window.log.run = false; return window.log; });
-    say('flick', log.late === 0 && log.moved > 20, `${name} ${w}: ${log.late} of ${log.frames} frames show another pose, by up to ${log.worst.toFixed(3)} (${log.moved} frames moved)`);
-    // Each hold, by one jump: right in the next frame. A flick that is still running out would move the page on, so it has to end first.
-    await page.evaluate(async () => { let y = -1, n = 0; while (n < 20) { n = scrollY === y ? n + 1 : 0; y = scrollY; await new Promise((d) => requestAnimationFrame(d)); } });
-    for (const m of await page.evaluate(() => holds())) for (const f of [0.8, 0.2]) { const far = await page.evaluate(async ({ who, start, room, f }) => { await go(f > 0.5 ? 0 : document.documentElement.scrollHeight); await go(start + room * f); return window.__stage().actors.get(who).shown.far; }, { ...m, f }); say('flick', Math.abs(far - f) < 0.01, `${name} ${w} ${m.key}: ${far.toFixed(3)} instead of ${f} after a jump`); }
-    await close();
-  },
+/** Every block of text with an action, and the scroll position at which it is being read. From the layout alone. */
+const tools = (page) => page.evaluate(() => {
+  const H = () => innerHeight, cast = () => ['ayam', 'zyren'].map((n) => [n, window.__stage().actors.get(n)]).filter(([, a]) => a);
+  window.stops = () => cast().flatMap(([who, a]) => a.marks.flatMap((m) => m.blocks.map((b) => {
+    const small = matchMedia('(max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1)').matches, line = H() * (small && b.below ? 0.76 : 0.5), most = document.documentElement.scrollHeight - H();
+    if (b.track) { const t = b.track.getBoundingClientRect(), hold = b.track.querySelector('[data-hold]').getBoundingClientRect(), [from, to] = b.span ?? [0, 1]; return { who, does: b.moment.does, y: Math.round(t.top + scrollY + (t.height - hold.height) * (from + to) / 2) }; }
+    const r = b.el.getBoundingClientRect(); return { who, does: b.moment.does, y: Math.round(Math.min(most, Math.max(0, r.top + r.height / 2 + scrollY - line))) };
+  }))).sort((p, q) => p.y - q.y);
+  window.go = (y) => new Promise((done) => { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); });
+  window.here = () => cast().filter(([, a]) => a.visible && a.floor < H() / 2 + 4 && a.floor + a.height * a.scale > -H() / 2).map(([n, a]) => ({ who: n, top: H() / 2 - a.floor - a.height * a.scale, feet: H() / 2 - a.floor }));
+});
 
+const PARTS = {
   async quiet(name, w, h) {
     const { page, close } = await open(PAGES[name], w, h);
-    for (const m of await page.evaluate(() => holds())) for (const f of [0.45, 1]) {
-      await page.evaluate(({ start, room, f }) => go(start + room * f), { ...m, f });
-      await page.waitForTimeout(1200);
+    for (const m of await page.evaluate(() => stops())) {
+      await page.evaluate(({ y }) => go(y), m);
+      await page.waitForTimeout(1300);
+      if (!(await page.evaluate(({ who }) => window.__stage().actors.get(who).visible, m))) continue;
       const run = await page.evaluate(async ({ who }) => {
         const a = window.__stage().actors.get(who), list = [], t = performance.now();
-        while (performance.now() - t < 350) { list.push([a.shown.second, a.live.gust, a.spot.x, a.floor]); await new Promise((d) => requestAnimationFrame(d)); }
+        while (performance.now() - t < 350) { list.push([a.live.gust, a.spot.x, a.floor, ...a.now]); await new Promise((d) => requestAnimationFrame(d)); }
         const wide = (i) => Math.max(...list.map((l) => l[i])) - Math.min(...list.map((l) => l[i]));
-        return { second: wide(0), x: wide(2), floor: wide(3), gust: Math.max(...list.map((l) => l[1])), live: !a.live.still };
+        // Ayam's ripple has a clock of its own, which is not a movement (channel 9).
+        const own = who === 'ayam' ? 12 : -1, moves = list[0].map((_, i) => (i < 3 || i === own ? 0 : wide(i)));
+        return { act: Math.max(...moves), which: moves.indexOf(Math.max(...moves)) - 3, x: wide(1), floor: wide(2), gust: Math.max(...list.map((l) => l[0])), live: !a.live.still };
       }, m);
-      say('quiet', run.second === 0 && run.x === 0 && run.floor === 0 && run.gust < 0.02, `${name} ${w} ${m.key} at ${f}: the action goes on without scroll (${JSON.stringify(run)})`);
+      say('quiet', run.act < 0.004 && run.x < 0.5 && run.floor === 0 && run.gust < 0.02, `${name} ${w} ${m.who} "${m.does}": the action goes on without scroll (${JSON.stringify(run)})`);
       // How far the outline of the character goes in that time, and how many points inside it change: something moves, and never far.
       const small = await page.evaluate(({ who }) => {
         const stage = window.__stage(), a = stage.actors.get(who), { renderer, layer } = stage, { width: W, height: H } = layer, k = W / innerWidth, tall = a.height * a.scale * k, others = [...stage.actors].some(([n, o]) => n !== who && o.visible);
@@ -104,34 +83,35 @@ const PARTS = {
           done({ edge: changed / Math.max(1, long) / tall, top: Math.max(...far) / tall, light: Math.max(...list.map((l) => l.light)) - Math.min(...list.map((l) => l.light)) }); }; requestAnimationFrame(go); });
       }, m);
       notes.push(Math.max(small.edge, small.top));
-      say('quiet', run.live && small.light > 0 && small.edge < 0.035 && small.top < 0.035, `${name} ${w} ${m.key} at ${f}: the outline moves by ${(small.edge * 100).toFixed(1)} %, its ends by ${(small.top * 100).toFixed(1)} % of the height${small.light ? '' : ', and nothing lives'}`);
+      say('quiet', run.live && small.light > 0 && small.edge < 0.035 && small.top < 0.035, `${name} ${w} ${m.who} "${m.does}": the outline moves by ${(small.edge * 100).toFixed(1)} %, its ends by ${(small.top * 100).toFixed(1)} % of the height${small.light ? '' : ', and nothing lives'}`);
     }
     await close();
   },
 
   async eyes(name, w, h) {
     const { page, close } = await open(PAGES[name], w, h);
-    for (const m of await page.evaluate(() => holds())) for (const f of [0, 0.5, 1]) {
-      await page.evaluate(({ start, room, f }) => go(start + room * f), { ...m, f });
-      const seen = {};
+    for (const m of await page.evaluate(() => stops())) {
+      await page.evaluate(({ y }) => go(y), m); await page.waitForTimeout(900);
+      const seen = {}, before = await page.evaluate(({ who }) => { const a = window.__stage().actors.get(who); return a.visible ? [a.shown.moment.does, a.shown.far] : null; }, m);
+      if (!before) continue;
       for (const [corner, x, y] of [['tl', 3, 3], ['tr', w - 3, 3], ['br', w - 3, h - 3], ['bl', 3, h - 3]]) {
         await page.mouse.move(x, y, { steps: 3 });
         await page.waitForTimeout(480);
-        seen[corner] = await page.evaluate(({ who }) => { const a = window.__stage().actors.get(who), l = a.live, d = 180 / Math.PI; return { x: l.eyeX, y: l.eyeY, head: Math.hypot(l.headX * d, l.headY * d), on: l.on, far: a.shown.far }; }, m);
+        seen[corner] = await page.evaluate(({ who }) => { const a = window.__stage().actors.get(who), l = a.live, d = 180 / Math.PI; return { x: l.eyeX, y: l.eyeY, head: Math.hypot(l.headX * d, l.headY * d), on: l.on, does: a.shown.moment.does, far: a.shown.far }; }, m);
       }
       const { tl, tr, br, bl } = seen, all = Object.values(seen), away = all[0].on < 0.3;
       // Who turns the back to the mouse in this pose does not look around.
-      if (!away) say('eyes', tr.x > tl.x + 0.25 && br.x > bl.x + 0.25 && tl.y > bl.y + 0.6 && tr.y > br.y + 0.6, `${name} ${m.key} at ${f}: the eyes do not follow (${all.map((s) => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join(', ')})`);
-      say('eyes', all.every((s) => s.head <= 10 && Math.abs(s.x) <= 1 && Math.abs(s.y) <= 1), `${name} ${m.key} at ${f}: the head turns by ${Math.max(...all.map((s) => s.head)).toFixed(1)} degrees`);
-      say('eyes', all.every((s) => Math.abs(s.far - f) < 0.01), `${name} ${m.key} at ${f}: the mouse changes the action`);
+      if (!away) say('eyes', tr.x > tl.x + 0.25 && br.x > bl.x + 0.25 && tl.y > bl.y + 0.6 && tr.y > br.y + 0.6, `${name} ${m.who} "${m.does}": the eyes do not follow (${all.map((s) => `${s.x.toFixed(2)} ${s.y.toFixed(2)}`).join(', ')})`);
+      say('eyes', all.every((s) => s.head <= 10 && Math.abs(s.x) <= 1 && Math.abs(s.y) <= 1), `${name} ${m.who} "${m.does}": the head turns by ${Math.max(...all.map((s) => s.head)).toFixed(1)} degrees`);
+      say('eyes', all.every((s) => s.does === before[0] && Math.abs(s.far - before[1]) < 0.01), `${name} ${m.who} "${m.does}": the mouse changes the action`);
     }
     await close();
   },
 
   async touch(name, w, h) {
     if (w >= 600) return;
-    const { page, close } = await open(PAGES[name], w, h), cdp = await page.context().newCDPSession(page), m = (await page.evaluate(() => holds()))[0];
-    await page.evaluate(({ start, room }) => go(start + room * 0.5), m);
+    const { page, close } = await open(PAGES[name], w, h), cdp = await page.context().newCDPSession(page), m = (await page.evaluate(() => stops()))[0];
+    await page.evaluate(({ y }) => go(y), m); await page.waitForTimeout(500);
     const look = () => page.evaluate(({ who }) => { const l = window.__stage().actors.get(who).live; return { on: l.on, x: l.eyeX }; }, m), got = [];
     for (const x of [6, w - 6]) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: h * 0.4 }] });
@@ -151,11 +131,11 @@ const PARTS = {
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200);
       const all = await page.evaluate(() => here());
       say('first', all.map((a) => a.who).join() === want.join(), `${name} ${w} ${how}: ${all.map((a) => a.who).join(' and ') || 'nobody'} on the first screen`);
-      for (const a of all) say('first', a.second < 0.02 && a.top > 40 && a.feet < h, `${name} ${w} ${how}: from ${Math.round(a.top)} to ${Math.round(a.feet)}, at ${a.second.toFixed(2)} s`);
+      for (const a of all) say('first', a.top > 40 && a.feet < h, `${name} ${w} ${how}: from ${Math.round(a.top)} to ${Math.round(a.feet)}`);
     };
     await look('when it is opened');
     await page.reload(); await ready(page); await page.waitForTimeout(400);
-    await page.evaluate(() => { window.here = () => [...window.__stage().actors].filter(([, a]) => a.visible && a.floor < innerHeight / 2 + 4 && a.floor + a.height * a.scale > -innerHeight / 2).map(([n, a]) => ({ who: n, second: a.shown.second, top: innerHeight / 2 - a.floor - a.height * a.scale, feet: innerHeight / 2 - a.floor })); });
+    await tools(page);
     await look('after a reload');
     await close();
   },
@@ -174,7 +154,7 @@ const PARTS = {
     await direct.close();
     // From a page where both of them have just been, through the menu.
     const { page, close } = await open('/products', w, h);
-    await page.evaluate(async () => { const m = holds().find((x) => x.key.startsWith('products/pair')); await go(m.start + m.room / 2); window.stayed = true; });
+    await page.evaluate(async () => { const all = stops(), m = all.find((x) => all.some((o) => o.who !== x.who && Math.abs(o.y - x.y) < 4)); await go(m.y); await new Promise((d) => setTimeout(d, 500)); window.stayed = true; });
     await page.evaluate((path) => [...document.querySelectorAll('[data-header] a[href]')].find((a) => new URL(a.href).pathname.replace(/\/$/, '') === path).click(), PAGES[name]);
     // From the first frame that is drawn for the new page. The page can be changed right after a frame is drawn, when the characters have already gone dark with the old one.
     const flash = await page.evaluate(async ({ path, other, name }) => { const t = performance.now(), wire = new MessageChannel(); let bad = 0, mine = 0, drawn = 0; while (performance.now() - t < 2600) { let there = false; const is = () => location.pathname.replace(/\/$/, '') === path && !document.querySelector(`[data-actor="${other}"]`); await new Promise((d) => { wire.port1.onmessage = d; requestAnimationFrame(() => { there = is(); wire.port2.postMessage(0); }); }); if (!there) continue; if (!drawn++) continue; if (location.pathname.replace(/\/$/, '') !== path || document.querySelector(`[data-actor="${other}"]`)) continue; const a = window.__stage()?.actors; if (a?.get(other)?.visible) bad++; if (a?.get(name)?.visible) mine ||= performance.now() - t; } return { bad, mine: Math.round(mine), stayed: window.stayed, y: scrollY }; }, { path: PAGES[name], other, name });
@@ -190,9 +170,26 @@ const PARTS = {
     const { page, close } = await open(PAGES[name], w, h);
     for (const [W, H] of [[1100, 820], [390, 844], [1440, 900]]) {
       await page.setViewportSize({ width: W, height: H }); await page.waitForTimeout(900);
-      const now = await page.evaluate(() => holds()), other = await open(PAGES[name], W, H), then = await other.page.evaluate(() => holds());
-      now.forEach((m, i) => say('resize', Math.abs(m.start - then[i].start) <= 2 && Math.abs(m.room - then[i].room) <= 1, `${name} ${m.key} at ${W} x ${H}: held from ${m.start} for ${m.room}, a fresh page from ${then[i].start} for ${then[i].room}`));
+      const look = async (p) => { const all = await p.evaluate(() => stops()), out = []; for (const m of all.filter((_, i) => i % 3 === 1)) { await p.evaluate(({ y }) => go(y), m); await p.waitForTimeout(900); out.push(await p.evaluate(({ who }) => { const a = window.__stage().actors.get(who); return a.visible ? [a.spot.x, a.floor, a.scale].map(Math.round) : []; }, m)); } return { all, out }; };
+      const other = await open(PAGES[name], W, H), [now, then] = await Promise.all([look(page), look(other.page)]);
+      now.all.forEach((m, i) => say('resize', Math.abs(m.y - then.all[i].y) <= 2, `${name} "${m.does}" at ${W} x ${H}: read at ${m.y}, on a fresh page at ${then.all[i].y}`));
+      now.out.forEach((m, i) => say('resize', m.length === then.out[i].length && m.every((v, k) => Math.abs(v - then.out[i][k]) <= 3), `${name} at ${W} x ${H}: stands at ${m.join(', ')}, on a fresh page at ${then.out[i].join(', ')}`));
       await other.close();
+    }
+    await close();
+  },
+
+  async reload(name, w, h) {
+    const { page, close } = await open(PAGES[name], w, h), most = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    /** What every picture that is tied to the scroll looks like, from its styles. The rings on the Products page turn by themselves. */
+    const look = () => page.evaluate(() => [...document.querySelectorAll('[data-seq]:not([data-seq="orbits"]) *')].map((e) => (e.getAttribute('style') ?? '') + (e.getAttribute('d') ?? '') + (e.getAttribute('transform') ?? '')));
+    for (const f of [0.3, 0.55, 0.8]) {
+      await page.evaluate((y) => go(y), Math.round(most * f)); await page.waitForTimeout(500);
+      await page.reload(); await ready(page); await tools(page); await page.waitForTimeout(1500);
+      const at = await page.evaluate(() => scrollY), before = await look();
+      await page.evaluate((y) => go(y), at + 2); await page.evaluate((y) => go(y), at); await page.waitForTimeout(1100);
+      const after = await look(), other = after.filter((v, i) => v !== before[i]).length;
+      say('reload', Math.abs(at - most * f) < 4 && other <= after.length * 0.02, `${name} ${w} at ${Math.round(most * f)}: opens at ${at}, and ${other} of ${after.length} parts change with the first step`);
     }
     await close();
   },

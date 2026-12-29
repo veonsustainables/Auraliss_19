@@ -5,9 +5,9 @@ import { makeStudio, TURQUOISE } from '../src/stage/shared/studio';
 import { weather } from '../src/stage/weather';
 import type { Living } from '../src/stage/characters/living';
 import type { View } from '../src/stage/actor';
-import { momentOf, type Moment } from '../src/data/moments';
+import { momentOf, type Key, type Moment } from '../src/data/moments';
 
-export interface Shot { who: 'ayam' | 'zyren'; w: number; h: number; /** What they do, feel and wear. */ ask?: Partial<Moment>; /** The second of the moment. */ at?: number; /** Instead of `ask`: a moment of the site, such as "home/about", and how far it has come, 0 to 1. */ moment?: string; far?: number; /** Films: seconds since the last picture (nothing is held still then), and pixels scrolled in them. */ dt?: number; flow?: number; time?: number; /** Degrees around and from above. */ around?: number; above?: number; ground?: [number, number, number]; box?: [number, number, number, number]; key?: number; rim?: number; day?: number }
+export interface Shot { who: 'ayam' | 'zyren'; w: number; h: number; /** The pose, what they feel and what they wear. */ ask?: Partial<Omit<Key, 'at'>> & Pick<Moment, 'outfit'>; /** Instead of `ask`: a moment of the site, such as "home/about", and how far it has come, 0 to 1. */ moment?: string; far?: number; /** Films: seconds since the last picture (nothing is held still then), and pixels scrolled in them. */ dt?: number; flow?: number; time?: number; /** Degrees around and from above. */ around?: number; above?: number; ground?: [number, number, number]; box?: [number, number, number, number]; key?: number; rim?: number; day?: number }
 let stage: Promise<Awaited<ReturnType<typeof open>>> | null = null;
 async function open() {
   document.body.innerHTML = '<canvas style="position:fixed;left:0;top:0"></canvas><section style="position:fixed;left:0;right:0;top:0;height:200vh"><div data-pin style="position:fixed;inset:0;height:100vh"><div id="box" style="position:absolute"></div></div></section>';
@@ -41,9 +41,10 @@ export async function show(shot: Shot) {
   const view: View = { W: w, H: h, dt: 1 / 60, time: 0, pointer: { x: w / 2, y: h / 2, on: 0 }, quick: false, narrow: false, air, day: shot.day ?? (shot.ground && shot.ground[0] < 0.5 ? 0 : 1), ratio: 1, aim: { x: 0, y: 0, on: 0 }, flow: shot.flow ?? 0, still: !shot.dt };
   if (shot.dt) Object.assign(view, { dt: shot.dt, time: shot.time });
   document.querySelector<HTMLElement>('section')!.style.top = `${-(shot.far ?? 1) * innerHeight}px`;
-  const second = shot.at ?? 5, moment: Moment = shot.moment ? momentOf(shot.moment, shot.who)! : { does: '', face: shot.who === 'ayam' ? 'calm' : 'smirk', pose: 'cross', ...shot.ask, ...(shot.ask?.outfit === 'sunglasses' && { outfit: 'none', beats: [{ at: 0.1, outfit: 'sunglasses' }] }), ends: second };
+  const { outfit, ...pose } = shot.ask ?? {}, moment: Moment = shot.moment ? momentOf(shot.moment, shot.who)! : { does: '', outfit, keys: [{ at: 0, face: shot.who === 'ayam' ? 'calm' : 'smirk', pose: 'cross', ...pose }] }, section = document.querySelector('section')!;
   // In a film the mark stays the same, so that nothing begins anew.
-  if (!shot.dt || filmed !== moment) actor.setMarks([{ el: box, section: document.querySelector('section')!, ask: {}, enter: 'here', moment, at: shot.dt ? undefined : (shot.far ?? 1) }]);
+  if (!shot.dt || filmed !== moment) actor.setMarks([{ el: box, section, ask: {}, enter: 'here', from: 'back', after: false, hold: section, holds: false, blocks: [{ el: box, moment, below: false }], at: shot.far ?? 1 }]);
+  if (actor.marks[0]) actor.marks[0].at = shot.far ?? 1;
   filmed = shot.dt ? moment : null;
   actor.root.rotation.set(0, 0, 0);
   actor.root.position.set(0, 0, 0);
