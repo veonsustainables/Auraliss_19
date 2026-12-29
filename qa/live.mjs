@@ -93,17 +93,18 @@ const PARTS = {
         // With two of them on the screen each one is looked at in its own half.
         const mid = (a.spot.x + innerWidth / 2) * k, x0 = others ? Math.max(0, Math.floor(mid - tall * 0.45)) : 0, w = (others ? Math.min(W, Math.floor(mid + tall * 0.45)) : W) - x0, y0 = Math.max(0, Math.floor((a.floor + innerHeight / 2) * k - tall * 0.03)), h = Math.min(H - y0, Math.ceil(tall * 1.12)), px = new Uint16Array(w * h * 4);
         const half = (v) => { const e = (v >> 10) & 31, f = v & 1023; return e ? 2 ** (e - 15) * (1 + f / 1024) : 2 ** -14 * (f / 1024); };
-        /** The outline as the middle of the first and last point in each row, and the highest point: small changes of one row do not count, the whole shape does. */
-        const look = () => { renderer.readRenderTargetPixels(layer, x0, y0, w, h, px); const rows = []; let top = 0, sum = 0, n = 0; for (let y = 0; y < h; y += 3) { let l = -1, r = -1; for (let x = 0; x < w; x += 2) if (half(px[(y * w + x) * 4 + 3]) > 0.5) { if (l < 0) l = x; r = x; sum += half(px[(y * w + x) * 4]); n++; } if (r >= 0) top = y; rows.push(l, r); } return { rows, top, light: sum / Math.max(1, n) }; };
+        /** The shape of the character, pixel by pixel, and how bright it is. */
+        const look = () => { renderer.readRenderTargetPixels(layer, x0, y0, w, h, px); const on = new Uint8Array(w * h); let sum = 0, n = 0; for (let i = 0; i < w * h; i++) if (half(px[i * 4 + 3]) > 0.5) { on[i] = 1; sum += half(px[i * 4]); n++; } return { on, light: sum / Math.max(1, n) }; };
         const list = [];
         return new Promise((done) => { const t = performance.now(); let next = 0; const go = () => { const now = performance.now() - t; if (now >= next) { list.push(look()); next += 170; } if (list.length < 7) return requestAnimationFrame(go);
-          const first = list[0], far = [], both = (i) => list.every((l) => l.rows[i] >= 0);
-          for (let i = 0; i < first.rows.length; i++) if (both(i)) far.push(Math.max(...list.map((l) => l.rows[i])) - Math.min(...list.map((l) => l.rows[i])));
-          far.sort((p, q) => p - q);
-          done({ edge: far[Math.floor(far.length * 0.9)] / tall, top: (Math.max(...list.map((l) => l.top)) - Math.min(...list.map((l) => l.top))) / tall, light: Math.max(...list.map((l) => l.light)) - Math.min(...list.map((l) => l.light)) }); }; requestAnimationFrame(go); });
+          // The edge: the area that changes, divided by the length of the outline. The ends: the highest, lowest and outermost points. (Row by row would be wrong: where an edge lies almost level, the smallest step up looks like a long way to the side.)
+          let changed = 0, long = 0; const ends = list.map(() => [h, 0, w, 0]);
+          for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; let sum = 0; for (let l = 0; l < list.length; l++) if (list[l].on[i]) { sum++; const e = ends[l]; if (y < e[0]) e[0] = y; if (y > e[1]) e[1] = y; if (x < e[2]) e[2] = x; if (x > e[3]) e[3] = x; } if (sum && sum < list.length) changed++; const o = list[0].on; if (o[i] && !(o[i - 1] && o[i + 1] && o[i - w] && o[i + w])) long++; }
+          const far = [0, 1, 2, 3].map((i) => Math.max(...ends.map((e) => e[i])) - Math.min(...ends.map((e) => e[i])));
+          done({ edge: changed / Math.max(1, long) / tall, top: Math.max(...far) / tall, light: Math.max(...list.map((l) => l.light)) - Math.min(...list.map((l) => l.light)) }); }; requestAnimationFrame(go); });
       }, m);
       notes.push(Math.max(small.edge, small.top));
-      say('quiet', run.live && small.light > 0 && small.edge < 0.035 && small.top < 0.035, `${name} ${w} ${m.key} at ${f}: the outline moves by ${(small.edge * 100).toFixed(1)} %, the top by ${(small.top * 100).toFixed(1)} % of the height${small.light ? '' : ', and nothing lives'}`);
+      say('quiet', run.live && small.light > 0 && small.edge < 0.035 && small.top < 0.035, `${name} ${w} ${m.key} at ${f}: the outline moves by ${(small.edge * 100).toFixed(1)} %, its ends by ${(small.top * 100).toFixed(1)} % of the height${small.light ? '' : ', and nothing lives'}`);
     }
     await close();
   },

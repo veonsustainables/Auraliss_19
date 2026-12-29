@@ -44,7 +44,8 @@ const w = zyren.walk, at = walkWay.points, options = [w.side[0]!, w.chosen, w.si
   .points li { position: absolute; top: var(--floor); width: 11rem; translate: -50%; text-align: center; }
   /* A disc of light on the floor, seen from the side. */
   .points i { position: absolute; left: 50%; top: 0; width: 8.5rem; height: 2.1rem; translate: -50% -50%; border-radius: 50%; border: 1.5px solid var(--line-strong); transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s; }
-  .points span { display: block; padding-top: 1.4rem; line-height: 1.2; color: var(--text-soft); opacity: 0.55; text-shadow: 0 0 0.6rem var(--black), 0 0 0.3rem var(--black); transition: opacity 0.3s, color 0.3s; }
+  /* The words keep clear of her feet, which grow with the height of the window. */
+  .points span { display: block; padding-top: max(1.4rem, 2.6svh); line-height: 1.2; color: var(--text-soft); opacity: 0.55; text-shadow: 0 0 0.6rem var(--black), 0 0 0.3rem var(--black); transition: opacity 0.3s, color 0.3s; }
   .points [data-lit] i { border-color: var(--turquoise); background: rgb(44 221 203 / 0.22); box-shadow: 0 0 2.4rem rgb(44 221 203 / 0.55), inset 0 0 1.2rem rgb(44 221 203 / 0.6); }
   .points [data-lit] span { opacity: 1; color: var(--white); }
   .points [data-yours][data-lit] i { border-color: var(--white); background: rgb(255 255 255 / 0.3); box-shadow: 0 0 3rem rgb(255 255 255 / 0.5); }
