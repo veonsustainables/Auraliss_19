@@ -11,9 +11,9 @@ A section stands still only when its **text changes at each step**. These seven 
 | Zyren | Walk through a decision with her | six points light up one after the other, options open, one is chosen | one screen, as before |
 | Zyren | One role at a time | three roles | 24 % of a screen, 10 % on phones |
 | Agents | The hand-off | five texts and a list of tasks | 88 % |
-| Eidos | It scans, and it finds | three texts and seven names | 48 % |
-| Auraflow | First, the sensors tell it everything | three texts | 26 % |
-| Automation | Every sensor has its own handwriting | six rows open one after the other | 46 % |
+| Eidos | It scans, and it finds | three texts and seven names | 68 % |
+| Auraflow | First, the sensors tell it everything | three texts | 52 % |
+| Automation | Every sensor has its own handwriting | six rows open one after the other | 66 % |
 | Automation | One look for every question | four views | 34 % |
 
 In some places a **picture stays beside words that scroll** (Ayam's turntable, "Same moment, two points of view", the steps on Agents, Automation, Guardian and Nimolink). Nothing waits there either: the words go on at normal speed.

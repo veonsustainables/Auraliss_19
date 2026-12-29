@@ -86,7 +86,9 @@ export function detect(el: HTMLElement) {
     const now = Math.min(n, i + (f > 0.6 ? 1 : 0)) * (p > 0.19 ? 1 : 0);
     if (now !== found) { found = now; count.textContent = String(now); direct('goods', { step: now }); }
   };
-  boxes.forEach((b) => { b.style.left = '0'; b.style.top = '0'; });
+  // Until the stage says where the things are, there is nothing to put a box around.
+  boxes.forEach((b) => { b.style.left = '0'; b.style.top = '0'; b.toggleAttribute('data-on', false); });
+  counter.style.opacity = '0';
   scrub(el, (v) => {
     p = v;
     words(p < 0.17 ? 0 : p < 0.84 ? 1 : 2);
@@ -164,7 +166,7 @@ export function flow(el: HTMLElement) {
   scrub(el, (v) => {
     p = v;
     const built = soft(part(p, 0.2, 0.6));
-    words(p < 0.17 ? 0 : p < 0.66 ? 1 : 2);
+    words(p < 0.24 ? 0 : p < 0.64 ? 1 : 2);
     lines.forEach((l, i) => { trace(l, soft(part(p, 0.12 + i * 0.025, 0.24 + i * 0.025))); l.style.opacity = p < 0.12 ? '0' : mix(0.85, 0.35, soft(part(p, 0.62, 0.72))).toFixed(2); });
     direct('twin', { scan: built, yaw: mix(-44, -24, soft(p)) });
     direct('motor', { yaw: mix(-44, -24, soft(p)) });
@@ -196,7 +198,8 @@ export function walk(el: HTMLElement) {
     const t = p * walkWay.ends, x = wayAt(p), arrived = soft(part(t, ...walkWay.yours));
     // The light runs a little ahead of her, and at the end on to the point that is yours.
     trace(way, mix(Math.max(0, (Math.min(at[4]!, x + 0.02) - at[0]!) / (at[5]! - at[0]!)), 1, arrived));
-    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.3, soft(part(t, 3, open))) : mix(0.3, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;
+    // On a phone she moves over to the left before the options open, so that they have their place beside her.
+    if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.23, soft(part(t, open - 1.2, open))) : mix(0.23, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;
     points.forEach((li, n) => li.toggleAttribute('data-lit', n === 5 ? arrived > 0.6 : x > at[n]! - 0.02));
     // Three options open beside her. Two of them fade, the chosen one goes up and stays there, and the way is free again.
     const leave = soft(part(t, choose + 0.35, gone));
@@ -204,7 +207,7 @@ export function walk(el: HTMLElement) {
       const mine = o.hasAttribute('data-chosen'), there = soft(part(t, open + 0.25 + n * 0.14, open + 0.7 + n * 0.14)), picked = soft(part(t, choose - 0.15, choose + 0.2));
       trace(branches[n]!, soft(part(t, open + n * 0.1, open + 0.5 + n * 0.1)));
       branches[n]!.style.opacity = (1 - leave).toFixed(3);
-      o.style.opacity = (there * (mine ? 1 : 1 - Math.max(picked * 0.6, leave))).toFixed(3);
+      o.style.opacity = (there * (mine ? 1 : 1 - Math.max(picked * 0.45, leave))).toFixed(3);
       o.style.transform = mine ? `translateY(${(-leave * innerHeight * (small ? 0 : 0.34)).toFixed(1)}px)` : '';
       if (mine && small) o.style.opacity = (there * (1 - leave)).toFixed(3);
       o.style.background = mine && picked < 0.5 ? 'rgb(0 0 0 / 0.75)' : '';

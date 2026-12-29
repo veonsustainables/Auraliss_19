@@ -39,8 +39,8 @@ function over(el: Element, from: string, to: string) {
 }
 
 interface Way { from?: string; to?: string; trigger?: Element }
-/** A picture as high as the window moves while it scrolls in, and is finished a moment after it fills the window. Where the words take turns it goes on until the section moves on. */
-const usual = (el: Element): Way => (el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq:not(:first-child)') ? { from: 'top 72%', to: 'bottom 94%' } : {});
+/** A picture as high as the window moves while it scrolls in, and is finished a moment after it fills the window. Where the words take turns it goes on until the section moves on. What stands at the top of a page begins with the page: there is no way that leads to it. */
+const usual = (el: Element): Way => (el.matches(':first-child') ? {} : el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq') ? { from: 'top 72%', to: 'bottom 94%' } : {});
 /** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. At the top of a page it begins with the page. */
 export function scrub(el: Element, draw: (p: number) => void, { from = usual(el).from ?? 'top top', to = usual(el).to ?? 'bottom bottom', trigger = el }: Way = {}) {
   let last = 0;

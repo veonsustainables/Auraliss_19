@@ -12,6 +12,7 @@ import { createAtmosphere, MAX_QUIET } from './atmosphere';
 import { createMotes } from './motes';
 import { createPicture, MAX_LIGHT } from './picture';
 import { loadModel } from './shared/models';
+import { prepare } from './shared/prepare';
 import { clamp, follow, mix, smooth } from './shared/motion';
 import { makeStudio, TURQUOISE } from './shared/studio';
 import { mood, seen, type ActorName } from './score';
@@ -60,6 +61,8 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
 
   /* Actors are made the first time a page asks for them. */
   const cast = new Map<ActorName, Actor>(), making = new Map<ActorName, Promise<void>>();
+  /** One after the other. Otherwise the first picture of one waits until the shaders of the next one are ready, and the page with it. */
+  let turn: Promise<void> = Promise.resolve();
   async function make(name: ActorName): Promise<Actor> {
     if (name === 'zyren' || name === 'ayam') {
       return name === 'zyren' ? new (await import('./characters/zyren')).ZyrenActor(env, small) : new (await import('./characters/ayam')).AyamActor(env, small);
@@ -76,11 +79,10 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
       job = make(name).then(async (actor) => {
         actors.add(rests(actor.root), actor.shadow);
         // Shaders are prepared before the first appearance, and for the buffer they are drawn into, so nothing stutters on stage.
-        const target = renderer.getRenderTarget();
-        renderer.setRenderTarget(picture.layer);
-        const compiled = renderer.compileAsync(actors, camera).catch(() => {});
-        renderer.setRenderTarget(target);
-        await compiled;
+        await (turn = turn.then(async () => {
+          await prepare(renderer, actor.root, actors, camera, picture.layer);
+          await prepare(renderer, actor.shadow, actors, camera, picture.layer);
+        }));
         cast.set(name, actor);
         actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
         fresh.set(name, 0);
@@ -257,6 +259,10 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   };
 
   addEventListener('resize', () => { stale = true; });
+
+  // The background is ready before anybody is asked for, so that it never waits behind their shaders.
+  await picture.ready(atmosphere.material);
+  await prepare(renderer, motes.points, front, camera, null);
 
   return {
     setPage,

@@ -131,12 +131,12 @@ export function wordmark(el: HTMLElement) {
   atEnd(() => letters.forEach((l) => { l.style.transform = ''; l.style.fontVariationSettings = ''; }));
   const tl = gsap.timeline({ paused: true });
   lines.forEach((li, i) => {
-    const what = li.querySelector('.what')!, state = li.querySelector('.state')!, dots = li.querySelector('.dots')!, full = what.textContent!, typed = { n: 0 }, at = i * 0.42;
+    const what = li.querySelector('.what')!, state = li.querySelector('.state')!, dots = li.querySelector('.dots')!, full = what.textContent!, typed = { n: 0 }, at = i * 0.16;
     atEnd(() => { what.textContent = full; });
     tl.set(li, { visibility: 'visible' }, at)
-      .fromTo(typed, { n: 0 }, { n: full.length, duration: small ? 0.01 : full.length * 0.035, ease: 'none', onUpdate: () => { what.textContent = full.slice(0, Math.ceil(typed.n)) || '\u00a0'; } }, at)
-      .fromTo(dots, { scaleX: 0 }, { scaleX: 1, duration: time.ui, ease: ease.settle }, at + 0.22)
-      .fromTo(state, { opacity: 0 }, { opacity: 1, duration: time.react }, at + 0.62);
+      .fromTo(typed, { n: 0 }, { n: full.length, duration: small ? 0.01 : full.length * 0.022, ease: 'none', onUpdate: () => { what.textContent = full.slice(0, Math.ceil(typed.n)) || '\u00a0'; } }, at)
+      .fromTo(dots, { scaleX: 0 }, { scaleX: 1, duration: time.ui, ease: ease.settle }, at + 0.12)
+      .fromTo(state, { opacity: 0 }, { opacity: 1, duration: time.react }, at + 0.28);
   });
   gsap.set(lines, { visibility: 'hidden' });
   ScrollTrigger.create({ trigger: lines[0]!.parentElement!, start: 'top 84%', once: true, onEnter: () => tl.play() });

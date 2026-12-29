@@ -1,3 +1,17 @@
+# Before publishing, 29 December 2026
+
+Every page was opened the way a visitor does, in the engines of Chrome, Firefox and Safari, in the folder GitHub Pages uses (`qa/health.mjs`).
+
+| Seen | Cause | Repair |
+|---|---|---|
+| **Eidos and Auraflow opened without their name.** The first words were those of the second step, and on Eidos all boxes lay on each other in the corner for a moment | Since the third fix a picture whose words take turns begins to move while it comes in. These two stand at the top of a page, so they were half over before anybody scrolled | What stands at the top of a page begins with the page. The boxes wait until the stage says where the things are |
+| **Phones: the three options in Zyren's walk opened outside the screen** | The picture moved the wrong way, because one time in the code was later than the end it was meant to reach | She moves to the left first, and the options open beside her |
+| Phones: "finds" and "plans" on the rings of Products could never be read | The inner ring was so flat that its word was always behind the name | On phones the rings are rounder |
+| Phones: the first role on the Zyren page was over before its words came into the window | The words stand under the wheel and come later than it does | The wheel turns while the words can be read |
+| Firefox: the page stood still for two to five seconds shortly after it opened | Firefox prepares each shader the moment it is used, and all of them came in one go | They are prepared one by one with a pause after each. What is hidden at first follows while nobody scrolls. The longest stop is now about half a second |
+| Automation, Products, Home: some lines came later than the eye when somebody scrolled quickly | Long delays, and a row that was open for one step of the wheel only | Shorter delays, and each row stays open longer |
+| On GitHub Pages every click was first sent on to another address | Links were written without the slash at the end | `link()` writes it |
+
 # The third fix, 29 December 2026 (tag `before-fix-3`)
 
 ## Why the characters flickered

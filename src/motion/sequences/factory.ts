@@ -119,7 +119,8 @@ export function signatures(el: HTMLElement) {
   atEnd(() => rows.forEach((r) => { r.li.style.cssText = ''; r.line.setAttribute('d', r.rest); }));
   const shape = () => rows.forEach((r, i) => {
     const at = p * rows.length - 0.5, far = Math.abs(i - Math.min(rows.length - 1, Math.max(0, at)));
-    r.on = soft(Math.max(0, 1 - far * 1.15));
+    // Each one stays open for a while, so that a single step of a mouse wheel never skips its words.
+    r.on = soft(Math.min(1, Math.max(0, 1.35 - far * 1.5)));
     r.seen = Math.max(0, Math.min(1, (p * rows.length - i) * 1.9 + 0.15));
     r.li.style.setProperty('--on', r.on.toFixed(3));
     r.li.style.flexGrow = (1 + r.on * (small ? 4.5 : 6.5)).toFixed(3);

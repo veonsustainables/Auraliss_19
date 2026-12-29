@@ -11,11 +11,13 @@ Open the address shown in the terminal. `npm run build` checks the code and buil
 
 ## Publish on GitHub Pages
 
-`.github/workflows/pages.yml` builds the site and publishes it on every push to `main` of a GitHub repository. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_18`. The version before it is in `veonsustainables/Auraliss_17`, at https://veonsustainables.github.io/Auraliss_17/.
+`.github/workflows/pages.yml` builds the site on every push to `main` of a GitHub repository and puts it on the branch `gh-pages`, which GitHub Pages shows. The address is then `https://<owner>.github.io/<repository>/`. This version is in `veonsustainables/Auraliss_19`, at https://veonsustainables.github.io/Auraliss_19/. The versions before it are in `Auraliss_17` and `Auraliss_18`.
 
-One-time setup: in the repository, open **Settings → Pages** and choose **Source: GitHub Actions**. Then run the workflow from the **Actions** tab, or push to `main`.
+One-time setup, if GitHub has not switched Pages on by itself: in the repository, open **Settings → Pages**, choose **Source: Deploy from a branch**, then the branch **gh-pages** and the folder **/ (root)**.
 
 Internal links are written with `link()` from `src/lib/link.ts`, so they work at the root and in the repository folder. Write a new link the same way.
+
+Before and after publishing, `node qa/health.mjs` opens every page like a visitor and looks for anything broken, on a folder or on the published address, in the engines of Chrome, Firefox and Safari.
 
 ## Where to add things
 

@@ -21,8 +21,9 @@ export function talk(el: HTMLElement) {
 export function orbits(el: HTMLElement) {
   const systems = all(el, '.system').map((s, n) => ({ s, way: n ? 1 : -1, words: all(s, 'li').map((w) => ({ w, x: 0, y: 0, a: 0, half: 0, high: 0 })), rings: all(s, '.ring'), core: s.querySelector<HTMLElement>('.core')!, name: [0, 0] })), sky = el.querySelector<HTMLElement>('.sky')!;
   atEnd(() => systems.forEach((q) => { q.s.style.transform = ''; [...q.words.map((o) => o.w), ...q.rings, q.core].forEach((e) => { e.style.transform = ''; e.style.opacity = ''; }); }));
-  let p = 0, unit = 80, turn = 0;
-  const measure = () => { unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); systems.forEach((q) => { q.name = [q.core.offsetWidth / 2, q.core.offsetHeight / 2]; q.words.forEach((o) => { o.half = o.w.offsetWidth / 2; o.high = o.w.offsetHeight / 2; }); }); };
+  let p = 0, unit = 80, turn = 0, flat = 0.55;
+  // On a phone the rings are rounder. In flat ones the first word would always be behind its name.
+  const measure = () => { flat = onPhone() ? 0.82 : 0.55; unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); systems.forEach((q) => { q.name = [q.core.offsetWidth / 2, q.core.offsetHeight / 2]; q.words.forEach((o) => { o.half = o.w.offsetWidth / 2; o.high = o.w.offsetHeight / 2; }); }); };
   const draw = () => {
     const near = soft(part(p, 0.18, 0.82)), away = mix(sky.clientWidth / unit / 3.4, 1.15, near) * unit;
     for (const q of systems) {
@@ -30,7 +31,7 @@ export function orbits(el: HTMLElement) {
       q.core.style.opacity = String(soft(part(p, 0, 0.12)));
       q.rings.forEach((r, i) => { const k = settle(part(p, 0.02 + i * 0.05, 0.3 + i * 0.05)); r.style.opacity = String(k); r.style.transform = `scale(${mix(0.4, 1, k).toFixed(3)})`; });
       q.words.forEach((o, i) => {
-        const r = unit * (1.45 + i * 0.88), a = turn * q.way * (1.15 - i * 0.26) + i * 2.3 + (q.way > 0 ? 0.6 : 3.4) + p * 3.2 * q.way, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.55, t = q.way * 0.279;
+        const r = unit * (1.45 + i * 0.88), a = turn * q.way * (1.15 - i * 0.26) + i * 2.3 + (q.way > 0 ? 0.6 : 3.4) + p * 3.2 * q.way, x = Math.cos(a) * r, y = Math.sin(a) * r * flat, t = q.way * 0.279;
         o.a = a; o.x = x * Math.cos(t) - y * Math.sin(t); o.y = x * Math.sin(t) + y * Math.cos(t);
       });
     }
@@ -92,7 +93,8 @@ export function dial(el: HTMLElement) {
     wheel.style.transform = `rotate(${(60 - 60 * swing(turns[0]!) - 120 * (swing(turns[1]!) + swing(turns[2]!))).toFixed(2)}deg)`;
     bolt.style.transform = moving === undefined ? '' : `translateY(${(-16 * Math.min(1, moving * 6, (1 - moving) * 6)).toFixed(1)}px)`;
     mark(rows, 'data-active', i); mark(names, 'data-active', i); mark(parts, 'data-on', moving === undefined ? i : -1);
-  });
+    // On a phone the words stand under the wheel and come into the window later than it does.
+  }, onPhone() ? { from: 'top 44%', to: 'bottom 50%' } : {});
 }
 
 export function gates(el: HTMLElement) {

@@ -7,6 +7,7 @@ import {
   WebGLRenderTarget, type Camera, type IUniform, type ShaderMaterial, type WebGLRenderer,
 } from 'three';
 import { fullScreen, noise } from './shared.glsl';
+import { prepare } from './shared/prepare';
 
 export const MAX_LIGHT = 4;
 
@@ -92,6 +93,10 @@ export function createPicture(renderer: WebGLRenderer, samples: number) {
     uniforms,
     /** The characters alone, on a transparent ground. */
     layer: world,
+    /** Gets every pass ready before the first picture. `sky` is the material the air is painted with. */
+    async ready(sky: ShaderMaterial) {
+      for (const [material, into] of [[sky, air], [blur, glow[0]![0]], [compose, null]] as const) { quad.material = material; await prepare(renderer, quad, scene, camera, into); }
+    },
     resize(w: number, h: number, ratio: number) {
       const W = Math.round(w * ratio), H = Math.round(h * ratio);
       uniforms.uSize.value.set(W, H);

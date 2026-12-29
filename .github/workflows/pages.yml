@@ -1,4 +1,4 @@
-# Publishes the site to GitHub Pages on every push to main (and on demand from the Actions tab).
+# Builds the site on every push to main (and on demand from the Actions tab) and puts it on the branch gh-pages, which GitHub Pages shows.
 name: Pages
 
 on:
@@ -7,16 +7,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,17 +27,7 @@ jobs:
         run: npm run build
         env:
           SITE_BASE: /${{ github.event.repository.name }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Put it on the branch gh-pages
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: bash scripts/publish.sh dist "$REMOTE" "Site of ${GITHUB_SHA::7}"
