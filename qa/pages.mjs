@@ -3,7 +3,7 @@
  *   console   no error, no warning, no failed request
  *   links     every address on the page exists
  *   width     nothing makes the page wider than the window
- *   models    the characters are loaded where they appear, and nowhere else
+ *   models    the characters are loaded where they appear, and nowhere else. Only Ayam on his page, only Zyren on hers
  *   pins      no picture holds still for longer than one screen
  *   words     no words lie on other words, and every control can be reached
  *   rows      in a section that fits the window, every row of a list is there when the section stands in the middle
@@ -108,8 +108,8 @@ async function check({ path, size: [W, H] }) {
     for (const m of moved) { still = m ? 0 : still + 1; longest = Math.max(longest, still); }
     say('dead', longest <= 4, `${name} ${pin.name}: nothing moves for ${((longest * pin.long) / 8 / H).toFixed(2)} screens (${moved.map((m) => (m ? 'x' : '-')).join('')})`);
   }
-  const cast = loaded.filter((u) => /\/(ayam|zyren)\.[^/]*\.js/.test(u)).length;
-  say('models', WITH.includes(path) ? cast >= 2 : cast === 0, `${name} loaded ${cast} files of the characters`);
+  const cast = ['ayam', 'zyren'].filter((who) => loaded.some((u) => new RegExp(`/${who}\\.[^/]*\\.js`).test(u))).join(), want = !WITH.includes(path) ? '' : path.endsWith('/ayam') ? 'ayam' : path.endsWith('/zyren') ? 'zyren' : 'ayam,zyren';
+  say('models', cast === want, `${name} loaded ${cast || 'nobody'} instead of ${want || 'nobody'}`);
   say('console', !loud.length, `${name}: ${loud.slice(0, 3).join(' | ')}`);
   await context.close();
 }

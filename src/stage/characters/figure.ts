@@ -62,7 +62,7 @@ export function buildZyren(look: BodyLook, env: Texture, small: boolean): Figure
 
   /* ---------- head ---------- */
   const face = sculpt(melt(0.15, ball(0, 1.222, -0.035, 0.196, 0.176, 0.184), ball(0, 1.108, -0.03, 0.219, 0.102, 0.186)), [0, 1.17, -0.03], detail);
-  dress(face, (x, y, z) => { const rim = Math.hypot(x / 0.235, (y - 1.165) / 0.215); return 1 - 0.55 * Math.max(0, Math.min(1, (rim - 0.62) / 0.34)) ** 1.5 * (0.6 + 0.4 * Math.max(0, Math.min(1, (y - 1.03) / 0.1))); });
+  dress(face, (x, y) => { const rim = Math.hypot(x / 0.235, (y - 1.165) / 0.215); return 1 - 0.55 * Math.max(0, Math.min(1, (rim - 0.62) / 0.34)) ** 1.5 * (0.6 + 0.4 * Math.max(0, Math.min(1, (y - 1.03) / 0.1))); });
   const F = 0.205;
   const inked = vinyl(look, env, { color: paint('#dfdbd6'), roughness: 0.5, envMapIntensity: 0.62 }, {
     glow: 'glow += tint * 0.17 * vOpen;',

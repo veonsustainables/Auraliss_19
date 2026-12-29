@@ -1,6 +1,6 @@
 /**
- * Checks src/data/moments.ts against the built pages: every moment has a place, every place has a moment, no page has more than four,
- * and Ayam wears his hard hat in at least 70 % of his. Writes the table to docs/expressions.md.
+ * Checks src/data/moments.ts against the built pages: every moment has a place, every place has a moment, no page has more than four (five on the pages where the character is also on the first screen),
+ * only Ayam is on his page and only Zyren on hers, and Ayam wears his hard hat in at least 70 % of his. Writes the table to docs/expressions.md.
  *   npm run build && npm run cast
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,9 @@ for (const [page, list] of Object.entries(moments)) {
   const there = marks(FILES[page]), known = Object.entries(list).flatMap(([key, pair]) => Object.keys(pair).map((who) => `${page}/${key} ${who}`));
   known.filter((k) => there.filter((t) => t === k).length !== 1).forEach((k) => wrong.push(`${k}: ${there.filter((t) => t === k).length} places on the page`));
   there.filter((t) => !known.includes(t)).forEach((t) => wrong.push(`${FILES[page]}: ${t} is not in src/data/moments.ts`));
-  if (Object.keys(list).length > 4) wrong.push(`${page}: ${Object.keys(list).length} moments, four at most`);
+  const most = page === 'ayam' || page === 'zyren' ? 5 : 4;
+  if (Object.keys(list).length > most) wrong.push(`${page}: ${Object.keys(list).length} moments, ${most} at most`);
+  if (page === 'ayam' || page === 'zyren') for (const t of there) if (!t.endsWith(` ${page}`)) wrong.push(`${FILES[page]}: ${t} does not belong on this page`);
   for (const [key, pair] of Object.entries(list)) for (const [who, m] of Object.entries(pair)) {
     const faces = [m.face, ...(m.beats ?? []).map((b) => b.face)].filter(Boolean), outfits = [m.outfit ?? 'none', ...(m.beats ?? []).map((b) => b.outfit)].filter(Boolean);
     rows.push({ page, key, who, does: m.does, faces: faces.filter((f, i) => f !== faces[i - 1]), outfits });

@@ -167,10 +167,12 @@ export abstract class Living extends Actor {
     const live = this.live, { aim, dt } = view;
     if (live.still) return;
     const far = view.H * 0.6, side = Math.atan2(aim.x - view.W / 2 - (this.spot.x + x * this.scale), far), up = Math.atan2(view.H / 2 - aim.y - (this.floor + high * this.scale), far), off = Math.atan2(Math.sin(side - yaw), Math.cos(side - yaw));
+    // Someone who has turned far to one side still needs room to look both ways, so the turn counts only in part.
+    const turned = Math.atan2(Math.sin(yaw), Math.cos(yaw)), way = Math.abs(off) > 1.7 ? off : side - turned * 0.5;
     // With the back to the mouse there is nothing to see.
     const seen = 1 - ramp(1.7, 2.3, Math.abs(off)), eyes = live.jump && live.on < 0.02 ? 1 : follow(11, dt), head = live.jump && live.on < 0.02 ? 1 : follow(5, dt), soft = (v: number, w: number) => v / Math.sqrt(v * v + w * w);
     live.on += (aim.on * seen - live.on) * follow(aim.on ? 7 : 3.4, dt);
-    live.eyeX += (soft(off, 0.3) - live.eyeX) * eyes;
+    live.eyeX += (soft(way, 0.42) - live.eyeX) * eyes;
     live.eyeY += (soft(up, 0.26) - live.eyeY) * eyes;
     live.headX += (HEAD_X * soft(off, 0.6) * aim.on * seen - live.headX) * head;
     live.headY += (HEAD_Y * soft(up, 0.4) * aim.on * seen - live.headY) * head;
