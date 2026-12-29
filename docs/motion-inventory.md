@@ -4,11 +4,11 @@ Every moving sequence on the site. The first part is the site before update v2.1
 
 The second part lists what v2.1 added, the third what v2.2 rebuilt for Factory Automation. How the characters move now is in [characters.md](characters.md).
 
-Three things hold everywhere, and new sequences should follow them:
+Four things are true everywhere, and new sequences should follow them:
 
-- The script never forces the scroll. Where a picture holds still, it is a plain sticky box. Wherever Ayam or Zyren appears, the section is held for one screen while they act ([placements.md](placements.md)).
+- The script never forces the scroll. A section stands still, as a plain sticky box, only when its text changes at each step ([holds.md](holds.md)). Nothing waits for Ayam or Zyren: they travel with the text ([characters.md](characters.md)).
 - The scroll moves the sequence itself, forwards and backwards. Only the background, small lights and the machines have a time of their own.
-- A picture holds still for one screen at most.
+- Every step of the mouse wheel brings something new. `node qa/steps.mjs` measures it.
 - Timing comes from `src/motion/tokens.ts`: 0.2 s react, 0.6 s interface, 1.25 s reveal, `expo.out`.
 
 ## On every page
@@ -243,4 +243,4 @@ Left as they were: the first screens, the testimonials (they already move in dep
 - Ayam and Zyren move only with the scroll, and only on Home, Products, Ayam, Zyren and Agents. What they do there is in [expressions.md](expressions.md). Descriptions above in which they walk, nod or look at something on other pages, or by themselves, are history.
 - Every held picture was shortened to one screen. Pictures without a character stay in view while their words walk past.
 - Changed: arrivals, dial, in step, calmer week, hand-off, alert, motif. New: Guardian's bridge and its rows. Removed: Guardian's cloth.
-- `node qa/pages.mjs` measures how long each picture holds and whether something moves in it.
+- Since the third fix only seven sections stand still at all. `node qa/steps.mjs` says what each step of the wheel brings.

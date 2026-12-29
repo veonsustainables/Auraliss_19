@@ -49,18 +49,21 @@ All copy is draft. Anything that starts with "Placeholder" needs real content. W
 
 | Name | What | Where it appears |
 |---|---|---|
-| **Ayam** | AI Super Engineer. A drop of golden gel with two large dark eyes and a white hard hat. | Home, Products, Ayam, Zyren, Agents. Never on the first screen |
-| **Zyren** | Super Admin. A small, calm figure in a dark hood, with a long coat and a cape lined in turquoise. | The same pages |
+| **Ayam** | AI Super Engineer. A drop of golden gel with two large dark eyes and a white hard hat. | Home, Products, Ayam, Agents. On the first screen only on the Ayam page |
+| **Zyren** | Super Admin. A small, calm figure in a dark hood, with a long coat and a cape lined in turquoise. | Home, Products, Zyren, Agents. On the first screen only on the Zyren page |
 
 ## Place a character or a machine
 
-A character has a moment in `src/data/moments.ts` and a place on the page:
+A character has a place beside a block of text, and the block says what they do there. The actions are in `src/data/moments.ts`:
 
 ```astro
-<Figure who="ayam" moment="home/automation" right="4%" describe />
+<section data-act="home/about">
+  <h2>…</h2>
+  <Figure who="zyren" right="1.5vw" from="right" describe />
+</section>
 ```
 
-The moment says what they do, feel and wear. The scroll plays it forwards and backwards, and it is finished when the section stands in the middle of the screen. Size and floor line are the same everywhere (`--stature`, `--ayam` and `--floor` in `src/styles/tokens.css`). At most four moments per page, and never on the first screen. [docs/characters.md](docs/characters.md) describes it.
+They scroll with the text and walk or bounce to the next place. One block, one calm action. Leave room for them in the layout, so that they never stand over words. Size and floor line are the same everywhere (`--stature`, `--ayam` and `--floor` in `src/styles/tokens.css`). [docs/characters.md](docs/characters.md) describes it.
 
 A machine is an empty box: `<Mark actor="motor" class="my-box" ask={{ yaw: -28 }} describe />`.
 
@@ -127,13 +130,15 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 
 | Command | What it checks |
 |---|---|
-| `node qa/scroll.mjs` | Ayam and Zyren: each section is held for one screen, the action begins and ends with the hold, five clearly different poses (pictures in `qa/poses/`), the same picture however you got there, never over words. For a phone: `node qa/scroll.mjs dist 390 844` |
-| `node qa/live.mjs` | Fast flicks and scrollbar jumps, small motion without scrolling, eyes on the mouse and on a finger, who is on which page and first screen, holds after the window changes. One part: `node qa/live.mjs dist eyes` |
+| `node qa/steps.mjs` | Every page with single steps of the mouse wheel: each step brings new words or a new part of a picture. Another size: `node qa/steps.mjs dist --size 1366x650` |
+| `node qa/overlaps.mjs` | Every page: no words on words, nothing cut off, at 1920x950, 1536x730, 1366x650, 1024x768 and 390x844 |
+| `node qa/travel.mjs` | Ayam and Zyren: they scroll with their text, no jump and no frame without them, the right action after a fling, nothing flips between two blocks, at rest within half a second, never over words, never without words. One part, page and size: `node qa/travel.mjs dist fling zyren 1366x650` |
+| `node qa/live.mjs` | Small motion without scrolling, eyes on the mouse and on a finger, who is on which page and first screen, a changed window, a reload further down. One part: `node qa/live.mjs dist eyes` |
 | `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` and `dist phone` |
 | `node qa/products.mjs` | All six products stay visible, also when scripts fail |
 | `node qa/pages.mjs` | Every page: console, links, width, no words on words, no picture held for longer than a screen, characters loaded only where they appear |
 | `node qa/visit.mjs` | Clicking from page to page without a reload, and changing the window: the characters stand as after a fresh load, and the menus open |
-| `npm run cast` | Moments per page, and how often Ayam wears his hard hat |
+| `npm run cast` | One action for each block of text, and how often Ayam wears his hard hat |
 
 ## Compare two versions
 
@@ -142,5 +147,5 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 ## How it works
 
 - **Stage** (`src/stage/`): one Three.js canvas behind every page. It is kept when the page changes, so the background never restarts. `atmosphere.ts` paints the air, `picture.ts` puts each frame together, `actor.ts` places characters and machines. A page loads only what it shows.
-- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. Where a character acts, its section is held for one screen with a sticky box. The page itself always scrolls at its normal speed.
+- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. The page always scrolls at its normal speed, and nothing waits for a character.
 - **Without motion**: visitors who prefer reduced motion, or who use the switch in the footer, get still pictures and the same content. The same applies without WebGL.

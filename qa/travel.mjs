@@ -197,10 +197,11 @@ const PARTS = {
         const end = list.at(-1)[1], start = list[0][1], wide = Math.max(...end.map((v, i) => Math.abs(v - start[i]))); let last = 0;
         // Ayam's ripple has a clock of its own, which is not a movement (channel 9).
         // Settled: nothing is more than two hundredths (of a metre, or of a radian) from where it ends.
-        for (const [when, v] of list) if (v.some((x, i) => Math.abs(x - end[i]) > 0.02)) last = when; return { last, wide };
-      }, s);
-      most(`settle: longest time until everything stands still${s.held ? ' in a held section' : ''}, ms`, ms.last, `${label} ${s.who} "${s.does}"`);
-      say('settle', ms.last <= 520, `${label} ${s.who} "${s.does}": still moves ${Math.round(ms.last)} ms after the scroll has stopped`);
+        for (const [when, v] of list) if (v.some((x, i) => Math.abs(x - end[i]) > 0.02)) last = when; return { last, wide, way: Math.max(Math.abs(end[0] - start[0]), Math.abs(end[1] - start[1])) };
+      }, s), walks = ms.way > 0.1;
+      most(`settle: longest time until everything stands still${walks ? ' when there was still a way to go' : ''}, ms`, ms.last, `${label} ${s.who} "${s.does}"`);
+      // Half a second. Who still has a way to go when the scroll stops needs the time for the way as well, at a walking pace.
+      say(walks ? 'settle, with a way to go' : 'settle', ms.last <= 520 + (walks ? (ms.way / 2.7) * 1000 : 0), `${label} ${s.who} "${s.does}": still moves ${Math.round(ms.last)} ms after the scroll has stopped${walks ? `, with ${ms.way.toFixed(2)} m to go` : ''}`);
     }
     await close();
   },

@@ -1,4 +1,30 @@
-# Where the page was held for a character
+# Where the page is held
+
+## Now (fix brief 3, 29 December 2026)
+
+No page waits for a character any more. All 21 holds and all the extra room in the lists below are gone, with one exception that was to stay: Zyren's walk.
+
+A section stands still only when its **text changes at each step**. These seven are left:
+
+| Page | Section | What changes while it stands still | Room to scroll |
+| --- | --- | --- | --- |
+| Zyren | Walk through a decision with her | six points light up one after the other, options open, one is chosen | one screen, as before |
+| Zyren | One role at a time | three roles | 24 % of a screen |
+| Agents | The hand-off | five texts and a list of tasks | 88 % |
+| Eidos | It scans, and it finds | three texts and seven names | 48 % |
+| Auraflow | First, the sensors tell it everything | three texts | 26 % |
+| Automation | Every sensor has its own handwriting | six rows open one after the other | 46 % |
+| Automation | One look for every question | four views | 34 % |
+
+In some places a **picture stays beside words that scroll** (Ayam's turntable, "Same moment, two points of view", the steps on Agents, Automation, Guardian and Nimolink). Nothing waits there either: the words go on at normal speed.
+
+The other pictures that used to stand still for a screen now move while they scroll past: Nine blocks, the six products, the rings, the four gates, the tools of the agents, the vibration, the edges, the four futures, the twin in step, the three layers, "tap here, see it there", the alert, "from tangle to order", the helix of papers and the cards of the blog.
+
+`node qa/steps.mjs` scrolls every page with single steps of the mouse wheel and says what each step brings. `node qa/travel.mjs` follows the characters.
+
+---
+
+# Before: where the page was held for a character
 
 Written before fix brief 3, on the build of tag `before-fix-3`, and measured at 1440 x 900.
 One screen is `100svh`, so 900 px there and 844 px on a phone of 390 x 844. Every hold had the same length on phones.

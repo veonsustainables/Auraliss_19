@@ -35,10 +35,10 @@ export class AyamActor extends Living {
   private pieces: { clear: Piece; dark: Piece; coat: Piece };
   /** Moves up and down, stretches and rolls. Its middle is the middle of the drop. */
   private drop = new Group();
-  private wants = { body: new Follow(new Float32Array(Object.keys(W).length), new Float32Array([9, 9, 10, 14, 14])), face: new Follow(new Float32Array(WIDE - FACE), 15) };
+  private wants = { body: new Follow(new Float32Array(Object.keys(W).length), new Float32Array([12, 12, 12.5, 15, 15])), face: new Follow(new Float32Array(WIDE - FACE), 15) };
   private goal = { body: new Float32Array(Object.keys(W).length), face: new Float32Array(WIDE - FACE) };
   /** Jelly: how long he is, and how far his top and his hat are behind. */
-  private jelly = { long: new Spring(1, 17, 0.42), x: new Spring(0, 13, 0.3), z: new Spring(0, 13, 0.3), hatX: new Spring(0, 12, 0.4), hatZ: new Spring(0, 12, 0.4) };
+  private jelly = { long: new Spring(1, 17, 0.42), x: new Spring(0, 13, 0.3), z: new Spring(0, 13, 0.3), hatX: new Spring(0, 15, 0.5), hatZ: new Spring(0, 15, 0.5) };
   /** His bounces on the way: how many so far, how much he is on the way (0 to 1), and how much still runs through him. */
   private trip = { far: 0, on: 0, ripple: 0, time: 0, vx: 0, vz: 0 };
   /** Jelly that answers to the scroll and settles by itself. */
@@ -66,13 +66,13 @@ export class AyamActor extends Living {
     const n = this.now, { at, wants, goal, jelly, trip } = this, { vx, vz } = at, look = [clamp(wish.look[0], -1, 1), clamp(wish.look[1], -1, 1)] as const;
     /* On his way he bounces, one leap after the other. How high says how fast he is, so he always comes down softly. */
     const speed = Math.hypot(vx, vz), going = there ? 0 : ramp(0.12, 1, speed), before = trip.far;
-    trip.on += (going - trip.on) * follow(going > trip.on ? 16 : 9, dt);
+    trip.on += (going - trip.on) * follow(going > trip.on ? 16 : 13, dt);
     trip.far += (speed * dt) / BOUND;
     if (trip.on < 0.02 && speed < 0.05) trip.far = 0;
     const leap = Math.abs(Math.sin(Math.PI * trip.far)) * trip.on, rise = Math.cos(Math.PI * (trip.far % 1)) * trip.on * Math.min(1, speed);
     if (Math.floor(trip.far) > Math.floor(before)) { trip.ripple = Math.min(1, trip.ripple + 0.4 * trip.on); jelly.long.speed -= 2.2 * trip.on; }
     if (there) Object.assign(trip, { far: 0, on: 0, ripple: 0, vx: 0, vz: 0 });
-    trip.ripple *= Math.exp(-dt * 4.5);
+    trip.ripple *= Math.exp(-dt * 6);
     trip.time += dt;
 
     /* Eyes first, then the whole of him turns after them. */

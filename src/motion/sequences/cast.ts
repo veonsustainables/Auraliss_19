@@ -19,23 +19,30 @@ export function talk(el: HTMLElement) {
 }
 
 export function orbits(el: HTMLElement) {
-  const systems = all(el, '.system').map((s, n) => ({ s, way: n ? 1 : -1, words: all(s, 'li'), rings: all(s, '.ring'), core: s.querySelector<HTMLElement>('.core')! })), sky = el.querySelector<HTMLElement>('.sky')!;
-  atEnd(() => systems.forEach((q) => { q.s.style.transform = ''; [...q.words, ...q.rings, q.core].forEach((e) => { e.style.transform = ''; e.style.opacity = ''; }); }));
+  const systems = all(el, '.system').map((s, n) => ({ s, way: n ? 1 : -1, words: all(s, 'li').map((w) => ({ w, x: 0, y: 0, a: 0, half: 0, high: 0 })), rings: all(s, '.ring'), core: s.querySelector<HTMLElement>('.core')!, name: [0, 0] })), sky = el.querySelector<HTMLElement>('.sky')!;
+  atEnd(() => systems.forEach((q) => { q.s.style.transform = ''; [...q.words.map((o) => o.w), ...q.rings, q.core].forEach((e) => { e.style.transform = ''; e.style.opacity = ''; }); }));
   let p = 0, unit = 80, turn = 0;
-  const measure = () => { unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); };
+  const measure = () => { unit = Math.min(innerWidth * (onPhone() ? 0.115 : 0.084), innerHeight * (onPhone() ? 0.07 : 0.105)); systems.forEach((q) => { q.name = [q.core.offsetWidth / 2, q.core.offsetHeight / 2]; q.words.forEach((o) => { o.half = o.w.offsetWidth / 2; o.high = o.w.offsetHeight / 2; }); }); };
   const draw = () => {
     const near = soft(part(p, 0.18, 0.82)), away = mix(sky.clientWidth / unit / 3.4, 1.15, near) * unit;
     for (const q of systems) {
       q.s.style.transform = `translateX(${(q.way * away).toFixed(1)}px)`;
       q.core.style.opacity = String(soft(part(p, 0, 0.12)));
       q.rings.forEach((r, i) => { const k = settle(part(p, 0.02 + i * 0.05, 0.3 + i * 0.05)); r.style.opacity = String(k); r.style.transform = `scale(${mix(0.4, 1, k).toFixed(3)})`; });
-      // A word goes behind a name: it is gone while it passes, so that nothing lies on the name.
-      q.words.forEach((w, i) => {
+      q.words.forEach((o, i) => {
         const r = unit * (1.45 + i * 0.88), a = turn * q.way * (1.15 - i * 0.26) + i * 2.3 + (q.way > 0 ? 0.6 : 3.4) + p * 3.2 * q.way, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.55, t = q.way * 0.279;
-        const px = x * Math.cos(t) - y * Math.sin(t), py = x * Math.sin(t) + y * Math.cos(t), other = Math.max(Math.abs(px + q.way * 2 * away) / 70, Math.abs(py) / 34), clear = soft(part(Math.min(other, Math.max(Math.abs(px) / 70, Math.abs(py) / 34)), 0.85, 1.2));
-        w.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) scale(${(0.94 + 0.1 * Math.sin(a)).toFixed(3)})`;
-        w.style.opacity = String(settle(part(p, 0.1 + i * 0.05, 0.36 + i * 0.05)) * (0.72 + 0.28 * Math.sin(a)) * clear);
+        o.a = a; o.x = x * Math.cos(t) - y * Math.sin(t); o.y = x * Math.sin(t) + y * Math.cos(t);
       });
+    }
+    // A word goes behind a name or behind another word: it is gone while it passes, so that nothing lies on anything.
+    const before: { x: number; y: number; half: number; high: number }[] = systems.map((q) => ({ x: q.way * away, y: 0, half: q.name[0]!, high: q.name[1]! }));
+    for (let i = 0; i < 3; i++) for (const q of systems) {
+      const o = q.words[i];
+      if (!o) continue;
+      const x = o.x + q.way * away, free = Math.min(...before.map((b) => Math.max((Math.abs(b.x - x) - b.half - o.half) / 16, (Math.abs(b.y - o.y) - b.high - o.high) / 8)));
+      before.push({ x, y: o.y, half: o.half, high: o.high });
+      o.w.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) scale(${(0.94 + 0.1 * Math.sin(o.a)).toFixed(3)})`;
+      o.w.style.opacity = String(settle(part(p, 0.1 + i * 0.05, 0.36 + i * 0.05)) * (0.72 + 0.28 * Math.sin(o.a)) * soft(part(free, 0.1, 1.1)));
     }
   };
   measure();

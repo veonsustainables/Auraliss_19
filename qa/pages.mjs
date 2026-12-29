@@ -38,11 +38,10 @@ async function check({ path, size: [W, H] }) {
   const go = (y) => page.evaluate((y) => new Promise((done) => { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(done)); }), y);
   const { most, pins, hrefs } = await page.evaluate(() => ({
     most: document.documentElement.scrollHeight - innerHeight,
-    pins: [...document.querySelectorAll('.seq')].filter((s) => s.offsetHeight > innerHeight * 1.05).map((s) => {
-      // With a character in it, the picture is held in a track of its own (data-pin). The words may come in before it.
-      const name = s.className.replace('seq ', ''), pin = s.querySelector('[data-pin]'), track = pin?.parentElement;
-      return track ? { name, top: track.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(pin).top) || 0), long: track.offsetHeight - pin.offsetHeight } : { name, top: s.getBoundingClientRect().top + scrollY, long: s.offsetHeight - innerHeight };
-    }),
+    pins: [...document.querySelectorAll('.seq, .walk')].filter((s) => getComputedStyle(s.querySelector('.seq__hold') ?? s).position === 'sticky').map((s) => {
+      const hold = s.querySelector('.seq__hold'), track = hold.parentElement;
+      return { name: s.className.replace(/seq |astro-\S+/g, '').trim(), top: track.getBoundingClientRect().top + scrollY, long: track.offsetHeight - hold.offsetHeight };
+    }).filter((p) => p.long > innerHeight * 0.05),
     hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href).filter((x) => x.startsWith(location.origin)),
   }));
   for (const x of hrefs) links.set(x.split('#')[0].split('?')[0], name);

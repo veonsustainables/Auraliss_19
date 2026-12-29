@@ -38,7 +38,7 @@ const ARM = Object.keys(C).length, FOOT = ARM + 18, FACE = FOOT + 8, WIDE = FACE
 const ARMS = Object.fromEntries(Object.entries(POSES).map(([name, both]) => [name, both.flatMap((r) => [...r.elbow, ...r.wrist, ...r.hand])])) as Record<keyof typeof POSES, number[]>;
 const FACES = Object.fromEntries(Object.entries(zyrenFaces).map(([name, f]) => [name, inkRow(f)])) as Record<ZyrenFace, number[]>;
 /** What is wanted of her: these go to their goal together, her eyes first, then her head, then her body. */
-const W = channels('yaw', 'gazeX', 'gazeY', 'head', 'twist', 'nod', 'tilt', 'lean', 'tall', 'bow', 'pad', 'flare'), QUICK = new Float32Array([9.5, 14, 14, 11, 10.5, 11, 9.5, 9.5, 10, 10, 11.5, 10]);
+const W = channels('yaw', 'gazeX', 'gazeY', 'head', 'twist', 'nod', 'tilt', 'lean', 'tall', 'bow', 'pad', 'flare'), QUICK = new Float32Array([11.5, 15, 15, 13, 13, 13, 12, 12, 12, 12, 13, 12]);
 
 /** Length of thigh and shin, height of the ankle, where the feet stand, and the height of the hips. */
 const THIGH = 0.263, SHIN = 0.272, ANKLE = 0.055, STANCE = 0.14, PELVIS = 0.6;
@@ -50,7 +50,7 @@ export class ZyrenActor extends Living {
   private figure: Figure;
   private pieces: { clear: Piece; dark: Piece };
   private cloth: Cloth;
-  private wants = { body: new Follow(new Float32Array(QUICK.length), QUICK), arms: new Follow(new Float32Array(18), 10.5), face: new Follow(new Float32Array(WIDE - FACE), 15) };
+  private wants = { body: new Follow(new Float32Array(QUICK.length), QUICK), arms: new Follow(new Float32Array(18), 12.5), face: new Follow(new Float32Array(WIDE - FACE), 15) };
   private goal = { body: new Float32Array(QUICK.length), arms: new Float32Array(18), face: new Float32Array(WIDE - FACE) };
   /** Her steps. A foot stands where it was put down until it is its turn again. */
   private legs = [-1, 1].map((side) => ({ side, planted: { x: 0, z: 0 }, from: { x: 0, z: 0 }, to: { x: 0, z: 0 }, step: -1, time: 0.4 }));
@@ -108,7 +108,7 @@ export class ZyrenActor extends Living {
       const way = mix(facing, yaw0, on), wide = 1 - moving, behind = (leg: typeof a) => { const h = this.home(leg.side, x, z, way, wide); return Math.hypot(h.x - leg.planted.x, h.z - leg.planted.z); }, sa = a.step >= 0 ? -1 : behind(a), sb = b.step >= 0 ? -1 : behind(b), leg = sa > sb ? a : b;
       if (Math.max(sa, sb) > (speed > 0.08 ? 0.085 : 0.03)) {
         leg.step = 0;
-        leg.time = clamp(0.21 + Math.min(speed, 0.8) * 0.14 - speed * 0.07, 0.15, 0.32);
+        leg.time = clamp(0.18 + Math.min(speed, 0.8) * 0.17 - speed * 0.07, 0.15, 0.32);
         Object.assign(leg.from, leg.planted);
         const h = this.home(leg.side, x, z, way, wide), ahead = Math.min(leg.time * 1.35, speed > 0.01 ? Math.max(far, Math.abs(vz) * 0.2) / speed : 0);
         Object.assign(leg.to, { x: h.x + vx * ahead, z: h.z + vz * ahead });

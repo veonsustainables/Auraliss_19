@@ -1,3 +1,29 @@
+# The third fix, 29 December 2026 (tag `before-fix-3`)
+
+## Why the characters flickered
+
+Measured frame by frame on the old build, before anything was changed.
+
+| Possible cause | Found? | What it was, and the repair |
+|---|---|---|
+| Smooth scroll and ScrollTrigger out of sync | No | The page and the picture never drifted apart, in 0 frames |
+| An empty picture | **Yes** | When the drawing changed its size (a step in quality, or a phone hiding its address bar), the canvas was cleared after the picture had been drawn, so one frame was empty. Now the picture is drawn again before the frame is shown (`src/stage/index.ts`) |
+| Two animations on one bone or position | No, but close | The recorded action was tied straight to the scroll. In a fling an action of five seconds went by in about five frames. Now the scroll only says what is wanted, and one thing moves each value, with a speed limit |
+| State flipping at the border of two blocks | **Yes** | There was no margin. A character changed its place and came back within a few frames, and every change reset coat, jelly and eyes, up to 14 times in one fling. Now another block has to be nearer by 6 percent of the window, and a change resets nothing |
+| Models rebuilt when the block changes | No | Each model was built once for a page, and still is |
+
+## Other bugs
+
+| Seen | Cause | Repair |
+|---|---|---|
+| **On the Zyren page the heading "What she keeps an eye on" lay over the plan, the people, the stock and the risks** | The heading was made to stay in view while the section was held for her, and the list walked through under it. It happened at 1920 x 950, 1536 x 730, 1366 x 650 and 1024 x 768 | Nothing is held there any more. The heading scrolls with its list, and she stands in a column of her own beside it |
+| After a reload in the middle of a page every picture that is tied to the scroll stood at its beginning until the next scroll | ScrollTrigger calls nobody when the page opens further down | Every picture is drawn for the place of the page after it has been measured (`kit.ts`) |
+| The two of them stood over the large words on Home in wide, low windows | The letters grew with the width only | They are measured from the height that is left as well |
+| Guardian: the small note lay on "Company E" | The picture filled the window down to the note | The note has a strip of its own |
+| Phones: Zyren was alone on the screen for a moment, on Home and on her own page | She stood below the last words of a section | She stands between the heading and the text |
+
+---
+
 # The second fix, 29 December 2026 (tag `before-fix-2`)
 
 | Seen | Cause | Repair |

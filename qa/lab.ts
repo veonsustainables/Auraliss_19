@@ -10,7 +10,7 @@ import { momentOf, type Key, type Moment } from '../src/data/moments';
 export interface Shot { who: 'ayam' | 'zyren'; w: number; h: number; /** The pose, what they feel and what they wear. */ ask?: Partial<Omit<Key, 'at'>> & Pick<Moment, 'outfit'>; /** Instead of `ask`: a moment of the site, such as "home/about", and how far it has come, 0 to 1. */ moment?: string; far?: number; /** Films: seconds since the last picture (nothing is held still then), and pixels scrolled in them. */ dt?: number; flow?: number; time?: number; /** Degrees around and from above. */ around?: number; above?: number; ground?: [number, number, number]; box?: [number, number, number, number]; key?: number; rim?: number; day?: number }
 let stage: Promise<Awaited<ReturnType<typeof open>>> | null = null;
 async function open() {
-  document.body.innerHTML = '<canvas style="position:fixed;left:0;top:0"></canvas><section style="position:fixed;left:0;right:0;top:0;height:200vh"><div data-pin style="position:fixed;inset:0;height:100vh"><div id="box" style="position:absolute"></div></div></section>';
+  document.body.innerHTML = '<canvas style="position:fixed;left:0;top:0"></canvas><section style="position:fixed;left:0;right:0;top:0;height:200vh"><div style="position:fixed;inset:0;height:100vh"><div id="box" style="position:absolute"></div></div></section>';
   document.body.style.cssText = 'margin:0;background:#000';
   const canvas = document.querySelector('canvas')!, renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, stencil: false, depth: false });
   renderer.setClearColor(0x000000, 0);

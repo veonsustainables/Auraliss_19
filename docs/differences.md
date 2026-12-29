@@ -1,3 +1,19 @@
+# The third fix, 29 December 2026
+
+Compared with the tag `before-fix-3`. Copy, colours, fonts, header, sound, the design and size of both characters and the pages they are on are as they were. Mouse-following eyes, breathing, blinking and the moving coat too.
+
+| Page | Difference |
+|---|---|
+| Home, Products, Ayam, Zyren, Agents | Nothing is held for a character. They stand beside the block that is being read, scroll with it, and walk or bounce to the next one. One calm action for each block instead of several in a row |
+| Every page | Sections follow each other more closely, because every step of the mouse wheel has to bring something new. Pages are 20 to 50 percent shorter, only Contact is as it was ([progress.md](progress.md) has the numbers) |
+| Every page with drawings | Drawings that stood still for a screen without new words now move while they scroll past. Seven sections still stand still, because their text changes at each step ([holds.md](holds.md)) |
+| Home, "The work and the decision, in one place" | The second and third line stand on the right, so that Zyren has room under the first one and Ayam under the last one. The letters are a little smaller in low windows |
+| Products, "Same moment, two points of view" | The two copies of the machine stand side by side before they become one, instead of lying on each other |
+| Guardian | The picture is a little smaller, so that the note under it is free |
+| Phones, Home and Zyren page | In two sections Zyren stands between the heading and the text instead of below both |
+
+---
+
 # The fix of 29 December 2026
 
 Compared with the tag `before-fix-2`. Copy, colours, fonts, header, sound, and the size and design of both characters are as they were.
