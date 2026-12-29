@@ -7,23 +7,39 @@ Both are real 3D models, written in Three.js code and modelled after the picture
 
 `qa/characters/` holds pictures of both from the front, side, back and at an angle, next to the references (kept out of git, because the references are in them). `node qa/characters.mjs` makes them again.
 
-## They move only with the scroll
+## What the scroll moves
 
-- Every scene in which one of them appears is a **moment** in `src/data/moments.ts`: where they come from, what they do, their face and what they wear.
-- When the page loads, each moment is acted once out of sight and written down as an animation clip (`clip.ts`). On the page the clip is only set to a second (`mixer.setTime`). No clock runs it.
-- The second comes from `howFar()` in `src/lib/moment.ts`. It looks at where the section is on the screen and at nothing else. The same scroll position therefore always gives the same picture, whichever way you reached it.
-- A moment begins when its place comes into view and is **finished when its section stands in the middle of the screen**. In a picture that holds still, each step of the text has its own part of the moment.
-- Nothing goes on by itself: no breathing, blinking, looking around, sleeping, following the cursor. The background and the machines move on as before.
+- Every place where one of them appears is a **moment** in `src/data/moments.ts`: where they stand, what they do beat by beat, their face and what they wear.
+- When the page loads, each moment is acted once out of sight and written down as an animation clip (`clip.ts`). On the page the clip is only set to a second. No clock runs it.
+- The second comes from `howFar()` in `src/lib/moment.ts`: 0 when the section begins to be held, 1 when the hold ends. The same scroll position always gives the same pose, whether you scrolled slowly, flicked, or pulled the scrollbar.
+- `data-pin` marks what is held. It is a plain sticky box in a track that is one screen longer. `placeHolds()` measures the height at which it stops, after fonts and models have loaded, after a change of the window and on every new page.
+
+## What goes on without scrolling
+
+A second, small layer lies on top (`living.ts`). It never starts, stops or replaces an action.
+
+| What | How |
+|---|---|
+| Breathing, blinking, a slight float and jiggle (Ayam), a gentle sway of the coat (Zyren) | About 1 percent of their height on average. The largest is Ayam's float, 4 percent up and down over a few seconds |
+| Eyes | Follow the mouse anywhere on the page. Ayam's eyes slide over his face, under the hat and never off it. Zyren has pupils of their own |
+| Head | Follows a little, by 9.6 degrees at most |
+| On a phone | The eyes follow a finger, then go back to the middle |
+| Closed eyes | Do not follow |
+
+## Zyren's clothes
+
+Coat, overcoat, cape and lab coat are one garment. It hangs on eight chains of three joints each (`cloth.ts`): seven around the hem and one for the narrow panel in front. The chains hang on her chest, so they are pulled along by steps, turns and arms, are blown by fast scrolling, and settle. Her legs push the cloth from inside. Her arms are always outside the coat, and the cloth makes a soft hollow where one lies on it.
 
 ## Where they are
 
-| Page | Moments |
-|---|---|
-| Home, Products, Zyren, Agents | four each |
-| Ayam | three |
-| Everything else | none, and their models are not loaded |
+| Page | Who | Moments |
+|---|---|---|
+| Home, Products, Agents | both | four each, nobody on the first screen |
+| Ayam | only Ayam, also on the first screen | four |
+| Zyren | only Zyren, also on the first screen | five |
+| Everything else | nobody, and their models are not loaded | none |
 
-Never on the first screen. They stand beside the words, on one floor line. [expressions.md](expressions.md) is the full table, written by `npm run cast`. That command also stops with an error if a page has more than four moments, or if Ayam has his hard hat in less than 70 percent of his.
+On the Ayam page Zyren's model is not loaded, and the other way round. [placements.md](placements.md) lists every place with the start and end of its hold. [expressions.md](expressions.md) is the table of faces and outfits, written by `npm run cast`. That command also stops with an error if a page has too many moments, if someone is on the wrong page, or if Ayam has his hard hat in less than 70 percent of his.
 
 ## Size
 
@@ -35,7 +51,7 @@ Set once, in `src/styles/tokens.css`:
 | `--ayam` | Ayam's box as a share of hers, with the hat. His body is about 40 percent of her height |
 | `--floor` | The floor line, from the top of the window |
 
-Only the turntable on the Ayam page is larger (`grow`, at most 1.2).
+Only the first screen and the turntable on the Ayam page are larger (`grow`, at most 1.2).
 
 ## Where things are
 
@@ -48,9 +64,10 @@ Only the turntable on the Ayam page is larger (`grow`, at most 1.2).
 | Ayam: the gel and the eyes | `gel.ts` |
 | Zyren: movement | `zyren.ts` |
 | Zyren: body, coat and face | `figure.ts` |
-| What both share: acting a moment, playing the clip | `living.ts`, `clip.ts` |
+| Zyren: the chains of her clothes | `cloth.ts` |
+| What both share: acting a moment, playing the clip, eyes, blinking | `living.ts`, `clip.ts` |
 | Light, edge light, shadow | `look.ts` |
 | Expressions as numbers | `faces.ts` |
 | Hard hat, glasses, lab coat | `hat.ts`, `wear.ts` |
 
-After a change, make the still pictures again: `npm run stills -- ayam zyren`. Then build and run `node qa/scroll.mjs`.
+After a change, make the still pictures again: `npm run stills -- ayam zyren`. Then build and run `node qa/scroll.mjs` and `node qa/live.mjs`.

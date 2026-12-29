@@ -6,7 +6,7 @@ The second part lists what v2.1 added, the third what v2.2 rebuilt for Factory A
 
 Three things hold everywhere, and new sequences should follow them:
 
-- The script never pins or forces the scroll. Where a picture holds still, it is a plain sticky box and the words pass at normal speed.
+- The script never forces the scroll. Where a picture holds still, it is a plain sticky box. Wherever Ayam or Zyren appears, the section is held for one screen while they act ([placements.md](placements.md)).
 - The scroll moves the sequence itself, forwards and backwards. Only the background, small lights and the machines have a time of their own.
 - A picture holds still for one screen at most.
 - Timing comes from `src/motion/tokens.ts`: 0.2 s react, 0.6 s interface, 1.25 s reveal, `expo.out`.

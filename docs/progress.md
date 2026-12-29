@@ -1,5 +1,39 @@
 # Progress
 
+## The fix of 29 December 2026
+
+On the branch `fix-characters-hold`, from the tag `before-fix-2`. On this computer only, not pushed.
+
+| Step | State |
+|---|---|
+| 0. Tag, branch, list of every place | done, see [placements.md](placements.md) |
+| 1. Hold, action, move on | done in all 21 moments |
+| 2. Small motion, eyes on the mouse | done, see [characters.md](characters.md) |
+| 3. Coat, overcoat and cape | done, the cause is in [bugs.md](bugs.md) |
+| 4. Ayam and Zyren pages | done |
+| 5. Tests | done, see below |
+
+Last run, on the finished build in Chrome:
+
+| Test | Sizes | Result |
+|---|---|---|
+| `qa/scroll.mjs`: holds, start and end, five poses, same picture however you got there, nobody over words | 1440 x 900 and 390 x 844 | 2,113 checks passed. Also passed at 1920 x 1080 and 1024 x 768 |
+| `qa/live.mjs`: flicks and scrollbar jumps, small motion, eyes, touch, who is on which page, new window size | 1440 x 900 and 390 x 844 | 935 checks passed |
+| `qa/header.mjs`: header and menus on 19 pages | mouse, tablet, phone | 2,010 checks. All passed, but one of the mouse runs had 5 misses while another test was running, and none when run alone |
+| `qa/products.mjs`: six products | 1440, 1024 and 390, also without scripts | 132 checks passed |
+| `qa/pages.mjs`: every page | 1440 and 390 | 301 passed, 1 failed, see below |
+| `qa/visit.mjs`: clicking through the site, new window sizes | 1440, 1024, 1920 | 99 checks passed |
+
+**The one that failed:** on the Products page on a phone, two small words on the rings in "Different paths, same centre" can cross for a moment ("repairs" and "weighs"). They turn slowly by themselves. It was the same before this fix, and that section was to stay as it is.
+
+Not tested: a real phone, a real touch screen (touch was simulated in Chrome), Safari and Firefox.
+
+Decided on the way:
+
+- The Zyren page has five moments. The rule of four at most is older than this brief.
+- Nobody stands on the first screen of Agents. The two begin directly under it.
+- The words on the closing of each page still name the other one ("Ayam finds it. Zyren decides when."), because the copy was to stay.
+
 ## The fix of 28 December 2026
 
 On the branch `fix-characters-scroll`, from the tag `before-fix`.

@@ -1,5 +1,61 @@
 # Where Ayam and Zyren appear
 
+## Now (29 December 2026)
+
+One rule for every place, on a desktop and on a phone:
+
+1. The character scrolls in with its section, in the first pose.
+2. As soon as the character is fully in the window, the section is held. This is where the action **starts**.
+3. For one screen of scrolling the action plays with the scroll, forwards and backwards.
+4. The last pose is reached when the hold **ends**. Then the page moves on, and the character leaves in that pose.
+
+The numbers say from where to where the section is held, in screens scrolled from the top of the page. `node qa/scroll.mjs` checks all of them and keeps five pictures of each in `qa/poses/`.
+
+| Page | Section | Who | Action | Start to end, 1440 x 900 | Start to end, phone 390 x 844 |
+|---|---|---|---|---|---|
+| Home | Statement under the opening | Zyren | Walks up to you, waves and opens her hand | 1.17 to 2.17 | 1.17 to 2.17 |
+| Home | Automation as a Service | Ayam | Hops up to the machine, ducks to look under it, follows the pipes and turns to you with the answer | 3.43 to 4.43 | 3.71 to 4.71 |
+| Home | Auraflow, the digital twin | Zyren | In her lab coat, turns to the motor, checks it on her tablet, thinks, shows you the twin and winks | 5.62 to 6.62 | 6.35 to 7.35 |
+| Home | Full-screen scene with the large words | Ayam | Ducks, rolls through the air, and the sunglasses land on him | 11.41 to 12.41 | 11.74 to 12.74 |
+| Home | Full-screen scene with the large words | Zyren | Turns once around with her coat flying, the sunglasses land on her, and she throws the coat open | 11.41 to 12.41 | 11.74 to 12.74 |
+| Products | Ayam | Ayam | Rolls to one side and the other, ducks and rolls through the air for joy | 3.14 to 4.14 | 2.82 to 3.82 |
+| Products | Zyren | Zyren | Walks up, lets her coat fly open, crosses her arms and points the way to her page | 5.26 to 6.26 | 4.85 to 5.85 |
+| Products | Same moment, two points of view | Zyren | Thinks about what it would delay; moves the plan on her tablet; recommends which goes first | 7.98 to 8.98 | 7.63 to 8.63 |
+| Products | Same moment, two points of view | Ayam | Hears the new noise, starts and looks for the part; works out the new settings; says how long each repair takes | 7.98 to 8.98 | 7.63 to 8.63 |
+| Products | Listen in | Ayam | Says what he has heard, listens, and knows that the part is there | 10.70 to 11.70 | 10.44 to 11.44 |
+| Products | Listen in | Zyren | Listens, weighs it, looks at the plan and answers | 10.70 to 11.70 | 10.44 to 11.44 |
+| Ayam page | First screen, beside the heading | Ayam | Greets you: hops closer, rolls to both sides, rolls through the air and lands proudly | 0.00 to 1.00 | 0.00 to 1.00 |
+| Ayam page | He looks before he touches | Ayam | On the turntable: looks closely; goes around it; gets down to the cause; knows | 2.46 to 3.46 | 2.25 to 3.25 |
+| Ayam page | Every part knows where it belongs | Ayam | In his lab coat, hops from part to part with his eyes and jumps when the last one has its place | 7.73 to 8.73 | 7.99 to 8.99 |
+| Ayam page | Ayam finds it. Zyren decides when. | Ayam | Bounces up to the words, rolls over once and winks | 10.12 to 11.12 | 10.27 to 11.27 |
+| Zyren page | First screen, beside the heading | Zyren | Uncrosses her arms, walks over, turns once around with her coat flying, opens her hand and takes out her tablet | 0.00 to 1.00 | 0.00 to 1.00 |
+| Zyren page | Walk through a decision with her | Zyren | Walks through a decision from point to point, stops at the options, and leaves the last point to you | 2.67 to 3.67 | 2.00 to 3.00 |
+| Zyren page | What she keeps an eye on | Zyren | Takes out her tablet, goes through the list, points at one row and nods | 5.37 to 6.37 | 4.56 to 5.56 |
+| Zyren page | Nothing happens without you | Zyren | Steps up to you, opens her hands, waits for your answer and is pleased with it: the last word is yours | 9.58 to 10.58 | 8.58 to 9.58 |
+| Zyren page | She has the overview. He has the tools. | Zyren | Turns once around, waves, shows the way to him and winks | 13.73 to 14.73 | 12.56 to 13.56 |
+| Agents | One goes close, one keeps the distance | Ayam | Hops into the first light, turns around once and rolls through the air | 1.00 to 2.00 | 1.00 to 2.00 |
+| Agents | One goes close, one keeps the distance | Zyren | Walks into the second light, waves and opens her hand | 1.00 to 2.00 | 1.00 to 2.00 |
+| Agents | Ayam | Ayam | Hops up to the points of light, ducks to look closer, and finds the one that is wrong | 3.40 to 4.40 | 3.63 to 4.63 |
+| Agents | Zyren | Zyren | Steps back until she sees the whole floor, looks at the plan, and says what she would do first | 5.80 to 6.80 | 6.22 to 7.22 |
+| Agents | A machine says something | Ayam | Listens to the machine, knows the cause, and sends it across | 8.48 to 9.48 | 8.46 to 9.46 |
+| Agents | A machine says something | Zyren | Looks up from her tablet, takes what he sends in her open hand, and ticks off one task after the other | 8.48 to 9.48 | 8.46 to 9.46 |
+
+### What changed in the list
+
+- **Ayam page:** only Ayam. New on the first screen. At the closing, where Zyren used to come in, he now bounces up to the words and winks.
+- **Zyren page:** only Zyren. New on the first screen. In "What she keeps an eye on", where Ayam used to report for work, she goes through the list on her tablet. At the closing she turns, waves and winks. That makes five moments on this page.
+- **Agents:** the first screen shows only the words and the empty lights. The two of them come in right under it, because a hold can only begin when both are fully in view, and nobody stands on this first screen.
+- Everywhere else the same characters are in the same sections as before.
+
+### Places that had no visible action before
+
+In these 14 of 24 places 73 to 84 percent of the action was over before the character was fully in view, and the rest ended an eighth of a screen later. All of them have a full action now.
+
+- **Home:** the statement, Automation as a Service, the digital twin, and both characters in the full-screen scene.
+- **Products:** Ayam, Zyren, and both of them in "Listen in".
+- **Ayam page:** "Every part knows where it belongs", and Zyren at the closing.
+- **Zyren page:** "What she keeps an eye on", "Nothing happens without you", and Ayam at the closing.
+
 ## Before (tag `before-fix-2`, 28 December 2026)
 
 Measured in a real browser at 1440 x 900. The last column is why so little was seen: it says how much of the action was left once the character was fully on the screen.

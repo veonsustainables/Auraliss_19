@@ -1,3 +1,16 @@
+# The second fix, 29 December 2026 (tag `before-fix-2`)
+
+| Seen | Cause | Repair |
+|---|---|---|
+| The characters hardly seemed to act | An action began when the edge of its section came in, and was finished when the section stood in the middle. By the time a character was fully in view, 73 to 84 percent of it was over at most places ([placements.md](placements.md)) | The section is held when the character is fully in view, and the action begins and ends with the hold |
+| **Zyren stood still in the overcoat section** | Two causes. The overcoat was **not** a separate, unbound mesh: coat, overcoat, cape and lab coat are the same two sheets, fixed to her chest. But they had no joints, only three numbers that bent the hem, and their sway was tied to the second of the clip. So the cloth froze with the clip. And in all four places where she wears the open overcoat, 83 to 84 percent of the action was over before she was fully in view | Eight chains with three joints each, hung on her chest. Every outfit uses the same ones. And a full action in every place |
+| Her right hand vanished under the cape, and the cuff cut through it when she walked | The resting wrist lay in the plane of the cloth | Her arms hang outside the coat, and the cloth gives way to them |
+| The edge of the cape came through the front panel at the waist | The two sheets moved differently there | The short edge stays behind the panel |
+| Ayam's eyes were lines at some key poses | A blink was part of the recorded action, so it could stop halfway | Blinks belong to the small layer and always end by themselves |
+| The disc under Ayam on the turntable was off its middle | The tool that shrinks the CSS drops `translate` when `transform` follows in the same rule | One `transform` |
+
+---
+
 # Bugs found before the fix (tag `before-fix`)
 
 Each one was reproduced in Chrome on the built site before anything was changed. Sizes are for a window of 1440 x 900.

@@ -1,3 +1,21 @@
+# The fix of 29 December 2026
+
+Compared with the tag `before-fix-2`. Copy, colours, fonts, header, sound, and the size and design of both characters are as they were.
+
+| Page | Difference |
+|---|---|
+| Home, Products, Ayam, Zyren, Agents | Every section with a character is held for one screen while the character acts. So these pages are longer, with a little more room between two places of the same character, so that nobody has to be in two places at once |
+| Both characters | Livelier actions: rolls, flips, hops, squashes, spins, waving, pointing, a tablet. Eyes that follow the mouse. Breathing, blinking, floating, a swinging coat |
+| Zyren | Her resting arms hang slightly further out, outside the coat |
+| Ayam page | Ayam is on the first screen, right of the heading. No Zyren |
+| Zyren page | Zyren is on the first screen, left of the heading. No Ayam |
+| Agents | The two come in directly under the first screen, with the heading "One goes close, one keeps the distance" beside them |
+| "What she keeps an eye on" and the hand-off on Agents | The heading stays in view while the section is held |
+| Phones | Where several steps belong to one picture, they take turns in one place, so that words and character are seen together |
+| Every other page | No change |
+
+---
+
 # The fix of 28 December 2026
 
 Compared with the tag `before-fix`. Colours, fonts, sound and the design of both characters are as they were. The light on the characters is new (an edge light and a shadow on the floor). Text sizes are the same with one exception: where several steps share one screen beside a character, their headings and texts are a little smaller on low windows, so that they fit.

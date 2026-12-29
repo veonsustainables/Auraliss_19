@@ -127,7 +127,8 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 
 | Command | What it checks |
 |---|---|
-| `node qa/scroll.mjs` | Ayam and Zyren: the same picture at the same place however you got there, frozen without scrolling, finished when centred, never over words. For a phone: `node qa/scroll.mjs dist 390 844` |
+| `node qa/scroll.mjs` | Ayam and Zyren: each section is held for one screen, the action begins and ends with the hold, five clearly different poses (pictures in `qa/poses/`), the same picture however you got there, never over words. For a phone: `node qa/scroll.mjs dist 390 844` |
+| `node qa/live.mjs` | Fast flicks and scrollbar jumps, small motion without scrolling, eyes on the mouse and on a finger, who is on which page and first screen, holds after the window changes. One part: `node qa/live.mjs dist eyes` |
 | `node qa/header.mjs` | The header and both menus on every page, at the top, middle and bottom. Also `dist touch` and `dist phone` |
 | `node qa/products.mjs` | All six products stay visible, also when scripts fail |
 | `node qa/pages.mjs` | Every page: console, links, width, no words on words, no picture held for longer than a screen, characters loaded only where they appear |
@@ -141,5 +142,5 @@ The tests look at the built site in Chrome, so run `npm run build` first. They n
 ## How it works
 
 - **Stage** (`src/stage/`): one Three.js canvas behind every page. It is kept when the page changes, so the background never restarts. `atmosphere.ts` paints the air, `picture.ts` puts each frame together, `actor.ts` places characters and machines. A page loads only what it shows.
-- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. The page always scrolls at its normal speed. Nothing is pinned by script.
+- **Motion** (`src/motion/`): `scenes.ts` runs the steps of a scene, `reveal.ts` brings in text, `sequences/` holds the scroll sequences, `pages/` holds what only one page does. Where a character acts, its section is held for one screen with a sticky box. The page itself always scrolls at its normal speed.
 - **Without motion**: visitors who prefer reduced motion, or who use the switch in the footer, get still pictures and the same content. The same applies without WebGL.
