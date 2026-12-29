@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export function reveal() {
   // What the first screen shows appears at once, however low it sits.
-  const start = (el: Element) => ({ trigger: el, start: () => (el.getBoundingClientRect().top + scrollY < innerHeight ? 'top bottom' : 'top 88%'), once: true });
+  const start = (el: Element) => ({ trigger: el, start: () => (el.getBoundingClientRect().top + scrollY < innerHeight ? 'top bottom' : 'top 97%'), once: true });
   gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
     SplitText.create(el, {
       type: 'lines', mask: 'lines', autoSplit: true,

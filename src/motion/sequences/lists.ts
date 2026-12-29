@@ -237,7 +237,7 @@ export function carriage(el: HTMLElement) {
     const at = k >= 1 ? 1 : Math.floor(part(k, 0, 0.92) * clicks) / clicks;
     r.style.translate = at >= 1 ? '' : `${((1 - at) * 62).toFixed(2)}% 0`;
     r.style.opacity = at >= 1 ? '' : mix(0.2, 1, at).toFixed(3);
-  });
+  }, { from: 'top 96%', to: 'bottom 78%' });
 }
 
 /** Blog, the latest note: it is rolled out like a sheet of paper. */

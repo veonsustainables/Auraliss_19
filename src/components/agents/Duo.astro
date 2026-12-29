@@ -1,5 +1,5 @@
 ---
-/** Agents, opening: the words, and two beams of light that come down beside them. One screen further down Ayam and Zyren stand at the foot of the light and step into it. */
+/** Agents, opening: the words, and two beams of light that come down beside them. One screen further down Ayam and Zyren step into it. */
 import { link } from '../../lib/link';
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
@@ -14,28 +14,27 @@ import { pages } from '../../data/pages';
     <p class="lead" data-rise="0.4">{pages.agents.summary}</p>
     <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products')}>All products</a></div>
   </div>
-  <div class="floor">
-    <div class="seq__hold" data-hold data-pin data-stay>
+  <div class="floor" data-act="agents/duo">
+    <div class="seq__hold" data-hold data-stay>
       <div class="spot spot--a" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
       <div class="spot spot--z" aria-hidden="true"><i class="cone"></i><i class="pool"></i></div>
       <div class="words"><h2>{agents.duo.title}</h2><p class="lead">{agents.duo.text}</p></div>
-      <Figure who="ayam" moment="agents/duo" left="calc(60% - var(--stature) * 0.25)" smallLeft="calc(27% - var(--stature) * 0.25)" held describe />
-      <Figure who="zyren" moment="agents/duo" left="calc(86% - var(--stature) * 0.3)" smallLeft="calc(74% - var(--stature) * 0.3)" held describe />
+      <Figure who="ayam" left="calc(60% - var(--stature) * 0.25)" smallLeft="calc(27% - var(--stature) * 0.25)" held describe />
+      <Figure who="zyren" from="right" left="calc(86% - var(--stature) * 0.3)" smallLeft="calc(74% - var(--stature) * 0.3)" held describe />
     </div>
   </div>
 </section>
 
 <style>
   .duo { position: relative; padding: 0 var(--gutter); overflow-x: clip; }
-  .floor { height: 200svh; }
   .opening, .words { position: relative; z-index: 1; display: grid; gap: var(--s3); align-content: start; justify-items: start; max-width: min(46rem, 50%); }
-  .opening { height: 100svh; padding-top: calc(var(--header-h) + 6svh); }
+  .opening { height: 80svh; padding-top: calc(var(--header-h) + 6svh); }
   .opening h1 { max-width: 11ch; font-size: min(calc(var(--size-hero) * 0.82), 13svh); }
   .actions { margin-top: var(--s2); }
-  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 6svh); }
+  .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 13svh); }
   .words h2 { font-size: var(--size-title); max-width: 16ch; }
-  /* The light comes from the top of the page and ends on the floor, one screen further down. */
-  .spot { position: absolute; width: calc(var(--stature) * 0.6); height: calc(var(--floor) + 100svh); top: -100svh; translate: -50%; --on: 1; }
+  /* The light comes from the top of the page and ends on the floor, further down. */
+  .spot { position: absolute; width: calc(var(--stature) * 0.6); height: calc(var(--floor) + 80svh); top: -80svh; translate: -50%; --on: 1; }
   .spot--a { left: 60%; } .spot--z { left: 86%; }
   /* It is only seen in the air above them. In front of them it would change their colours. */
   .cone { position: absolute; inset: 0; background: linear-gradient(rgb(44 221 203 / 0.32), rgb(44 221 203 / 0.14) 40%, transparent 61%); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); filter: blur(10px); opacity: var(--on); }
@@ -49,6 +48,5 @@ import { pages } from '../../data/pages';
     .cone, .spot--a .cone { background: linear-gradient(transparent, rgb(44 221 203 / 0.26) 28%, transparent 68%); }
     .pool { height: 5svh; }
   }
-  :global(html[data-motion='reduce']) .floor, :global(html:not(.js)) .floor { height: auto; }
   :global(html[data-motion='reduce']) .duo .seq__hold, :global(html:not(.js)) .duo .seq__hold { height: 100svh; padding: calc(var(--header-h) + 6svh) 0 0; }
 </style>

@@ -6,12 +6,12 @@ import { Euler, Group, Matrix4, Vector3, type Texture } from 'three';
 import type { ZyrenFace } from '../../data/expressions';
 import type { Moment } from '../../data/moments';
 import type { View } from '../actor';
-import { clamp, follow, mix, Spring } from '../shared/motion';
-import { channels, Clip } from './clip';
+import { clamp, follow, mix } from '../shared/motion';
+import { channels } from './channels';
 import { Cloth } from './cloth';
 import { INK_KEYS, inkRow, zyrenFaces } from './faces';
 import { buildZyren, CHEST, HIP, SHOULDER, type Figure } from './figure';
-import { Living, Part, ramp, type Room } from './living';
+import { Follow, Living, ramp, type Wish } from './living';
 import { makeLook, TURQ, type V3 } from './look';
 import { glasses, type Piece } from './wear';
 
@@ -30,9 +30,15 @@ const POSES = {
 /** How far her pupils go: to the side, up and down. In shares of half her face. */
 const PUPIL = { x: 0.118, up: 0.036, down: 0.05 };
 
-/** Everything the scroll can set. `arm` and `foot` begin a row for each side, and `face` a row for the face. */
+/** Everything she shows. `arm` and `foot` begin a row for each side, and `face` a row for the face. */
 const C = channels('x', 'z', 'yaw', 'lean', 'tall', 'bow', 'twist', 'roll', 'nod', 'turn', 'tilt', 'stood', 'pad', 'flare', 'wind', 'gazeX', 'gazeY', 'sun', 'glint');
 const ARM = Object.keys(C).length, FOOT = ARM + 18, FACE = FOOT + 8, WIDE = FACE + inkRow(zyrenFaces.smirk).length;
+
+/** The arms of a pose in a row: elbow, wrist and hand, her right side first. */
+const ARMS = Object.fromEntries(Object.entries(POSES).map(([name, both]) => [name, both.flatMap((r) => [...r.elbow, ...r.wrist, ...r.hand])])) as Record<keyof typeof POSES, number[]>;
+const FACES = Object.fromEntries(Object.entries(zyrenFaces).map(([name, f]) => [name, inkRow(f)])) as Record<ZyrenFace, number[]>;
+/** What is wanted of her: these go to their goal together, her eyes first, then her head, then her body. */
+const W = channels('yaw', 'gazeX', 'gazeY', 'head', 'twist', 'nod', 'tilt', 'lean', 'tall', 'bow', 'pad', 'flare'), QUICK = new Float32Array([9.5, 14, 14, 11, 10.5, 11, 9.5, 9.5, 10, 10, 11.5, 10]);
 
 /** Length of thigh and shin, height of the ankle, where the feet stand, and the height of the hips. */
 const THIGH = 0.263, SHIN = 0.272, ANKLE = 0.055, STANCE = 0.14, PELVIS = 0.6;
@@ -44,6 +50,12 @@ export class ZyrenActor extends Living {
   private figure: Figure;
   private pieces: { clear: Piece; dark: Piece };
   private cloth: Cloth;
+  private wants = { body: new Follow(new Float32Array(QUICK.length), QUICK), arms: new Follow(new Float32Array(18), 10.5), face: new Follow(new Float32Array(WIDE - FACE), 15) };
+  private goal = { body: new Float32Array(QUICK.length), arms: new Float32Array(18), face: new Float32Array(WIDE - FACE) };
+  /** Her steps. A foot stands where it was put down until it is its turn again. */
+  private legs = [-1, 1].map((side) => ({ side, planted: { x: 0, z: 0 }, from: { x: 0, z: 0 }, to: { x: 0, z: 0 }, step: -1, time: 0.4 }));
+  /** How much she walks, 0 to 1, how much she stands, and which leg swings. */
+  private gait = { on: 0, stood: 1, stride: 0 };
   /** How much is going on, 0 to 1. A coat that was thrown open falls back when the scroll stops. */
   private stir = 0;
 
@@ -62,104 +74,88 @@ export class ZyrenActor extends Living {
     this.body3.add(this.figure.all);
   }
 
-  protected record(moment: Moment, room: Room) {
-    const part = new Part(moment, room), { now, way } = part, facing = () => clamp(now.yaw * 0.85, -75, 75) * (Math.PI / 180);
-    const spring = (value: number, stiff: number, damp: number) => new Spring(value, stiff, damp), start = POSES[now.pose];
-    const arms = start.flatMap((r) => [...r.elbow.map((v) => spring(v, 6.4, 0.86)), ...r.wrist.map((v) => spring(v, 7, 0.82)), ...r.hand.map((v) => spring(v, 7, 0.86))]);
-    const legs = [-1, 1].map((s) => ({ side: s, planted: { x: 0, z: 0 }, from: { x: 0, z: 0 }, to: { x: 0, z: 0 }, step: -1, time: 0.4 }));
-    const sway = spring(0.24, 3.4, 0.9), twist = spring(0, 3.4, 0.8), turn = spring(0, 5.2, 0.85), nod = spring(0, 5.4, 0.8), tilt = spring(0, 3.4, 0.8), tall = spring(PELVIS, 6, 0.8), bow = spring(0, 4, 0.9), flare = spring(0, 5.4, 0.62), spin = spring(0, 4.3, 0.92), pad = spring(now.pose === 'read' ? 1 : 0, 9, 0.8), sun = spring(0, 5.4, 0.66);
-    const face = inkRow(zyrenFaces[now.face as ZyrenFace]), gaze = { x: now.look[0], y: now.look[1] };
-    let yaw = facing(), turning = 0, stood = 1, stride = 0, turns = 0, whirl = 0, posed = -9, nodded = -9, flared = -9, worn = -9, before: string = now.pose;
-    /** Where a foot would like to stand: her right one a little out and forward, as in the pictures. */
-    const home = (leg: (typeof legs)[number]) => { const c = Math.cos(yaw + whirl), s = Math.sin(yaw + whirl), x = leg.side * mix(0.085, STANCE, stood) + (leg.side < 0 ? -0.09 * stood : 0), z = (leg.side < 0 ? 0.045 : -0.005) * stood; return { x: way.at.x + x * c + z * s, z: way.at.z - x * s + z * c }; };
-    for (const leg of legs) Object.assign(leg.planted, home(leg));
+  /** Where a foot would like to stand: her right one a little out and forward, as in the pictures. */
+  private home(side: number, x: number, z: number, yaw: number, stood = this.gait.stood) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), fx = side * mix(0.085, STANCE, stood) + (side < 0 ? -0.09 * stood : 0), fz = (side < 0 ? 0.045 : -0.005) * stood;
+    return { x: x + fx * c + fz * s, z: z - fx * s + fz * c };
+  }
 
-    return Clip.record(moment.ends, WIDE, (t, dt, out) => {
-      for (const b of part.begin(t)) {
-        if (b.act === 'nod') nodded = t;
-        if (b.act === 'flare') flared = t;
-        if (b.act === 'spin') turns += 1;
-        if (b.outfit === 'sunglasses') worn = t;
+  protected act(wish: Wish, p: number, dt: number, there: boolean) {
+    const n = this.now, { at, wants, goal, legs, gait } = this, { vx, vz } = at, x = at.x / this.scale, z = at.z, g = goal.body, reading = (wish.a.pose === 'read' ? 1 - wish.k : 0) + (wish.b.pose === 'read' ? wish.k : 0), waving = (wish.a.pose === 'wave' ? 1 - wish.k : 0) + (wish.b.pose === 'wave' ? wish.k : 0), thinking = (wish.a.pose === 'think' ? 1 - wish.k : 0) + (wish.b.pose === 'think' ? wish.k : 0);
+    /* She turns the way she walks. Going back she keeps facing you. */
+    const speed = there ? 0 : Math.hypot(vx, vz), moving = ramp(0.08, 0.55, speed), back = ramp(0.02, 0.2, -vz) * (1 - ramp(0.1, 0.4, Math.abs(vx)));
+    gait.on = there ? 0 : gait.on + (moving - gait.on) * follow(moving > gait.on ? 10 : 14, dt);
+    gait.stood = there ? 1 : gait.stood + (1 - moving - gait.stood) * follow(10, dt);
+    const { on } = gait, facing = clamp(wish.yaw * 0.85, -75, 75) * (Math.PI / 180), body = wants.body.at, yaw0 = body[W.yaw]!;
+    g[W.yaw] = mix(facing, Math.atan2(vx, Math.abs(vz) + 0.2), moving * (1 - back));
+
+    /* Eyes, then head, then shoulders. */
+    const gx = clamp(wish.look[0] - clamp(yaw0, -1, 1) * 0.7, -1, 1), gy = clamp(wish.look[1] * 0.85, -1, 1), turning = wants.body.speed[W.yaw]!;
+    g[W.gazeX] = mix(gx, 0, on * 0.6); g[W.gazeY] = gy;
+    g[W.head] = clamp(body[W.gazeX]! * 0.55 + (g[W.yaw]! - yaw0) * 0.35, -0.7, 0.7);
+    g[W.twist] = body[W.head]! * 0.25 * (1 - on);
+    g[W.nod] = clamp(-gy * 0.22, -0.2, 0.09) + wish.nod * 0.16;
+    g[W.tilt] = (wish.tilt * Math.PI) / 180 + thinking * 0.07;
+
+    /* One step after the other. The foot that is further behind goes next, and only when the other one stands. */
+    if (there) for (const leg of legs) { Object.assign(leg.planted, this.home(leg.side, x, z, facing)); leg.step = -1; }
+    for (const leg of legs) if (leg.step >= 0) { leg.step += dt / leg.time; if (leg.step >= 1) { Object.assign(leg.planted, leg.to); leg.step = -1; } }
+    const [a, b] = legs as [(typeof legs)[number], (typeof legs)[number]], far = Math.abs(at.edge) / this.scale;
+    // Coming to a stand, the last foot already follows while the other one comes down.
+    const ready = moving < 0.5 ? 0.55 : 2, swinging = a.step >= 0 ? a : b.step >= 0 ? b : null;
+    if (dt > 0 && (!swinging || (swinging.step > ready && !(a.step >= 0 && b.step >= 0)))) {
+      // Standing, her feet go straight to where she will have turned to, together with the rest of her.
+      const way = mix(facing, yaw0, on), wide = 1 - moving, behind = (leg: typeof a) => { const h = this.home(leg.side, x, z, way, wide); return Math.hypot(h.x - leg.planted.x, h.z - leg.planted.z); }, sa = a.step >= 0 ? -1 : behind(a), sb = b.step >= 0 ? -1 : behind(b), leg = sa > sb ? a : b;
+      if (Math.max(sa, sb) > (speed > 0.08 ? 0.085 : 0.03)) {
+        leg.step = 0;
+        leg.time = clamp(0.21 + Math.min(speed, 0.8) * 0.14 - speed * 0.07, 0.15, 0.32);
+        Object.assign(leg.from, leg.planted);
+        const h = this.home(leg.side, x, z, way, wide), ahead = Math.min(leg.time * 1.35, speed > 0.01 ? Math.max(far, Math.abs(vz) * 0.2) / speed : 0);
+        Object.assign(leg.to, { x: h.x + vx * ahead, z: h.z + vz * ahead });
       }
+    }
+    let swing = 0, rise = 0;
+    for (const leg of legs) if (leg.step >= 0) { const k = Math.sin(Math.PI * leg.step); swing += k * -leg.side; rise += k; }
+    gait.stride = there ? 0 : gait.stride + (swing - gait.stride) * follow(11, dt);
+    const { stride } = gait;
+    g[W.lean] = 0.24 * (1 - on) + stride * on * 0.7; g[W.tall] = PELVIS + rise * on * 0.014; g[W.bow] = on * 0.05;
+    g[W.pad] = ramp(0.35, 0.85, reading) * (1 - ramp(0.2, 0.7, on));
+    // What throws the coat open. How it swings is worked out while it is shown (cloth.ts).
+    g[W.flare] = clamp(Math.abs(turning) * 0.1 + speed * 0.16, 0, 0.8);
+    wants.body.to(g, dt, there);
 
-      /* She turns the way she walks, one step after the other. The foot that is further behind goes next, and only when the other one stands. */
-      const far = way.step(t, dt), speed = Math.hypot(way.speed.x, way.speed.z), back = way.speed.z < -0.05 && Math.abs(way.speed.x) < 0.1;
-      const heading = far > 0.16 && speed > 0.02 && !back ? Math.atan2(way.speed.x, way.speed.z + 0.12) : facing(), off = Math.atan2(Math.sin(heading - yaw), Math.cos(heading - yaw));
-      turning += (clamp(off * 3.4, -3.2, 3.2) - turning) * follow(7, dt);
-      yaw += turning * dt;
-      /* Once around on the spot. Her feet go around with her, on tiptoe. */
-      const next = spin.to(turns * Math.PI * 2, dt), dw = next - whirl, cw = Math.cos(dw), sw = Math.sin(dw);
-      whirl = next;
-      if (Math.abs(dw) > 1e-6) for (const leg of legs) for (const f of [leg.planted, leg.from, leg.to]) { const x = f.x - way.at.x, z = f.z - way.at.z; f.x = way.at.x + x * cw + z * sw; f.z = way.at.z - x * sw + z * cw; }
-      for (const leg of legs) if (leg.step >= 0) { leg.step += dt / leg.time; if (leg.step >= 1) { Object.assign(leg.planted, leg.to); leg.step = -1; } }
-      const [a, b] = legs as [(typeof legs)[number], (typeof legs)[number]];
-      if (a.step < 0 && b.step < 0) {
-        const behind = (leg: typeof a) => { const h = home(leg); return Math.hypot(h.x - leg.planted.x, h.z - leg.planted.z); }, sa = behind(a), sb = behind(b), leg = sa > sb ? a : b;
-        if (Math.max(sa, sb) > (speed > 0.08 ? 0.085 : 0.03)) {
-          leg.step = 0;
-          leg.time = clamp(0.46 - speed * 0.3, 0.2, 0.46);
-          Object.assign(leg.from, leg.planted);
-          const h = home(leg), ahead = Math.min(leg.time + 0.14, speed > 0.01 ? far / speed : 0);
-          Object.assign(leg.to, { x: h.x + way.speed.x * ahead, z: h.z + way.speed.z * ahead });
-        }
-      }
-      const moving = clamp(speed * 3.4 - 0.15), calm = 1 - moving, pose = moving > 0.4 ? 'rest' : now.pose, whirling = clamp(Math.abs(spin.speed) / 5);
-      if (pose !== before) { before = pose; posed = t; }
-      stood += (calm - stood) * follow(6, dt);
+    /* Arms: from pose to pose, and they swing against the legs while she walks. Her hand waves, and taps on the tablet. */
+    const from = ARMS[wish.a.pose], to = ARMS[wish.b.pose], low = ARMS.rest;
+    for (let i = 0; i < 18; i++) goal.arms[i] = mix(mix(from[i]!, to[i]!, wish.k), low[i]!, on);
+    for (let i = 0; i < 2; i++) { const march = stride * (i ? 1 : -1) * on, k = i * 9; goal.arms[k + 2]! += march * 0.05; goal.arms[k + 3]! += Math.min(0, march) * (i ? -0.03 : 0.07); goal.arms[k + 5]! += march * (march < 0 ? 0.1 : 0.17); }
+    const wave = Math.sin(p * 38) * ramp(0.7, 1, waving) * (1 - on), tap = Math.max(0, Math.sin(p * 32)) * ramp(0.8, 1, reading) * (1 - on);
+    goal.arms[3]! += wave * 0.05 + Math.sin(p * 11) * 0.024 * ramp(0.8, 1, reading) * (1 - on); goal.arms[4]! -= Math.abs(wave) * 0.012 + tap * 0.022; goal.arms[8]! -= wave * 0.42;
+    wants.arms.to(goal.arms, dt, there);
 
-      /* Eyes, then head, then shoulders. */
-      gaze.x += (clamp(now.look[0] - clamp(yaw, -1, 1) * 0.7, -1, 1) - gaze.x) * follow(10, dt);
-      gaze.y += (clamp(now.look[1] * 0.85, -1, 1) - gaze.y) * follow(10, dt);
-      const n = t - nodded, dip = n < 0 ? 0 : n < 0.35 ? ramp(0, 0.35, n) : 1 - ramp(0.42, 0.9, n), head = turn.to(clamp(gaze.x * 0.55 + turning * 0.14 + spin.speed * 0.07, -0.7, 0.7), dt), chest = twist.to(head * 0.25 * calm, dt);
+    const fa = FACES[wish.a.face as ZyrenFace], fb = FACES[wish.b.face as ZyrenFace];
+    fa.forEach((v, i) => { goal.face[i] = mix(v, fb[i]!, wish.k); });
+    wants.face.to(goal.face, dt, there);
 
-      /* Hips. */
-      let swing = 0, rise = 0;
-      for (const leg of legs) if (leg.step >= 0) { const k = Math.sin(Math.PI * leg.step); swing += k * -leg.side; rise += k; }
-      stride += (swing - stride) * follow(9, dt);
-      const lean = sway.to(0.24 * calm + stride * moving * 0.7, dt), bent = bow.to(moving * 0.05, dt);
-
-      out[C.x] = way.at.x; out[C.z] = way.at.z; out[C.yaw] = yaw + whirl;
-      out[C.lean] = lean; out[C.tall] = tall.to(PELVIS + rise * moving * 0.014 + whirling * 0.016, dt); out[C.bow] = bent;
-      out[C.twist] = chest + stride * moving * 0.1; out[C.roll] = lean * -0.03;
-      out[C.nod] = nod.to(clamp(-gaze.y * 0.22, -0.2, 0.09), dt) + dip * 0.16 - bent * 0.8; out[C.turn] = head - chest;
-      out[C.tilt] = tilt.to((now.tilt * Math.PI) / 180 + (pose === 'think' ? 0.07 : 0), dt) + lean * 0.015;
-      out[C.stood] = stood;
-
-      /* Arms: from pose to pose on springs, and they swing against the legs. */
-      POSES[pose].forEach((r, i) => {
-        const march = stride * (i ? 1 : -1) * moving, goal = [r.elbow[0], r.elbow[1], r.elbow[2] + march * 0.05, r.wrist[0] + Math.min(0, march) * (i ? -0.03 : 0.07), r.wrist[1], r.wrist[2] + march * (march < 0 ? 0.1 : 0.17), ...r.hand] as number[];
-        // Her right hand waves, and taps on the tablet.
-        if (!i && pose === 'wave' && t - posed > 0.25) { const wave = Math.sin((t - posed - 0.25) * 9); goal[3]! += wave * 0.05; goal[4]! -= Math.abs(wave) * 0.012; goal[8]! -= wave * 0.42; }
-        if (!i && pose === 'read' && t - posed > 0.4) { const tap = Math.max(0, Math.sin((t - posed) * 7.5)); goal[4]! -= tap * 0.022; goal[3]! += Math.sin((t - posed) * 2.4) * 0.024; }
-        goal.forEach((v, k) => { out[ARM + i * 9 + k] = arms[i * 9 + k]!.to(v, dt); });
-      });
-      legs.forEach((leg, i) => {
-        const k = leg.step, e = ramp(0, 1, k), up = k >= 0 ? Math.sin(Math.PI * k) : 0;
-        out[FOOT + i * 4] = k >= 0 ? mix(leg.from.x, leg.to.x, e) : leg.planted.x;
-        out[FOOT + i * 4 + 1] = k >= 0 ? mix(leg.from.z, leg.to.z, e) : leg.planted.z;
-        out[FOOT + i * 4 + 2] = up * (0.03 + speed * 0.05);
-        out[FOOT + i * 4 + 3] = up * 0.3;
-      });
-
-      /* What throws the coat open, and the air in it. How it swings is worked out while it is shown (cloth.ts). */
-      const blow = t - flared, thrown = blow > 0 && blow < 1.5 ? ramp(0, 0.22, blow) * ramp(1.5, 0.6, blow) : 0;
-      out[C.flare] = clamp(flare.to(clamp(Math.abs(turning) * 0.12 + Math.abs(spin.speed) * 0.2 + speed * 0.22 + thrown, 0, 1.1), dt), -0.1, 1.15);
-      out[C.wind] = 0.2 + moving * 0.4 + thrown * 0.4 + whirling * 0.3;
-      out[C.pad] = pad.to(pose === 'read' && t - posed > 0.22 ? 1 : 0, dt);
-
-      /* Her face. */
-      const goalFace = inkRow(zyrenFaces[now.face as ZyrenFace]), quick = follow(13, dt), fallen = t - worn;
-      face.forEach((v, i) => { face[i] = v + (goalFace[i]! - v) * quick; });
-      out.set(face, FACE);
-      out[C.gazeX] = clamp(gaze.x - head * 0.6, -1, 1); out[C.gazeY] = gaze.y;
-      out[C.sun] = sun.to(now.sunglasses ? 1 : 0, dt);
-      out[C.glint] = fallen > 0.75 && fallen < 2 ? (fallen - 0.75) * 2.4 - 1 : -9;
+    /* Everything into its place. */
+    const lean = body[W.lean]!, head = body[W.head]!, twist = body[W.twist]!, bent = body[W.bow]!;
+    n[C.x] = x; n[C.z] = z; n[C.yaw] = body[W.yaw]!; n[C.lean] = lean; n[C.tall] = body[W.tall]!; n[C.bow] = bent;
+    n[C.twist] = twist + stride * on * 0.1; n[C.roll] = lean * -0.03; n[C.nod] = body[W.nod]! - bent * 0.8; n[C.turn] = head - twist; n[C.tilt] = body[W.tilt]! + lean * 0.015; n[C.stood] = gait.stood;
+    n.set(wants.arms.at, ARM);
+    legs.forEach((leg, i) => {
+      const k = leg.step, e = ramp(0, 1, k), up = k >= 0 ? Math.sin(Math.PI * k) : 0;
+      n[FOOT + i * 4] = k >= 0 ? mix(leg.from.x, leg.to.x, e) : leg.planted.x;
+      n[FOOT + i * 4 + 1] = k >= 0 ? mix(leg.from.z, leg.to.z, e) : leg.planted.z;
+      n[FOOT + i * 4 + 2] = up * (0.03 + Math.min(1, speed) * 0.05);
+      n[FOOT + i * 4 + 3] = up * 0.3;
     });
+    n[C.flare] = body[W.flare]!; n[C.wind] = 0.2 + on * 0.4; n[C.pad] = body[W.pad]!;
+    n[C.gazeX] = clamp(body[W.gazeX]! - head * 0.6, -1, 1); n[C.gazeY] = body[W.gazeY]!; n[C.sun] = 1; n[C.glint] = -9;
+    n.set(wants.face.at, FACE);
   }
 
   protected show(moment: Moment, view: View) {
     const n = this.now, f = this.figure, u = f.own, k = this.scale, body = this.body3, scientist = moment.outfit === 'scientist', eyes = INK_KEYS.length, live = this.live, t = live.time, on = live.still ? 0 : 1;
-    this.watch(view, n[C.x]!, 1.17, n[C.yaw]! + n[C.twist]! + n[C.turn]!);
+    this.watch(view, 0, 1.17, n[C.yaw]! + n[C.twist]! + n[C.turn]!);
     // She breathes, and shifts her weight a little.
     const breath = on * Math.sin(t * 1.55), rock = on * Math.sin(t * 0.63), pelvis = v5.set((n[C.lean]! + rock * 0.12) * 0.02, n[C.tall]!, 0);
     f.upper.position.set(pelvis.x, CHEST + n[C.tall]! - PELVIS, 0);
@@ -186,7 +182,7 @@ export class ZyrenActor extends Living {
 
     /* Where she stands on the page. */
     body.scale.setScalar(k);
-    body.position.set(this.spot.x + n[C.x]! * k, this.floor, n[C.z]! * k);
+    body.position.set(this.spot.x, this.floor, n[C.z]! * k);
     body.rotation.set(this.lean(view), n[C.yaw]!, 0);
     for (let i = 0; i < 2; i++) this.stand(i, pelvis);
 
@@ -220,16 +216,12 @@ export class ZyrenActor extends Living {
     u.uGaze.value.set(ex * PUPIL.x, ey * (ey > 0 ? PUPIL.up : PUPIL.down));
 
     /* What she wears. */
-    const { clear, dark } = this.pieces, sun = n[C.sun]!;
+    const { clear, dark } = this.pieces, sun = moment.outfit === 'sunglasses' ? n[C.sun]! : 0;
     u.uLab.value = scientist ? 1 : 0;
     clear.group.visible = scientist;
     dark.group.visible = sun > 0.02;
     if (dark.group.visible) {
-      // They fall into the picture, turn over once in front of her face, and settle.
-      const up = Math.max(0, 1 - sun), a = up * Math.PI * 2, y = 1.172, size = ramp(0, 0.3, sun);
-      dark.group.rotation.set(0, 0, a);
-      dark.group.scale.setScalar(size);
-      dark.group.position.set(Math.sin(a) * y * size, y - Math.cos(a) * y * size + up * 0.34 + Math.min(0, 1 - sun) * 0.05, up * 0.16 + 0.158 * (1 - size));
+      dark.group.position.set(0, 0, 0);
       dark.glint.value = n[C.glint]!;
     }
     body.updateMatrixWorld(true);

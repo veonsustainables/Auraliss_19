@@ -11,7 +11,7 @@ import { products as copy } from '../../data/products';
 const a = copy.arrivals;
 ---
 
-<section class="seq arrivals" data-scene="hall" data-air='{"auraX":0,"auraY":0.3,"auraR":0.24,"power":0.42,"beams":0.75}' data-seq="arrivals">
+<section class="seq seq--pass arrivals" data-scene="hall" data-air='{"auraX":0,"auraY":0.3,"auraR":0.24,"power":0.42,"beams":0.75}' data-seq="arrivals">
   <div class="seq__hold">
     <div class="captions"><h2 data-active>{a.title}</h2><div><h2>{a.together}</h2><p class="lead">{a.choose}</p></div></div>
     <i class="cone" aria-hidden="true"></i>
@@ -26,7 +26,7 @@ const a = copy.arrivals;
 </section>
 
 <style>
-  .arrivals { height: 200svh; overflow-x: clip; }
+  .arrivals { overflow-x: clip; }
   .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 4svh); }
   .captions h2 { max-width: 18ch; }
   .plates { position: absolute; left: 0; right: 0; bottom: 13svh; height: min(48svh, 32rem); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9vw; perspective: 90rem; }

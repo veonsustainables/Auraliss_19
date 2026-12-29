@@ -6,10 +6,10 @@ import { products } from '../../data/sequences';
 const { title, note, lines } = products.talk;
 ---
 
-<section class="band talk" data-scene="studio" data-air='{"auraX":0,"floor":0.5,"horizon":-0.36,"power":0.5}' data-seq="talk" data-pin>
+<section class="band talk" data-scene="studio" data-air='{"auraX":0,"floor":0.5,"horizon":-0.36,"power":0.5}' data-seq="talk" data-act="products/talk">
   <div class="head"><h2 data-reveal>{title}</h2><p class="seq__note" data-rise>{note}</p></div>
-  <div class="call" data-room>
-    <Figure who="ayam" moment="products/talk" column />
+  <div class="call">
+    <Figure who="ayam" column from="left" />
     <ol>
       {lines.map((l) => (
         <li data-who={l.who}>
@@ -19,13 +19,13 @@ const { title, note, lines } = products.talk;
         </li>
       ))}
     </ol>
-    <Figure who="zyren" moment="products/talk" column />
+    <Figure who="zyren" column from="right" after />
   </div>
 </section>
 
 <style>
   .head { display: grid; gap: var(--s3); }
-  .call { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s4); min-height: 84svh; margin: 0 calc(var(--gutter) * -0.6); }
+  .call { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s4); min-height: 72svh; margin: 0 calc(var(--gutter) * -0.6); }
   ol { display: grid; align-content: space-evenly; gap: var(--s4); padding: 0 2vw; }
   li { position: relative; display: grid; gap: var(--s3); }
   li p { font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.2; letter-spacing: -0.02em; max-width: 24ch; }

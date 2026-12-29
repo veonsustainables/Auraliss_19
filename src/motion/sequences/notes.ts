@@ -40,7 +40,7 @@ export function deck(el: HTMLElement) {
   scrub(el, (p) => cards.forEach((c, i) => {
     const k = i - middle, out = settle(part(p, 0.08 + (cards.length - i) * 0.05, 0.6 + (cards.length - i) * 0.05)), lift = Math.sin(Math.PI * part(p, 0.1 + i * 0.05, 0.6 + i * 0.05));
     c.style.transform = `translateY(${(mix(60, 0, soft(part(p, 0, 0.15))) - lift * 14).toFixed(1)}px) rotate(${mix(k * 1.2, k * step, out).toFixed(2)}deg)`;
-  }), { from: 'top 8%', to: 'bottom 105%' });
+  }));
 }
 
 /** The topics are magnets. Each post is held by a spring that grows strong as you scroll, and by the pointer a little. */

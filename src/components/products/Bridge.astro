@@ -68,8 +68,8 @@ const share = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 </div>
 
 <style>
-  .view { position: relative; height: 100%; display: grid; place-items: center; padding-top: var(--header-h); }
-  .stage { position: relative; width: min(104%, 108svh); aspect-ratio: 900 / 720; }
+  .view { position: relative; height: 100%; display: grid; place-items: center; padding: var(--header-h) 0 6svh; }
+  .stage { position: relative; width: min(104%, 101svh); aspect-ratio: 900 / 720; }
   .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .face, .side { stroke: var(--white); stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .face { fill: color-mix(in srgb, var(--turquoise) 7%, var(--black)); }

@@ -21,7 +21,7 @@ const { title, chips, of } = blog.topics, { posts } = Astro.props;
 </section>
 
 <style>
-  .topics { min-height: 90svh; align-content: center; }
+  .topics { min-height: 70svh; align-content: center; }
   .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
   .column { display: grid; gap: var(--s4); align-content: start; min-height: 16rem; transition: opacity var(--t-ui); }
   .chip { justify-self: start; min-height: 2.75rem; padding: 0 1.4rem; border-radius: 99px; background: var(--black); color: var(--white); font-size: var(--size-small); font-weight: var(--weight-strong); transition: box-shadow var(--t-ui), background-color var(--t-react); }

@@ -5,8 +5,8 @@
  */
 import { DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from 'three';
 import gsap from 'gsap';
-import { momentOf } from '../data/moments';
-import type { Actor, MarkData, View } from './actor';
+import { momentOf, type Moment } from '../data/moments';
+import type { Actor, Block, MarkData, View } from './actor';
 import { phone } from '../motion/tokens';
 import { createAtmosphere, MAX_QUIET } from './atmosphere';
 import { createMotes } from './motes';
@@ -14,7 +14,6 @@ import { createPicture, MAX_LIGHT } from './picture';
 import { loadModel } from './shared/models';
 import { clamp, follow, mix, smooth } from './shared/motion';
 import { makeStudio, TURQUOISE } from './shared/studio';
-import { howFar } from '../lib/moment';
 import { mood, seen, type ActorName } from './score';
 import { rests } from './shared/rest';
 import { weather, weatherKeys, type Weather, type WeatherName } from './weather';
@@ -99,12 +98,25 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   const place: Weather = { ...weather.still }, now: Weather = { ...weather.still, power: 0, floor: 0 };
   let first = true, lastScroll = scrollY, quick = false;
 
+  /** The texts of a section somebody has something to do beside (`data-act`, an address in src/data/moments.ts). */
+  function blocksOf(mark: HTMLElement, section: HTMLElement): Block[] {
+    const who = mark.dataset.actor as 'ayam' | 'zyren';
+    if (mark.dataset.moment) return [{ el: mark, moment: JSON.parse(mark.dataset.moment) as Moment, below: false }];
+    return [...(section.dataset.act ? [section] : []), ...section.querySelectorAll<HTMLElement>('[data-act]')].flatMap((el) => {
+      const moment = momentOf(el.dataset.act!, who), track = el.closest<HTMLElement>('[data-track]') ?? undefined, span = el.dataset.span?.split(' ').map(Number) as [number, number] | undefined;
+      return moment ? [{ el, moment, below: !!el.closest('[data-steps]'), track, span }] : [];
+    });
+  }
+
   /** Reads the sections and marks of the current page. Returns when its actors are ready. */
   function setPage() {
     sections = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => ({ el, hold: el.querySelector<HTMLElement>('[data-hold]') ?? el, air: { ...weather[el.dataset.scene as WeatherName], ...JSON.parse(el.dataset.air ?? '{}') }, video: Number(el.dataset.video ?? 0) }));
     lights = [...document.querySelectorAll<HTMLElement>('[data-ground="light"]')];
     quiets = [...document.querySelectorAll<HTMLElement>('[data-quiet]')];
-    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].map((el) => ({ el, section: el.closest('section') ?? el, ask: JSON.parse(el.dataset.ask ?? '{}'), enter: el.dataset.enter ?? 'here', moment: !el.dataset.moment ? undefined : el.dataset.moment.startsWith('{') ? JSON.parse(el.dataset.moment) : momentOf(el.dataset.moment, el.dataset.actor as 'ayam' | 'zyren'), at: el.dataset.at ? Number(el.dataset.at) : undefined }));
+    marks = [...document.querySelectorAll<HTMLElement>('[data-actor]')].map((el) => {
+      const section = el.closest<HTMLElement>('section') ?? el, sticky = el.closest<HTMLElement>('.shot__hold, .seq__hold'), { ask, enter, from, after, at } = el.dataset;
+      return { el, section, ask: JSON.parse(ask ?? '{}'), enter: enter ?? 'here', blocks: blocksOf(el, section), hold: sticky ?? section, holds: !!sticky, from: (from ?? 'back') as MarkData['from'], after: after !== undefined, at: at ? Number(at) : undefined };
+    });
     lastScroll = scrollY;
     for (const [name, actor] of cast) actor.setMarks(marks.filter((m) => m.el.dataset.actor === name));
     const names = [...new Set(marks.map((m) => m.el.dataset.actor as ActorName))];
@@ -181,8 +193,10 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
   const touch = (e: TouchEvent) => { const t = e.touches[0]; if (t) Object.assign(aim, { x: t.clientX, y: t.clientY, on: 1 }); else aim.on = 0; };
   for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) addEventListener(type, touch, { passive: true });
 
-  let running = false, last = 0, slow = 0, checked = 0, time = 0, shown = 0, held = false;
+  let running = false, last = 0, slow = 0, checked = 0, time = 0, shown = 0, held = false, stale = false;
   const tick = (seconds: number) => {
+    // A new size empties the canvas, so it is only ever set right before the next picture is drawn. Between two pictures it would show as a flash.
+    if (stale) { stale = false; resize(); }
     const raw = seconds - last, dt = held ? 0 : clamp(raw, 0.001, 0.05);
     last = seconds;
     time += dt;
@@ -239,11 +253,10 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
 
     // On a machine that stays slow, lower the resolution in steps instead of dropping frames.
     if (time > 5 && raw < 0.25) { checked++; if (raw > 0.0215) slow++; }
-    if (checked === 120) { if (slow > 60 && ratio > 0.6 && W * H * ratio * ratio > 6e5) { quality *= 0.84; resize(); } slow = checked = 0; }
+    if (checked === 120) { if (slow > 60 && ratio > 0.6 && W * H * ratio * ratio > 6e5) { quality *= 0.84; stale = true; } slow = checked = 0; }
   };
 
-  let queued = 0;
-  addEventListener('resize', () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(resize); });
+  addEventListener('resize', () => { stale = true; });
 
   return {
     setPage,
@@ -252,7 +265,7 @@ export async function createStage(canvas: HTMLCanvasElement, videos: string[]) {
     /** For tests: the background and the small motion of the characters hold still and the machines are gone, so that two pictures of an action can be compared. */
     hold(on: boolean) { held = on; if (on) { time = 0; atmosphere.rest(); } },
     /** For tests and for the still pictures (scripts/stills.mjs). */
-    renderer, layer: picture.layer, howFar,
+    renderer, layer: picture.layer,
     inspect: () => ({ ratio, time, seen, air: { ...now }, actors: Object.fromEntries([...cast].map(([name, a]) => [name, { visible: a.visible, spot: a.spot.toArray(), scale: a.scale, floor: a.floor, mark: a.mark?.el.className ?? null }])) }),
     actors: cast,
   };

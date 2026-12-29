@@ -13,8 +13,7 @@ import { zyren } from '../../data/products';
 
 <Base title={pages.zyren.title} description={pages.zyren.summary} page="zyren" draft="src/data/pages.ts and src/data/products.ts">
   <!-- She is here from the first moment, beside her name. -->
-  <div class="holds">
-  <section class="shot shot--left first" data-scene="dawn" data-air='{"auraX":-0.42,"auraR":0.31}' data-pin="screen">
+  <section class="shot shot--left first" data-scene="dawn" data-air='{"auraX":-0.42,"auraR":0.31}' data-act="zyren/hero">
     <div class="shot__text">
       <div>
         <h1 class="name-big" style="--name: 25vw" data-reveal>{pages.zyren.headline}</h1>
@@ -22,44 +21,33 @@ import { zyren } from '../../data/products';
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/ayam')}>Meet Ayam</a></div>
       </div>
     </div>
-    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="zyren" moment="zyren/hero" left="calc(50% - var(--stature) * 0.4)" smallLeft="calc(50% - var(--stature) * 0.4)" held describe /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="zyren" left="calc(50% - var(--stature) * 0.4)" smallLeft="calc(50% - var(--stature) * 0.4)" held describe /></div></div>
   </section>
-  </div>
 
   <Walk />
 
-  <div class="holds">
-  <section class="section day" data-ground="light" data-scene="day" data-pin>
+  <section class="section day" data-ground="light" data-scene="day" data-act="zyren/day">
     <h2 class="title" data-reveal>{zyren.dayTitle}</h2>
     <Rows kind="eyes" items={zyren.day} />
-    <Figure who="zyren" moment="zyren/day" right="calc(var(--gutter) * 0.6)" />
+    <Figure who="zyren" right="calc(var(--gutter) * 0.6)" from="right" />
   </section>
-  </div>
 
   <Dial />
 
-  <div class="holds">
-  <section class="section rule" data-scene="silk" data-pin>
+  <section class="section rule" data-scene="silk" data-act="zyren/rule">
     <h2 class="huge" data-seq="yours" data-quiet>{zyren.ruleTitle}</h2><p class="lead" data-rise>{zyren.rule}</p>
-    <Figure who="zyren" moment="zyren/rule" right="calc(var(--gutter) + 3vw)" />
+    <Figure who="zyren" right="calc(var(--gutter) + 3vw)" from="right" />
   </section>
-  </div>
 
   <Gates />
 
-  <div class="holds"><Closing {...zyren.call}><Figure who="zyren" moment="zyren/closing" left="1vw" /></Closing></div>
+  <Closing {...zyren.call} act="zyren/closing"><Figure who="zyren" left="1vw" from="left" /></Closing>
 </Base>
 
 <style>
-  .rule { display: grid; gap: var(--s5); align-content: center; min-height: 110svh; }
+  .rule { display: grid; gap: var(--s5); align-content: center; min-height: 74svh; }
   .rule h2 { max-width: 10ch; }
-  /* The title comes first and waits at the top. The rows and Zyren come up under it, when she has left the walk above. */
-  @media (min-width: 54.01rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) {
-    :global(html.js:not([data-motion='reduce'])) .day { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 186svh; padding-bottom: calc(var(--space-section) + 16svh); }
-    :global(html.js:not([data-motion='reduce'])) .day h2 { position: sticky; top: calc(var(--header-h) + 7svh); align-self: start; }
-    :global(html.js:not([data-motion='reduce'])) .day :global(.figure) { top: auto; bottom: 29svh; }
-  }
   /* The rows end where she stands. */
   .day { padding-right: calc(var(--gutter) * 0.6 + var(--stature) * 0.6 + 2vw); }
-  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .day { display: grid; padding-right: var(--gutter); margin-top: 16svh; padding-bottom: calc(var(--space-section) + 10svh); } .day :global(.figure) { margin-top: var(--s5); } .rule { min-height: 0; } }
+  @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) { .day { display: grid; padding-right: var(--gutter); } .day :global(.figure) { margin-top: var(--s5); } .day :global(.moving) { order: 10; margin-top: 0; } .rule { min-height: 0; } }
 </style>

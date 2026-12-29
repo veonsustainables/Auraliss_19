@@ -20,9 +20,8 @@ const { ayam, zyren } = products;
 
   <Arrivals />
 
-  <div class="holds">
-  <section class="meet" data-scene="studioLeft" data-pin>
-    <Figure who="ayam" moment="products/ayam" column describe />
+  <section class="meet" data-scene="studioLeft" data-act="products/ayam">
+    <Figure who="ayam" column from="left" describe />
     <div class="words">
       <h2 class="name" data-reveal="0.5">{ayam.name}</h2>
       <p class="role" data-rise="0.7">{ayam.role}</p>
@@ -30,60 +29,58 @@ const { ayam, zyren } = products;
       <div data-rise="0.95"><a class="button button--line" href={link(ayam.href)}>{ayam.label}</a></div>
     </div>
   </section>
-  </div>
 
-  <div class="holds">
-  <section class="meet meet--right" data-scene="studio" data-pin>
+  <section class="meet meet--right" data-scene="studio" data-act="products/zyren">
     <div class="words">
       <h2 class="name" data-reveal="0.5">{zyren.name}</h2>
       <p class="role" data-rise="0.7">{zyren.role}</p>
       <p class="lead" data-rise="0.8">{zyren.text}</p>
       <div data-rise="0.95"><a class="button button--line" href={link(zyren.href)}>{zyren.label}</a></div>
     </div>
-    <Figure who="zyren" moment="products/zyren" column describe />
+    <Figure who="zyren" column from="right" describe />
   </section>
-  </div>
 
   <section class="section gap" data-scene="still"><h2 class="title twice" data-seq="converge" data-text={products.pairTitle}>{products.pairTitle}</h2></section>
 
-  <section class="shot shot--short pair" data-scene="studio">
-    <div class="shot__view"><div class="shot__hold" data-hold data-pin data-stay>
-      <Figure who="zyren" moment="products/pair" left="1%" smallRight="1rem" held />
-      <Figure who="ayam" moment="products/pair" right="0" smallLeft="1rem" held />
+  <section class="shot shot--close shot--along pair" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold data-stay>
+      <Figure who="ayam" left="1%" smallLeft="1rem" held />
+      <Figure who="zyren" right="0" smallRight="1rem" from="right" held />
     </div></div>
     <ol class="shot__text" data-steps>
-      {products.pair.map((row) => (
-        <li class="step"><h3>{row.task}</h3><p class="lead">{row.ayam}</p><p class="lead">{row.zyren}</p></li>
+      {products.pair.map((row, i) => (
+        <li class="step" data-act={`products/${['noise', 'order', 'repairs'][i]}`}><h3>{row.task}</h3><p class="lead">{row.ayam}</p><p class="lead">{row.zyren}</p></li>
       ))}
     </ol>
   </section>
 
-  <div class="holds apart" style="--apart: 40svh"><Talk /></div>
+  <Talk />
   <Orbits />
 
   <Closing {...products.call} href='/contact' />
 </Base>
 
 <style>
-  .open { min-height: 108svh; padding: calc(var(--header-h) + var(--s7)) var(--gutter) var(--s8); display: grid; align-content: center; gap: var(--s5); }
+  .open { min-height: 92svh; padding: calc(var(--header-h) + var(--s7)) var(--gutter) var(--s6); display: grid; align-content: center; gap: var(--s5); }
   .open h1 { max-width: 9ch; }
-  .meet { position: relative; min-height: 112svh; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s5); align-items: center; padding: var(--s7) var(--gutter); }
+  .meet { position: relative; min-height: 74svh; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s5); align-items: center; padding: var(--s5) var(--gutter); }
   .meet--right { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .meet :global(.figure) { justify-self: center; }
   .words { display: grid; gap: var(--s3); justify-items: start; }
   .name { font-size: min(calc(var(--size-hero) * 1.15), 19svh); line-height: 0.92; letter-spacing: -0.045em; margin-left: -0.04em; }
   .role { font-size: var(--size-heading); font-weight: var(--weight-display); color: var(--turquoise); }
   .words .lead { max-width: 26rem; margin: var(--s2) 0 var(--s3); }
-  .gap { padding-bottom: calc(var(--s6) + 24svh); overflow-x: clip; }
-  /* One sentence from two points of view. The two pictures of it come together. */
-  .twice { position: relative; --off: 0; color: rgb(255 255 255 / calc(1 - var(--off) * 9)); width: max-content; max-width: min(16ch, 100%); }
-  .twice::before, .twice::after { content: attr(data-text) / ''; position: absolute; inset: 0; opacity: calc(var(--off) * 6); color: rgb(255 255 255 / 0.75); transform: translateX(calc(var(--off) * 44vw)) skewX(calc(var(--off) * -14deg)); }
-  .twice::before { color: var(--turquoise); transform: translateX(calc(var(--off) * -3vw)) skewX(calc(var(--off) * 14deg)); }
+  .gap { padding-bottom: var(--s6); overflow-x: clip; }
+  /* One sentence from two points of view. The two pictures of it stand side by side, then they are one. They never lie on each other. */
+  .twice { position: relative; --off: 0; color: rgb(255 255 255 / calc(1 - var(--off) * 2.4)); width: max-content; max-width: min(16ch, 100%); }
+  .twice::before, .twice::after { content: attr(data-text) / ''; position: absolute; inset: 0; opacity: calc((var(--off) - 0.45) * 3); }
+  .twice::before { color: var(--turquoise); }
+  .twice::after { color: var(--white); transform: translateX(calc(104% + (var(--off) - 0.45) * 12vw)); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .open { min-height: 92svh; }
-    .gap { padding-bottom: calc(var(--s6) + 42svh); }
     .meet, .meet--right { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
     .name { font-size: min(22vw, 12svh); }
+    /* No room for two of them. */
+    .twice::before, .twice::after { content: none; }
   }
-  :global(html[data-motion='reduce']) .gap, :global(html:not(.js)) .gap { padding-bottom: var(--s6); }
 </style>

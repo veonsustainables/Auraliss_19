@@ -1,8 +1,13 @@
 /* Shared by the scroll sequences of v2.1. Colours, type, space and timing are the site's own tokens. */
 
-/* The picture holds still for one screen, never longer. Its movement begins while it comes in, see scrub() in src/motion/sequences/kit.ts. With a character in it, it begins with the hold (`data-pin`). */
-.seq { position: relative; height: 200svh; padding: 0 var(--gutter); }
+/* A picture as high as the window. It moves while it scrolls in, and nothing waits for it: see scrub() in src/motion/sequences/kit.ts.
+   Only where the words change at every step does it hold still (`.seq--turns`), for `--room` of scrolling: about one step of a mouse wheel for each change. */
+.seq { position: relative; height: 100svh; padding: 0 var(--gutter); }
+.seq--turns { height: calc(100svh + var(--room)); }
+/* A picture that only passes. It is a little lower than the window, so that the next words follow closely. */
+.seq--pass { height: auto; --header-h: 0rem; }
 .seq__hold { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; gap: var(--s5); padding: calc(var(--header-h) + var(--s3)) 0 var(--s5); }
+.seq--pass .seq__hold { position: relative; height: auto; min-height: 80svh; padding-bottom: var(--s3); }
 /* Without a sticky picture. */
 .band { position: relative; padding: var(--space-section) var(--gutter); display: grid; gap: var(--s6); }
 .seq h2, .band h2 { font-size: var(--size-title); max-width: 16ch; }
@@ -19,7 +24,6 @@ svg.plot { width: 100%; height: auto; overflow: visible; }
 .frame[data-sweep]::after { content: ''; position: absolute; inset: 0 auto 0 var(--sweep, 0%); width: 38%; translate: -100%; background: linear-gradient(90deg, transparent, rgb(44 221 203 / 0.28) 70%, rgb(255 255 255 / 0.95)); border-right: 2px solid var(--turquoise); opacity: var(--lit, 0); pointer-events: none; }
 
 @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-  .seq { height: 185svh; }
   .seq__hold { gap: var(--s4); }
   .band { gap: var(--s5); }
 }

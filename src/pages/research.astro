@@ -39,10 +39,10 @@ const loops = [
 </Base>
 
 <style>
-  .open { min-height: 100svh; padding: calc(var(--header-h) + var(--s6)) var(--gutter) var(--s7); display: grid; align-content: end; gap: var(--s5); }
+  .open { min-height: 80svh; padding: calc(var(--header-h) + var(--s6)) var(--gutter) var(--s7); display: grid; align-content: end; gap: var(--s5); }
   .open h1 { max-width: 10ch; }
   .open .lead { justify-self: end; }
-  .question { position: relative; min-height: 78svh; padding: var(--s6) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
+  .question { position: relative; min-height: 46svh; padding: var(--s5) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s5); align-items: end; align-content: center; }
   .question:nth-of-type(odd) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
   .question:nth-of-type(odd) .asked { order: 2; }
   .asked { position: relative; justify-self: start; padding: 2.2rem 0; margin: -2.2rem 0; }
@@ -52,7 +52,7 @@ const loops = [
   .papers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); align-items: end; }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .open .lead { justify-self: start; }
-    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); min-height: 62svh; }
+    .question, .question:nth-of-type(odd), .papers { grid-template-columns: minmax(0, 1fr); min-height: 48svh; }
     .question:nth-of-type(odd) .asked { order: 0; }
     .asked { padding: 1.6rem 0; margin: -1rem 0; }
     .asked svg { inset: 0 -0.9rem; width: calc(100% + 1.8rem); height: 100%; }

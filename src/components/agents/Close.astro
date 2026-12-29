@@ -10,7 +10,7 @@ const odd = points[wrong]!;
 ---
 
 <div class="close" data-seq="near">
-  <Figure who="ayam" moment="agents/close" left="0" smallLeft="0" class="goer" held />
+  <Figure who="ayam" left="0" smallLeft="0" from="left" held />
   <svg class="lights" viewBox="0 0 100 100" aria-hidden="true">
     {points.map((p, i) => i !== wrong && <circle class="light" data-light={p.far.toFixed(2)} cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.r.toFixed(2)}></circle>)}
     <g data-odd><circle class="light light--odd" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="2.1"></circle><circle class="ring" cx={odd.x.toFixed(2)} cy={odd.y.toFixed(2)} r="7"></circle></g>

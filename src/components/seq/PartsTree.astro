@@ -6,7 +6,7 @@ import { ayam } from '../../data/sequences';
 const { title, root, branches } = ayam.tree;
 ---
 
-<section class="band tree-band" data-scene="still" data-air='{"auraX":-0.5,"floor":0.5,"horizon":-0.34}' data-seq="tree" data-pin>
+<section class="band tree-band" data-scene="still" data-air='{"auraX":-0.5,"floor":0.5,"horizon":-0.34}' data-seq="tree" data-act="ayam/tree">
   <h2 data-reveal>{title}</h2>
   <div class="tree" id="parts-tree">
     <p class="chip chip--root" data-node>{root}</p>
@@ -20,11 +20,11 @@ const { title, root, branches } = ayam.tree;
       ))}
     </ul>
   </div>
-  <Figure who="ayam" moment="ayam/tree" left="calc(var(--gutter) + 5vw)" class="looker" />
+  <Figure who="ayam" left="calc(var(--gutter) + 5vw)" from="left" />
 </section>
 
 <style>
-  .tree-band { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; min-height: 112svh; }
+  .tree-band { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; min-height: 84svh; }
   h2 { align-self: start; }
   .tree > ul { display: grid; gap: var(--s3); margin-left: 1.4rem; }
   ul ul { margin-left: 1.4rem; }

@@ -1,5 +1,5 @@
 ---
-/** Ayam: a turntable in one light. He stands on it, and it turns once under him while the picture holds still. */
+/** Ayam: a turntable in one light. He stands on it, and it turns under him while the words scroll past. */
 import '../../styles/sequences.css';
 import Figure from '../Figure.astro';
 const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 === 0 }));
@@ -11,7 +11,7 @@ const ticks = Array.from({ length: 72 }, (_, i) => ({ a: i * 5, long: i % 18 ===
     <g data-wheel>{ticks.map((t) => <path class:list={['tick', { 'tick--long': t.long }]} d={t.long ? 'M0 -92V-74' : 'M0 -92V-86'} transform={`rotate(${t.a})`}></path>)}<circle class="dot" cy="-82" r="3"></circle></g>
   </svg>
   <!-- Here and on the first screen of this page he is a little larger than on the other pages. -->
-  <Figure who="ayam" moment="ayam/table" class="star" grow={1.2} held />
+  <Figure who="ayam" class="star" grow={1.2} held after />
 </div>
 
 <style>

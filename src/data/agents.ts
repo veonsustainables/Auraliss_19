@@ -23,6 +23,8 @@ export const agents = {
       { title: 'Zyren makes it a decision', text: 'One recommendation, with a time and a reason.' },
       { title: 'And you have the last word', text: 'Nothing happens before that.' },
     ],
+    /** How far the section has come when the next of the five texts takes its turn. */
+    turns: [0.12, 0.28, 0.52, 0.8],
     /** Each point of light becomes one of these. The last one is ticked by a person. */
     tasks: [
       { name: 'Find the cause', text: 'The bearing on the drive side' },

@@ -1,29 +1,32 @@
 /**
  * Ayam, the Super Engineer: a drop of golden gel with two large dark eyes. No body, no mouth. Everything he feels is in his eyes and in how he moves.
- * He hovers a little above the floor, hops from place to place, rolls like a ball, and every push runs through him as jelly.
+ * He hovers a little above the floor, bounces from place to place, and every push runs through him as jelly.
  */
-import { Euler, Group, Quaternion, Vector3, type Texture } from 'three';
+import { Euler, Group, Vector3, type Texture } from 'three';
 import type { AyamFace } from '../../data/expressions';
 import type { Moment } from '../../data/moments';
 import type { View } from '../actor';
 import { clamp, follow, mix, Spring, wander } from '../shared/motion';
 import { rests } from '../shared/rest';
-import { channels, Clip } from './clip';
+import { channels } from './channels';
 import { ayamFaces, EYE_KEYS, gelRow } from './faces';
 import { BASE, Gel, reach, TOP } from './gel';
 import { hardHat } from './hat';
-import { Living, Part, ramp, type Room } from './living';
+import { Follow, Living, ramp, type Wish } from './living';
 import { makeLook } from './look';
 import { glasses, labCoat, type Piece } from './wear';
 
-/** Half his width in metres, how high he hovers, and gravity for his hops. */
-const U = 0.5, HOVER = 0.1, FALL = 9.5;
-/** Everything the scroll can set. After these come the numbers of his face. */
-const C = channels('x', 'z', 'high', 'yaw', 'nod', 'tilt', 'flip', 'long', 'swayX', 'swayZ', 'ripple', 'phase', 'press', 'gazeX', 'gazeY', 'hatX', 'hatZ', 'sun', 'glint');
+/** Half his width in metres, how high he hovers, how far one bounce takes him, and how high. */
+const U = 0.5, HOVER = 0.1, BOUND = 0.62, LEAP = 0.15;
+/** Everything he shows. After these come the numbers of his face. */
+const C = channels('z', 'high', 'yaw', 'nod', 'tilt', 'long', 'swayX', 'swayZ', 'ripple', 'phase', 'press', 'gazeX', 'gazeY', 'hatX', 'hatZ', 'sun', 'glint');
+/** What is wanted of him, in the order of `wants`: these go to their goal together, his eyes first and his body after them. */
+const W = channels('yaw', 'tilt', 'up', 'gazeX', 'gazeY');
 /** How far his eyes slide over the skin: to the side, up and down. Under the hat there is less room above, and in his glasses all around. */
 const ROAM = { x: 0.27, up: 0.17, down: 0.24, hat: 0.075, glass: 0.1 }, ARC = EYE_KEYS.indexOf('arc');
 const FACE = Object.keys(C).length, WIDE = FACE + gelRow(ayamFaces.calm).length;
-const v1 = new Vector3(), v2 = new Vector3(), turned = new Euler(), way = new Quaternion();
+const FACES = Object.fromEntries(Object.entries(ayamFaces).map(([name, f]) => [name, gelRow(f)])) as Record<AyamFace, number[]>;
+const RAD = Math.PI / 180, v1 = new Vector3(), v2 = new Vector3(), turned = new Euler();
 
 export class AyamActor extends Living {
   protected readonly now = new Float32Array(WIDE);
@@ -32,6 +35,12 @@ export class AyamActor extends Living {
   private pieces: { clear: Piece; dark: Piece; coat: Piece };
   /** Moves up and down, stretches and rolls. Its middle is the middle of the drop. */
   private drop = new Group();
+  private wants = { body: new Follow(new Float32Array(Object.keys(W).length), new Float32Array([9, 9, 10, 14, 14])), face: new Follow(new Float32Array(WIDE - FACE), 15) };
+  private goal = { body: new Float32Array(Object.keys(W).length), face: new Float32Array(WIDE - FACE) };
+  /** Jelly: how long he is, and how far his top and his hat are behind. */
+  private jelly = { long: new Spring(1, 17, 0.42), x: new Spring(0, 13, 0.3), z: new Spring(0, 13, 0.3), hatX: new Spring(0, 12, 0.4), hatZ: new Spring(0, 12, 0.4) };
+  /** His bounces on the way: how many so far, how much he is on the way (0 to 1), and how much still runs through him. */
+  private trip = { far: 0, on: 0, ripple: 0, time: 0, vx: 0, vz: 0 };
   /** Jelly that answers to the scroll and settles by itself. */
   private wobble = { long: new Spring(0, 12, 0.16), side: new Spring(0, 10, 0.16) };
 
@@ -53,94 +62,41 @@ export class AyamActor extends Living {
     this.body3.add(this.drop);
   }
 
-  protected record(moment: Moment, room: Room) {
-    const part = new Part(moment, room), { now } = part, turnTo = () => clamp(now.yaw * 0.8, -70, 70) * (Math.PI / 180), rad = Math.PI / 180;
-    const spring = (value: number, stiff: number, damp: number) => new Spring(value, stiff, damp);
-    const squash = spring(1, 17, 0.3), hover = spring(HOVER, 6, 0.8), swayX = spring(0, 13, 0.22), swayZ = spring(0, 13, 0.22), turn = spring(turnTo(), 7, 0.72), nod = spring(0, 7, 0.6), tilt = spring(0, 6.4, 0.55), roll = spring(0, 6.4, 0.7), spin = spring(0, 5.2, 0.9), hatX = spring(0, 12, 0.4), hatZ = spring(0, 12, 0.4), sun = spring(0, 5.4, 0.66);
-    const at = { ...part.way.at }, speed = { x: 0, z: 0 }, gaze = { x: clamp(now.look[0], -1, 1), y: clamp(now.look[1], -1, 1) }, face = gelRow(ayamFaces[now.face as AyamFace]), waiting: { power: number; spin?: boolean; flip?: boolean }[] = [];
-    const last = { x: 0, z: 0 };
-    let state: 'none' | 'dip' | 'air' | 'land' = 'none', since = 0, go: (typeof waiting)[number] = { power: 0 }, high = HOVER, rise = 0, ripple = 0, turns = 0, flips = 0, flown = 0, flight = 1, low = -9, worn = -9;
+  protected act(wish: Wish, _p: number, dt: number, there: boolean) {
+    const n = this.now, { at, wants, goal, jelly, trip } = this, { vx, vz } = at, look = [clamp(wish.look[0], -1, 1), clamp(wish.look[1], -1, 1)] as const;
+    /* On his way he bounces, one leap after the other. How high says how fast he is, so he always comes down softly. */
+    const speed = Math.hypot(vx, vz), going = there ? 0 : ramp(0.12, 1, speed), before = trip.far;
+    trip.on += (going - trip.on) * follow(going > trip.on ? 16 : 9, dt);
+    trip.far += (speed * dt) / BOUND;
+    if (trip.on < 0.02 && speed < 0.05) trip.far = 0;
+    const leap = Math.abs(Math.sin(Math.PI * trip.far)) * trip.on, rise = Math.cos(Math.PI * (trip.far % 1)) * trip.on * Math.min(1, speed);
+    if (Math.floor(trip.far) > Math.floor(before)) { trip.ripple = Math.min(1, trip.ripple + 0.4 * trip.on); jelly.long.speed -= 2.2 * trip.on; }
+    if (there) Object.assign(trip, { far: 0, on: 0, ripple: 0, vx: 0, vz: 0 });
+    trip.ripple *= Math.exp(-dt * 4.5);
+    trip.time += dt;
 
-    return Clip.record(moment.ends, WIDE, (t, dt, out) => {
-      for (const b of part.begin(t)) {
-        if (b.act === 'nod') waiting.push({ power: 0.95 });
-        if (b.act === 'hop') waiting.push({ power: 1.85 });
-        if (b.act === 'spin') waiting.push({ power: 2.1, spin: true });
-        if (b.act === 'flip') waiting.push({ power: 2.75, flip: true });
-        if (b.act === 'squash') low = t;
-        if (b.act === 'wobble') { ripple = 1; squash.speed -= 2.6; }
-        if (b.outfit === 'sunglasses') worn = t;
-      }
+    /* Eyes first, then the whole of him turns after them. */
+    const base = clamp(wish.yaw * 0.8, -70, 70) * RAD, gx = clamp(look[0] - base * 0.4, -1, 1), g = goal.body;
+    g[W.yaw] = mix(base + gx * 0.36, Math.atan2(vx, 0.9 + Math.max(0, vz)), trip.on * 0.7);
+    g[W.tilt] = wish.tilt * RAD; g[W.up] = wish.up; g[W.gazeX] = gx; g[W.gazeY] = look[1];
+    wants.body.to(g, dt, there);
+    const a = FACES[wish.a.face as AyamFace], b = FACES[wish.b.face as AyamFace];
+    a.forEach((v, i) => { goal.face[i] = mix(v, b[i]!, wish.k); });
+    wants.face.to(goal.face, dt, there);
+    const v = wants.body.at, yaw = v[W.yaw]!, up = v[W.up]!, c = Math.cos(yaw), s = Math.sin(yaw);
 
-      /* One hop after the other until he is there. Short ways he simply floats. */
-      const goal = part.way.goal, dx = goal.x - at.x, dz = goal.z - at.z, far = Math.hypot(dx, dz), down = t - low, crouch = ramp(0, 0.16, down) * (down < 0.5 ? 1 : 0);
-      // Down on the floor he presses himself together, and springs up again.
-      if (down >= 0.5 && down < 0.5 + dt) { squash.speed += 5.2; ripple = Math.max(ripple, 0.7); if (state === 'none') rise = 0; }
-      if (state === 'none' && t > 0.06 && down > 0.5) {
-        if (far > 0.13) { state = 'dip'; since = t; go = { power: clamp(1.25 + far * 0.9, 1.35, 2) }; }
-        else if (waiting.length) { state = 'dip'; since = t; go = waiting.shift()!; }
-      }
-      if (state === 'dip' && t - since > 0.13) {
-        state = 'air';
-        rise = go.power;
-        flown = 0;
-        if (go.spin) turns += 1;
-        // The hop is as long as it takes to come down again, and never goes past the goal.
-        flight = (go.power + Math.sqrt(go.power ** 2 + 2 * FALL * high)) / FALL;
-        const way = far > 0.02 ? Math.min(far, 0.5) / far / flight : 0;
-        speed.x = dx * way; speed.z = dz * way;
-        squash.speed += 3.8;
-      } else if (state === 'air') {
-        rise -= FALL * dt;
-        high += rise * dt;
-        flown += dt;
-        if (high <= 0.012 && rise < 0) {
-          const hit = Math.min(2.9, -rise);
-          high = 0.012;
-          squash.speed -= hit * 3.5;
-          ripple = Math.min(1, ripple + hit * 0.34);
-          rise = 0;
-          speed.x *= 0.12; speed.z *= 0.12;
-          if (go.flip) flips += 1;
-          state = 'land';
-          since = t;
-        }
-      } else if (state === 'land' && t - since > (far > 0.13 || waiting.length ? 0.09 : 0.2)) { state = 'none'; hover.set(high); }
-      if (state === 'none') { speed.x += (clamp(dx * 2.4, -0.5, 0.5) - speed.x) * follow(6, dt); speed.z += (clamp(dz * 2.4, -0.5, 0.5) - speed.z) * follow(6, dt); high = Math.max(0.004, hover.to(crouch > 0 ? 0.004 : HOVER, dt)); }
-      const ox = speed.x, oz = speed.z;
-      at.x += speed.x * dt; at.z += speed.z * dt;
+    /* Stretched or pressed down, always the same volume. The top is a little late, whichever way he goes. */
+    const wanted = 1 + (up > 0 ? up * 0.13 : up * 0.24) + Math.max(-0.05, rise * 0.09);
+    if (there) { jelly.long.set(wanted); for (const q of [jelly.x, jelly.z, jelly.hatX, jelly.hatZ]) q.set(0); }
+    const step = Math.max(dt, 0.004), long = clamp(jelly.long.to(wanted, dt), 0.6, 1.4), sx = jelly.x.to(clamp(-(vx - trip.vx) / step * 0.012 - vx * 0.05, -0.2, 0.2) - wants.body.speed[W.tilt]! * 0.03, dt), sz = jelly.z.to(clamp(-(vz - trip.vz) / step * 0.012, -0.12, 0.12), dt), swayX = sx * c - sz * s, swayZ = sx * s + sz * c;
+    trip.vx = vx; trip.vz = vz;
+    const high = Math.max(0.004, HOVER * (1 - ramp(0, 0.8, -up) * 0.96) + up * (up > 0 ? 0.06 : 0) + leap * LEAP);
 
-      /* Stretched on the way up, squashed on the way down, and always the same volume. */
-      const dip = state === 'dip' ? ramp(0, 0.13, t - since) : 0, flipping = state === 'air' && go.flip, long = clamp(squash.to(1 + (state === 'air' && !flipping ? Math.min(0.2, Math.abs(rise) * 0.085) : 0) - dip * 0.24 * Math.min(1.2, go.power * 0.7) - crouch * 0.3, dt), 0.6, 1.4);
-      ripple *= Math.exp(-dt * 2.4);
-
-      /* Eyes first, then the whole of him turns after them. */
-      const base = turnTo(), moving = far > 0.13 ? Math.atan2(dx, 1.1) * 0.8 : 0;
-      gaze.x += (clamp(now.look[0] - base * 0.4, -1, 1) - gaze.x) * follow(9, dt);
-      gaze.y += (clamp(now.look[1], -1, 1) - gaze.y) * follow(9, dt);
-      const yaw = turn.to(base + gaze.x * 0.36 + moving, dt), whirl = spin.to(turns * Math.PI * 2, dt), c = Math.cos(yaw + whirl), s = Math.sin(yaw + whirl);
-
-      /* Jelly: the top is always a little late. */
-      const sx = swayX.to(clamp(-(ox - last.x) / dt * 0.014 - ox * 0.07, -0.2, 0.2) - roll.speed * 0.035, dt), sz = swayZ.to(clamp(-(oz - last.z) / dt * 0.014, -0.12, 0.12), dt), wayX = sx * c - sz * s, wayZ = sx * s + sz * c;
-      last.x = ox; last.z = oz;
-      const goalFace = gelRow(ayamFaces[now.face as AyamFace]), quick = follow(13, dt);
-      face.forEach((v, i) => { face[i] = v + (goalFace[i]! - v) * quick; });
-      const fallen = t - worn, leaned = roll.to(now.tilt * rad, dt);
-
-      // A ball that rolls to the side goes to the side.
-      out[C.x] = at.x - leaned * U * 0.85; out[C.z] = at.z; out[C.high] = high; out[C.yaw] = yaw + whirl;
-      out[C.nod] = nod.to(clamp(-gaze.y * 0.26, -0.24, 0.24) + dip * 0.08 + crouch * 0.06, dt);
-      out[C.tilt] = leaned + tilt.to(-clamp(ox * 0.18, -0.24, 0.24), dt);
-      // The roll through the air is over when he lands. All the way around, so he comes down on his feet.
-      out[C.flip] = (flips + (flipping ? ramp(0.04, 0.94, flown / flight) : 0)) * Math.PI * 2;
-      out[C.long] = long; out[C.swayX] = wayX; out[C.swayZ] = wayZ;
-      out[C.ripple] = ripple; out[C.phase] = t * 15; out[C.press] = clamp(1 - high / 0.05) * 0.8;
-      out[C.gazeX] = clamp(gaze.x * 0.8 - turn.speed * 0.09, -1, 1); out[C.gazeY] = gaze.y;
-      out[C.hatX] = hatX.to(wayX, dt); out[C.hatZ] = hatZ.to(wayZ, dt);
-      out[C.sun] = sun.to(now.sunglasses ? 1 : 0, dt);
-      out[C.glint] = fallen > 0.7 && fallen < 2 ? (fallen - 0.7) * 2.4 - 1 : -9;
-      out.set(face, FACE);
-    });
+    n[C.z] = at.z; n[C.high] = high; n[C.yaw] = yaw; n[C.nod] = clamp(-v[W.gazeY]! * 0.26, -0.24, 0.24) + wish.nod * 0.1; n[C.tilt] = v[W.tilt]! - clamp(vx * 0.07, -0.16, 0.16) * trip.on;
+    n[C.long] = long; n[C.swayX] = swayX; n[C.swayZ] = swayZ; n[C.ripple] = trip.ripple; n[C.phase] = trip.time * 15; n[C.press] = clamp(1 - high / 0.05) * 0.8;
+    n[C.gazeX] = clamp(v[W.gazeX]! * 0.8 - wants.body.speed[W.yaw]! * 0.05, -1, 1); n[C.gazeY] = v[W.gazeY]!;
+    n[C.hatX] = jelly.hatX.to(swayX, dt); n[C.hatZ] = jelly.hatZ.to(swayZ, dt); n[C.sun] = 1; n[C.glint] = -9;
+    n.set(wants.face.at, FACE);
   }
 
   protected show(moment: Moment, view: View) {
@@ -156,7 +112,7 @@ export class AyamActor extends Living {
       high += (0.012 + Math.sin(t * 1.5) * 0.016 + wander(t * 0.6, 2) * 0.008) * free;
     }
     const wide = 1 / Math.sqrt(long);
-    this.watch(view, n[C.x]!, high + BASE * U * long, n[C.yaw]!);
+    this.watch(view, 0, high + BASE * U * long, n[C.yaw]!);
     u.uRipple.value = ripple; u.uRipplePhase.value = n[C.phase]! + (live.still ? 0 : t * 3); u.uPress.value = n[C.press]!;
     /* The eyes slide over the skin, to where the action or the mouse has them. A closed eye stays where it is. */
     const on = live.still ? 0 : live.on, ex = mix(n[C.gazeX]!, live.eyeX, on) * (scientist ? ROAM.glass : ROAM.x), ey = mix(n[C.gazeY]!, live.eyeY, on), up = scientist ? ROAM.glass * 0.6 : hat ? ROAM.hat : ROAM.up, down = scientist ? ROAM.glass * 0.6 : ROAM.down;
@@ -169,11 +125,10 @@ export class AyamActor extends Living {
 
     /* Where he is on the page. */
     body.scale.setScalar(k);
-    body.position.set(this.spot.x + n[C.x]! * k, this.floor, n[C.z]! * k);
+    body.position.set(this.spot.x, this.floor, n[C.z]! * k);
     body.rotation.set(this.lean(view), 0, 0);
     this.drop.position.set(0, high + BASE * U * long, 0);
-    // The roll is seen from the front, whichever way he looks.
-    this.drop.quaternion.setFromEuler(turned.set(0, 0, n[C.flip]!)).multiply(way.setFromEuler(turned.set(n[C.nod]! - (live.still ? 0 : live.headY), n[C.yaw]! + (live.still ? 0 : live.headX), n[C.tilt]!, 'YXZ')));
+    this.drop.quaternion.setFromEuler(turned.set(n[C.nod]! - (live.still ? 0 : live.headY), n[C.yaw]! + (live.still ? 0 : live.headX), n[C.tilt]!, 'YXZ'));
     this.drop.scale.set(wide, long, wide);
 
     /* The hat sits on the skin and follows it a moment later. */
@@ -186,7 +141,7 @@ export class AyamActor extends Living {
     }
 
     /* Glasses rest on the skin in front of the eyes, the coat hugs the lower half. Both follow the jelly. */
-    const { clear, dark, coat } = this.pieces, front = this.gel.point(v1.set(0, 0.02, 1).normalize(), v2), fx = front.x, fz = front.z - 0.991, sun = n[C.sun]!;
+    const { clear, dark, coat } = this.pieces, front = this.gel.point(v1.set(0, 0.02, 1).normalize(), v2), fx = front.x, fz = front.z - 0.991, sun = moment.outfit === 'sunglasses' ? n[C.sun]! : 0;
     clear.group.visible = coat.group.visible = scientist;
     dark.group.visible = sun > 0.02;
     if (scientist) {
@@ -195,11 +150,7 @@ export class AyamActor extends Living {
       coat.group.scale.set(U * swell, U, U * swell);
     }
     if (dark.group.visible) {
-      // The sunglasses fall into the picture, turn over once and settle, and light runs across them.
-      const up = Math.max(0, 1 - sun), size = U * ramp(0, 0.3, sun);
-      dark.group.position.set(fx * U, (up * 1.5 + Math.min(0, 1 - sun) * 0.25) * U, (fz + up * 0.25) * U);
-      dark.group.rotation.set(up * -0.7, 0, up * Math.PI * 2);
-      dark.group.scale.setScalar(size);
+      dark.group.position.set(fx * U, 0, fz * U);
       dark.glint.value = n[C.glint]!;
     }
     clear.group.scale.y = U / Math.sqrt(long);

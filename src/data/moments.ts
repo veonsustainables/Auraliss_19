@@ -1,13 +1,14 @@
 /**
- * Every moment in which Ayam or Zyren is on the stage, page by page. This is the only place to change what they do, feel and wear.
- * Nothing here runs on a clock. Each moment plays while its section holds still, from the first pose to the last, and back (src/lib/moment.ts).
- * Breathing, blinking, the eyes on the mouse and the swing of the coat are laid on top (src/stage/characters).
+ * What Ayam and Zyren do beside each block of text. This is the only place to change what they do, feel and wear.
+ * One block, one calm action. Its first key is how they stand when the block arrives, the middle one is the action, the last one how it ends.
+ * `at` is how far the block has passed: 0 when it arrives, about 0.5 when it is read, 1 when the next one takes over (src/lib/moment.ts).
+ * How fast they may move, how one action turns into the next, and how they walk is in src/stage/characters/living.ts.
  * `npm run cast` checks the list against the built pages, counts the hard hats and writes docs/expressions.md.
  */
 import type { AyamFace, Outfit, ZyrenFace } from './expressions';
 
-/** Something that begins at a second of the moment. What is not mentioned stays as it was. */
-export interface Beat {
+/** What is not mentioned stays as it was in the key before. */
+export interface Key {
   at: number;
   /** Degrees. 0 faces the visitor, positive turns to the visitor's right. */
   yaw?: number;
@@ -16,25 +17,22 @@ export interface Beat {
   /** Zyren's arms. `read` takes out her tablet. */
   pose?: 'cross' | 'rest' | 'show' | 'think' | 'point' | 'read' | 'wave' | 'open';
   face?: AyamFace | ZyrenFace;
-  /** For him: hop, nod, spin, flip (a roll in the air), squash and wobble. For her: nod, spin and flare (the coat flies open). */
-  act?: 'hop' | 'nod' | 'spin' | 'flip' | 'squash' | 'wobble' | 'flare';
-  outfit?: Outfit;
-  /** Goes to a place: metres from the middle of the mark, or a share of its width (0 is its left edge). z is toward the visitor. `over` is how many seconds it takes. */
-  x?: number; z?: number; share?: number; over?: number;
-  /** Degrees to the side. He rolls over the floor with it, like a ball. */
+  /** Degrees to the side. */
   tilt?: number;
+  /** Bows the head, 0 to 1. */
+  nod?: number;
+  /** Ayam: -1 is pressed down on the floor, 1 is stretched up. */
+  up?: number;
+  /** A few steps from their place, in metres: to the right, and toward the visitor. */
+  x?: number; z?: number;
 }
 export interface Moment {
   /** What happens, in one line. */
   does: string;
-  /** Where they stand in the first pose, in metres from the middle of the mark: to the right, and toward the visitor. */
-  stands?: readonly [number, number];
-  /** The same as a share of the width of the mark. */
-  start?: number;
-  yaw?: number; look?: readonly [number, number]; pose?: Beat['pose']; face: AyamFace | ZyrenFace; outfit?: Outfit;
-  beats?: readonly Beat[];
-  /** The second at which the last pose is reached. It falls on the end of the hold. */
-  ends: number;
+  outfit?: Outfit;
+  keys: readonly Key[];
+  /** Zyren's walk through her decision: where she is comes from `walkWay`. */
+  walks?: boolean;
 }
 type Pair = { ayam?: Moment; zyren?: Moment };
 
@@ -49,110 +47,104 @@ export const walkWay = {
   options: { open: 2.6, choose: 4, gone: 5 },
   /** The light runs on to the last point. */
   yours: [7.9, 8.6],
-  ends: 8.8,
+  /** Seconds the walk takes at her own pace, and how much faster than that she goes at most when the page is scrolled quickly. */
+  ends: 8.8, hurry: 5,
 } as const;
+const walk = (second: number) => second / walkWay.ends;
 
 export const moments = {
   home: {
-    about: { zyren: { does: 'Walks up to you, waves and opens her hand', stands: [0.12, -1.15], yaw: -40, look: [-0.4, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.1, x: 0, z: 0, over: 1.9 }, { at: 1.8, yaw: -10, pose: 'wave', face: 'pleased', look: [0, 0] }, { at: 3.3, pose: 'show', yaw: -28, face: 'proud', look: [-0.3, 0] }, { at: 3.9, act: 'nod' }], ends: 4.7 } },
-    automation: {
-      ayam: {
-        does: 'Hops up to the machine, ducks to look under it, follows the pipes and turns to you with the answer', stands: [0.12, 0], yaw: 14, look: [0.2, 0], face: 'calm', outfit: 'hat',
-        beats: [{ at: 0.1, yaw: -50, look: [-0.6, 0.1], face: 'focused', x: -0.12 }, { at: 1.1, act: 'squash', look: [-0.6, -0.6] }, { at: 2.1, face: 'surprised', act: 'hop', look: [-0.6, 0.8], tilt: -12 }, { at: 3, yaw: 26, look: [0.3, 0], face: 'excited', tilt: 0, act: 'spin' }, { at: 4.1, face: 'proud', act: 'nod' }],
-        ends: 4.8,
-      },
-    },
-    twin: {
-      zyren: {
-        does: 'In her lab coat, turns to the motor, checks it on her tablet, thinks, shows you the twin and winks', yaw: -24, look: [-0.2, 0], pose: 'cross', face: 'smirk', outfit: 'scientist',
-        beats: [{ at: 0.1, yaw: 44, look: [0.5, 0.25], pose: 'rest', face: 'focused' }, { at: 0.45, pose: 'read', look: [0.1, -0.5], yaw: 26 }, { at: 1.75, pose: 'think', face: 'thinking', look: [0.6, 0.3], yaw: 46 }, { at: 3.0, pose: 'show', face: 'proud', yaw: 18, look: [0.3, 0] }, { at: 3.85, pose: 'cross', face: 'wink', yaw: -10, look: [0, 0] }],
-        ends: 4.7,
-      },
-    },
+    about: { zyren: { does: 'Uncrosses her arms and opens her hand to the words', keys: [{ at: 0, yaw: -34, look: [-0.4, 0], pose: 'cross', face: 'smirk' }, { at: 0.48, yaw: -22, pose: 'show', face: 'pleased', look: [-0.2, 0] }, { at: 1, yaw: -10, face: 'proud', look: [0, 0] }] } },
+    automation: { ayam: { does: 'Turns from the machine to the words', outfit: 'hat', keys: [{ at: 0, yaw: -56, look: [-0.7, 0.2], face: 'focused' }, { at: 0.3, look: [-0.5, -0.2] }, { at: 0.6, yaw: 24, look: [0.4, 0.1], face: 'happy' }, { at: 1, yaw: 32, face: 'proud' }] } },
+    twin: { zyren: { does: 'In her lab coat, takes out her tablet and compares the motor with its twin', outfit: 'scientist', keys: [{ at: 0, yaw: 44, look: [0.5, 0.25], pose: 'rest', face: 'smirk' }, { at: 0.46, yaw: 24, pose: 'read', look: [0.1, -0.5], face: 'focused' }, { at: 1, yaw: 34, look: [0.5, 0.2], face: 'proud' }] } },
     showcase: {
-      ayam: { does: 'Ducks, rolls through the air, and the sunglasses land on him', yaw: 26, look: [0.3, 0], face: 'calm', outfit: 'none', beats: [{ at: 0.1, act: 'squash' }, { at: 0.9, act: 'flip', face: 'excited' }, { at: 2, outfit: 'sunglasses', act: 'hop' }, { at: 3, face: 'proud', tilt: -16, yaw: 6 }, { at: 3.8, tilt: 0, act: 'hop', yaw: -20 }], ends: 4.7 },
-      zyren: { does: 'Turns once around with her coat flying, the sunglasses land on her, and she throws the coat open', yaw: -26, look: [-0.3, 0], pose: 'rest', face: 'smirk', beats: [{ at: 0.1, act: 'spin', pose: 'open' }, { at: 1.9, outfit: 'sunglasses', pose: 'rest' }, { at: 2.6, pose: 'cross', yaw: -14, face: 'proud' }, { at: 3.6, pose: 'open', act: 'flare', yaw: 12 }], ends: 4.6 },
+      ayam: { does: 'In sunglasses, looks up at her', outfit: 'sunglasses', keys: [{ at: 0, yaw: 10, look: [0.1, 0], face: 'calm' }, { at: 0.55, yaw: -44, look: [-0.6, 0.5], tilt: 8, face: 'happy' }, { at: 1, yaw: -30, tilt: 4 }] },
+      zyren: { does: 'In sunglasses, crosses her arms', outfit: 'sunglasses', keys: [{ at: 0, yaw: 22, look: [0.3, 0], pose: 'rest', face: 'smirk' }, { at: 0.5, yaw: 16, pose: 'cross', face: 'proud' }, { at: 1, yaw: 30 }] },
     },
   },
 
   products: {
-    ayam: { ayam: { does: 'Rolls to one side and the other, ducks and rolls through the air for joy', yaw: 34, look: [0.3, 0.1], face: 'calm', outfit: 'hat', beats: [{ at: 0.1, tilt: -26, yaw: 10, face: 'happy' }, { at: 0.9, tilt: 26 }, { at: 1.6, tilt: 0, act: 'squash', yaw: 14, face: 'focused' }, { at: 2.4, act: 'flip', face: 'excited' }, { at: 3.6, act: 'hop', yaw: 28, face: 'proud' }], ends: 4.6 } },
-    zyren: { zyren: { does: 'Walks up, lets her coat fly open, crosses her arms and points the way to her page', stands: [0.15, -1.05], yaw: 24, look: [0.2, 0], pose: 'rest', face: 'smirk', beats: [{ at: 0.1, x: 0, z: 0, over: 1.8 }, { at: 1.8, yaw: -6, act: 'flare', pose: 'open', face: 'pleased', look: [0, 0] }, { at: 2.6, pose: 'cross', yaw: 12, face: 'smirk' }, { at: 3.55, pose: 'point', yaw: -26, face: 'proud', look: [-0.4, 0] }], ends: 4.6 } },
-    pair: {
-      ayam: {
-        does: 'Hears the new noise, starts and looks for the part; works out the new settings; says how long each repair takes', yaw: -26, look: [-0.2, 0], face: 'calm', outfit: 'hat',
-        beats: [{ at: 0.15, face: 'surprised', act: 'hop' }, { at: 1, face: 'focused', look: [-0.7, 0.1], x: -0.07 }, { at: 1.8, act: 'squash', look: [-0.5, -0.6] }, { at: 2.8, yaw: 6, look: [0.2, 0.4], face: 'puzzled', tilt: 16, x: 0 }, { at: 3.8, tilt: -10, look: [-0.2, -0.3], face: 'serious' }, { at: 4.45, act: 'spin', tilt: 0, face: 'excited', yaw: -20 }, { at: 5.7, face: 'proud', act: 'hop', look: [-0.4, 0.2] }],
-        ends: 6.4,
-      },
-      zyren: {
-        does: 'Thinks about what it would delay; moves the plan on her tablet; recommends which goes first', yaw: -10, look: [-0.2, 0], pose: 'cross', face: 'smirk',
-        beats: [{ at: 0.4, pose: 'rest', yaw: 16, look: [0.6, 0], face: 'surprised' }, { at: 1.2, pose: 'think', face: 'thinking', yaw: -14, look: [-0.1, 0.5] }, { at: 2.6, pose: 'read', face: 'focused', look: [0, -0.5], yaw: 4 }, { at: 4.4, pose: 'point', yaw: -28, look: [-0.6, 0.1], face: 'serious' }, { at: 5.4, pose: 'show', face: 'proud', yaw: -12, look: [-0.2, 0], act: 'nod' }],
-        ends: 6.4,
-      },
+    ayam: { ayam: { does: 'Leans over to you, curious', outfit: 'hat', keys: [{ at: 0, yaw: 36, look: [0.4, 0.1], face: 'calm' }, { at: 0.5, yaw: 14, look: [0.1, 0], tilt: 16, face: 'happy' }, { at: 1, yaw: 24, tilt: 6, face: 'excited' }] } },
+    zyren: { zyren: { does: 'Folds her arms and turns to the words', keys: [{ at: 0, yaw: 14, look: [0.1, 0], pose: 'rest', face: 'smirk' }, { at: 0.5, yaw: -16, pose: 'cross', look: [-0.2, 0], face: 'proud' }, { at: 1, yaw: -26, look: [-0.3, 0] }] } },
+    noise: {
+      ayam: { does: 'Leans down to the new noise and listens', outfit: 'hat', keys: [{ at: 0, yaw: -14, look: [-0.2, 0], face: 'surprised' }, { at: 0.5, yaw: -40, tilt: 18, up: -0.4, look: [-0.6, -0.4], face: 'focused' }, { at: 1, tilt: 12 }] },
+      zyren: { does: 'Thinks about what a stop would delay', keys: [{ at: 0, yaw: -30, look: [-0.5, 0], pose: 'cross', face: 'smirk' }, { at: 0.5, yaw: -18, pose: 'think', look: [-0.1, 0.5], face: 'thinking' }, { at: 1, look: [0.2, 0.4] }] },
+    },
+    order: {
+      ayam: { does: 'Looks up and works out the new settings', outfit: 'hat', keys: [{ at: 0, yaw: -10, look: [-0.2, 0], face: 'focused' }, { at: 0.5, yaw: 12, tilt: -12, look: [0.4, 0.7], face: 'puzzled' }, { at: 1, yaw: 4, look: [0, 0.3], tilt: -4, face: 'happy' }] },
+      zyren: { does: 'Takes out her tablet and moves the plan', keys: [{ at: 0, yaw: -14, look: [0, 0.2], pose: 'rest', face: 'thinking' }, { at: 0.5, yaw: -20, pose: 'read', look: [0, -0.5], face: 'focused' }, { at: 1, look: [-0.3, -0.2] }] },
+    },
+    repairs: {
+      ayam: { does: 'Straightens up and says how long each one takes', outfit: 'hat', keys: [{ at: 0, yaw: -20, look: [-0.3, 0], up: -0.3, face: 'serious' }, { at: 0.55, yaw: -6, up: 0.7, look: [0, 0.1], face: 'excited' }, { at: 1, up: 0.2, face: 'proud' }] },
+      zyren: { does: 'Points to the one that goes first', keys: [{ at: 0, yaw: -18, look: [-0.2, -0.2], pose: 'rest', face: 'focused' }, { at: 0.5, yaw: -28, pose: 'point', look: [-0.6, 0.1], face: 'serious' }, { at: 1, face: 'proud' }] },
     },
     talk: {
-      ayam: { does: 'Says what he has heard, listens, and knows that the part is there', yaw: 42, look: [0.6, 0.1], face: 'calm', outfit: 'hat', beats: [{ at: 0.2, face: 'serious', act: 'hop', x: 0.08 }, { at: 1, act: 'nod', tilt: 10 }, { at: 1.8, face: 'puzzled', tilt: -14, look: [0.6, 0.3] }, { at: 2.8, face: 'excited', act: 'hop', tilt: 0 }, { at: 3.6, act: 'squash', face: 'focused' }, { at: 4.7, face: 'proud', act: 'hop', yaw: 24 }], ends: 5.5 },
-      zyren: { does: 'Listens, weighs it, looks at the plan and answers', yaw: -40, look: [-0.6, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.4, face: 'focused', pose: 'rest', yaw: -30 }, { at: 1.4, pose: 'think', face: 'thinking', look: [-0.5, -0.2] }, { at: 2.5, pose: 'read', face: 'focused', look: [0, -0.5], yaw: -16 }, { at: 3.7, pose: 'show', face: 'proud', yaw: -38, look: [-0.6, 0] }, { at: 4.6, act: 'nod', pose: 'cross', yaw: -18, look: [-0.2, 0] }], ends: 5.5 },
+      ayam: { does: 'Leans across and tells her what he has heard', outfit: 'hat', keys: [{ at: 0, yaw: 30, look: [0.4, 0], face: 'serious' }, { at: 0.5, yaw: 46, look: [0.6, 0.2], tilt: 12, face: 'excited' }, { at: 1, yaw: 40, tilt: 4, face: 'proud' }] },
+      zyren: { does: 'Opens her hand and answers him', keys: [{ at: 0, yaw: -34, look: [-0.5, 0], pose: 'cross', face: 'focused' }, { at: 0.55, yaw: -40, pose: 'show', look: [-0.6, 0], face: 'pleased' }, { at: 1, yaw: -30, face: 'proud' }] },
     },
   },
 
   ayam: {
-    hero: { ayam: { does: 'Greets you: hops closer, rolls to both sides, rolls through the air and lands proudly', yaw: -18, look: [-0.2, 0], face: 'calm', outfit: 'hat', beats: [{ at: 0.05, act: 'hop', face: 'happy', x: -0.22, yaw: -6 }, { at: 1, tilt: -28 }, { at: 1.7, tilt: 28, face: 'excited' }, { at: 2.4, tilt: 0, act: 'squash', x: 0 }, { at: 3.2, act: 'flip', face: 'surprised' }, { at: 4.3, face: 'proud', act: 'hop', yaw: -20 }], ends: 5.1 } },
-    table: {
-      ayam: {
-        does: 'On the turntable: looks closely; goes around it; gets down to the cause; knows', yaw: -34, look: [-0.4, -0.2], face: 'focused', outfit: 'hat',
-        beats: [{ at: 0.1, act: 'squash', look: [-0.5, -0.6] }, { at: 1, x: -0.2, look: [-0.5, 0.1], yaw: -44 }, { at: 1.8, face: 'puzzled', act: 'spin', x: 0.16, yaw: 24, look: [0.4, 0.3] }, { at: 3, tilt: 20 }, { at: 3.7, tilt: -14, face: 'serious', yaw: -10, look: [-0.3, -0.4] }, { at: 4.5, tilt: 0, act: 'squash', x: 0, look: [0, -0.6] }, { at: 5.5, act: 'flip', face: 'excited', look: [0, 0] }, { at: 6.5, face: 'proud', act: 'hop', yaw: -20, look: [-0.2, 0.1] }],
-        ends: 7.3,
-      },
-    },
-    tree: { ayam: { does: 'In his lab coat, hops from part to part with his eyes and jumps when the last one has its place', yaw: -16, look: [0, 0], face: 'calm', outfit: 'scientist', beats: [{ at: 0.1, yaw: 44, look: [0.6, 0.8], face: 'focused', act: 'hop' }, { at: 1.1, look: [0.7, 0.3], tilt: 12, x: 0.12 }, { at: 1.9, look: [0.7, -0.1], tilt: -18, face: 'puzzled' }, { at: 2.95, act: 'squash', look: [0.7, -0.6], tilt: 0, face: 'focused' }, { at: 3.6, act: 'spin', x: 0, face: 'excited', look: [0.3, 0.2] }, { at: 4.7, act: 'hop', face: 'proud', yaw: 22 }], ends: 5.5 } },
-    closing: { ayam: { does: 'Bounces up to the words, rolls over once and winks', stands: [0.1, -0.35], yaw: -36, look: [-0.4, 0.1], face: 'calm', outfit: 'hat', beats: [{ at: 0.1, x: 0, z: 0, act: 'hop', face: 'happy' }, { at: 1.1, tilt: -22, face: 'focused' }, { at: 1.8, tilt: 0, act: 'squash' }, { at: 2.6, act: 'flip', face: 'excited', yaw: -20 }, { at: 3.7, face: 'winking', yaw: -4, tilt: 12, act: 'hop' }], ends: 4.7 } },
+    hero: { ayam: { does: 'Stretches up and turns to you', outfit: 'hat', keys: [{ at: 0, yaw: -30, look: [-0.3, 0], face: 'happy' }, { at: 0.5, yaw: 6, up: 0.8, look: [0.1, 0.1], face: 'excited' }, { at: 1, yaw: -16, up: 0, face: 'calm' }] } },
+    looks: { ayam: { does: 'Looks along the machine, from one side to the other', outfit: 'hat', keys: [{ at: 0, yaw: -44, look: [-0.7, -0.1], face: 'focused' }, { at: 0.7, yaw: 34, look: [0.6, -0.1] }, { at: 1, yaw: 28 }] } },
+    doubts: { ayam: { does: 'Tilts his head: something does not add up', outfit: 'hat', keys: [{ at: 0, yaw: 12, look: [0.3, 0], face: 'focused' }, { at: 0.5, yaw: -12, tilt: 22, look: [-0.3, 0.3], face: 'puzzled' }, { at: 1, tilt: 14, look: [-0.4, 0] }] } },
+    cause: { ayam: { does: 'Ducks down to the cause', outfit: 'hat', keys: [{ at: 0, yaw: -14, look: [-0.2, -0.3], face: 'serious' }, { at: 0.5, up: -1, yaw: -22, look: [-0.3, -0.8], face: 'focused' }, { at: 1, up: -0.8, look: [0.1, -0.7] }] } },
+    knows: { ayam: { does: 'Comes up again, and knows', outfit: 'hat', keys: [{ at: 0, up: -0.5, yaw: -10, look: [0, -0.3], face: 'surprised' }, { at: 0.5, up: 1, yaw: -18, look: [-0.2, 0.2], face: 'excited' }, { at: 1, up: 0.2, face: 'proud' }] } },
+    tree: { ayam: { does: 'In his lab coat, follows the parts from the first to the last', outfit: 'scientist', keys: [{ at: 0, yaw: 40, look: [0.6, 0.8], face: 'calm' }, { at: 0.75, yaw: 46, look: [0.7, -0.7], face: 'focused' }, { at: 1, yaw: 30, look: [0.4, 0], face: 'proud' }] } },
+    closing: { ayam: { does: 'Turns to the words and winks', outfit: 'hat', keys: [{ at: 0, yaw: -8, look: [-0.1, 0], face: 'calm' }, { at: 0.55, yaw: -30, tilt: 10, look: [-0.4, 0.1], face: 'winking' }, { at: 1, tilt: 4, face: 'happy' }] } },
   },
 
   zyren: {
-    hero: { zyren: { does: 'Uncrosses her arms, walks over, turns once around with her coat flying, opens her hand and takes out her tablet', yaw: 18, look: [0.2, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.05, pose: 'rest', x: 0.36, over: 1.3 }, { at: 1.4, act: 'spin', pose: 'open', face: 'pleased', yaw: 8 }, { at: 2.8, pose: 'show', face: 'proud', yaw: 26, look: [0.4, 0] }, { at: 3.65, pose: 'read', face: 'smirk', x: 0.3, yaw: 2, look: [0.1, 0] }], ends: 4.7 } },
+    hero: { zyren: { does: 'Uncrosses her arms and opens her hand to her name', keys: [{ at: 0, yaw: 18, look: [0.2, 0], pose: 'cross', face: 'smirk' }, { at: 0.5, yaw: 28, pose: 'show', look: [0.4, 0], face: 'proud' }, { at: 1, yaw: 14, face: 'pleased' }] } },
     walk: {
       zyren: {
-        does: 'Walks through a decision from point to point, stops at the options, and leaves the last point to you', start: walkWay.from, yaw: 24, look: [0.4, -0.1], pose: 'rest', face: 'smirk',
-        beats: [
-          { at: walkWay.legs[0].at, share: walkWay.legs[0].to, over: walkWay.legs[0].over }, { at: 2.7, pose: 'think', face: 'thinking', look: [0.5, 0] }, { at: walkWay.options.choose, act: 'nod' }, { at: walkWay.options.gone - 0.1, pose: 'rest', face: 'focused', look: [0.4, -0.1] },
-          { at: walkWay.legs[1].at, share: walkWay.legs[1].to, over: walkWay.legs[1].over }, { at: 7.7, pose: 'show', face: 'proud', yaw: 18, look: [0.2, 0] },
+        does: 'Walks through a decision from point to point, stops at the options, and leaves the last point to you', walks: true,
+        keys: [
+          { at: 0, yaw: 24, look: [0.4, -0.1], pose: 'rest', face: 'smirk' }, { at: walk(2.6) }, { at: walk(3.4), pose: 'think', face: 'thinking', look: [0.5, 0] }, { at: walk(3.9) }, { at: walk(4.3), nod: 1 }, { at: walk(4.8), nod: 0 },
+          { at: walk(5.3), pose: 'rest', face: 'focused', look: [0.4, -0.1] }, { at: walk(7.6) }, { at: walk(8.4), pose: 'show', face: 'proud', yaw: 18, look: [0.2, 0] },
         ],
-        ends: walkWay.ends,
       },
     },
-    day: { zyren: { does: 'Takes out her tablet, goes through the list, points at one row and nods', yaw: -8, look: [-0.1, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.1, pose: 'read', face: 'focused', yaw: -26, look: [0, -0.5] }, { at: 1.4, look: [-0.7, 0.4], face: 'thinking', yaw: -36 }, { at: 2.1, pose: 'point', face: 'serious', look: [-0.7, 0.1] }, { at: 3.1, pose: 'think', look: [-0.4, 0.3], yaw: -18, face: 'thinking' }, { at: 3.9, act: 'nod', pose: 'cross', yaw: -24, face: 'proud', look: [-0.3, 0] }], ends: 4.8 } },
-    rule: { zyren: { does: 'Steps up to you, opens her hands, waits for your answer and is pleased with it: the last word is yours', stands: [0.15, -0.95], yaw: -30, look: [-0.4, 0], pose: 'cross', face: 'serious', beats: [{ at: 0.1, x: 0, z: 0, over: 1.7 }, { at: 1.7, yaw: 0, look: [0, 0], pose: 'open', act: 'flare' }, { at: 2.5, pose: 'think', face: 'thinking', yaw: 16, look: [0, 0.1] }, { at: 3.4, pose: 'show', face: 'pleased', yaw: -18, look: [0, 0] }], ends: 4.4 } },
-    closing: { zyren: { does: 'Turns once around, waves, shows the way to him and winks', yaw: 28, look: [0.3, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.1, act: 'spin', pose: 'rest' }, { at: 1.45, pose: 'wave', face: 'proud', yaw: 30, look: [0, 0], x: 0.05 }, { at: 2.6, pose: 'show', face: 'pleased', yaw: 10 }, { at: 3.4, face: 'wink', tilt: 8, pose: 'cross', yaw: 22 }], ends: 4.4 } },
+    day: { zyren: { does: 'Goes through the list on her tablet', keys: [{ at: 0, yaw: -10, look: [-0.2, 0], pose: 'rest', face: 'smirk' }, { at: 0.42, yaw: -28, pose: 'read', look: [-0.1, -0.5], face: 'focused' }, { at: 1, yaw: -34, look: [-0.6, 0.1], face: 'proud' }] } },
+    rule: { zyren: { does: 'Opens both hands to you: the last word is yours', keys: [{ at: 0, yaw: -26, look: [-0.3, 0], pose: 'cross', face: 'serious' }, { at: 0.5, yaw: -4, pose: 'open', look: [0, 0], face: 'pleased' }, { at: 1, yaw: -12 }] } },
+    closing: { zyren: { does: 'Waves to you', keys: [{ at: 0, yaw: 26, look: [0.3, 0], pose: 'rest', face: 'smirk' }, { at: 0.42, yaw: 14, pose: 'wave', look: [0.1, 0], face: 'pleased' }, { at: 1, yaw: 10, face: 'proud' }] } },
   },
 
   agents: {
     duo: {
-      ayam: { does: 'Hops into the first light, turns around once and rolls through the air', stands: [-0.42, -0.5], yaw: 10, look: [0.3, 0.1], face: 'calm', outfit: 'hat', beats: [{ at: 0.1, x: 0, z: 0, face: 'happy' }, { at: 1.4, act: 'spin', yaw: 24, face: 'surprised', tilt: -10 }, { at: 2.6, act: 'flip', face: 'excited', tilt: 0 }, { at: 3.8, face: 'proud', act: 'hop', yaw: 14, look: [0.4, 0] }], ends: 4.7 },
-      zyren: { does: 'Walks into the second light, waves and opens her hand', stands: [0.1, -1.15], yaw: -12, look: [-0.2, 0], pose: 'cross', face: 'smirk', beats: [{ at: 0.3, x: 0, z: 0, over: 1.8 }, { at: 2.1, pose: 'wave', yaw: 0, face: 'pleased', look: [0, 0] }, { at: 3.4, pose: 'show', yaw: -20, look: [-0.5, 0], face: 'proud' }, { at: 4, act: 'nod' }], ends: 4.7 },
+      ayam: { does: 'Leans forward into the first light', outfit: 'hat', keys: [{ at: 0, yaw: 8, look: [0.2, 0], face: 'calm' }, { at: 0.5, yaw: -18, z: 0.12, tilt: -10, look: [-0.2, 0], face: 'happy' }, { at: 1, tilt: -4 }] },
+      zyren: { does: 'Keeps her distance in the second light and folds her arms', keys: [{ at: 0, yaw: -8, look: [-0.1, 0], pose: 'rest', face: 'smirk' }, { at: 0.5, yaw: -20, pose: 'cross', look: [-0.4, 0], face: 'proud' }, { at: 1, yaw: -12 }] },
     },
-    close: {
-      ayam: {
-        does: 'Hops up to the points of light, ducks to look closer, and finds the one that is wrong', yaw: 24, look: [0.4, 0.1], face: 'happy', outfit: 'hat',
-        beats: [{ at: 0.1, x: 0.5, face: 'focused', look: [0.6, 0.1], yaw: 36 }, { at: 1.7, act: 'squash', look: [0.6, -0.3] }, { at: 2.15, tilt: -18, look: [0.6, 0.4], face: 'puzzled' }, { at: 3.4, tilt: 0, face: 'surprised', act: 'flip', look: [0.6, 0.2] }, { at: 4.6, face: 'proud', act: 'hop', yaw: 14 }],
-        ends: 5.4,
-      },
+    ayam: { ayam: { does: 'Looks over to the points of light', outfit: 'hat', keys: [{ at: 0, yaw: 6, look: [0.1, 0], face: 'happy' }, { at: 0.55, yaw: 34, look: [0.6, 0.2], face: 'focused' }, { at: 1, yaw: 38 }] } },
+    closer: { ayam: { does: 'Goes closer', outfit: 'hat', keys: [{ at: 0, yaw: 36, look: [0.6, 0.2], face: 'focused', x: 0 }, { at: 0.6, x: 0.5, look: [0.6, 0] }, { at: 1, x: 0.5, up: -0.5, look: [0.6, -0.2] }] } },
+    wrong: { ayam: { does: 'Looks up at the one that is wrong', outfit: 'hat', keys: [{ at: 0, yaw: 34, x: 0.5, look: [0.6, -0.1], face: 'puzzled' }, { at: 0.5, up: 0.7, tilt: -10, look: [0.6, 0.6], face: 'surprised' }, { at: 1, up: 0.2, face: 'proud' }] } },
+    zyren: { zyren: { does: 'Folds her arms and looks over the floor', keys: [{ at: 0, yaw: -8, look: [-0.1, 0], pose: 'rest', face: 'smirk' }, { at: 0.5, yaw: -24, pose: 'cross', look: [-0.3, -0.4], face: 'proud' }, { at: 1, yaw: -14, look: [0.1, -0.5] }] } },
+    back: { zyren: { does: 'Steps back', keys: [{ at: 0, yaw: -10, look: [0, -0.3], pose: 'rest', face: 'focused', z: 0 }, { at: 0.7, z: -0.95, look: [0, -0.5] }, { at: 1 }] } },
+    sense: { zyren: { does: 'Points out what comes first', keys: [{ at: 0, yaw: -4, z: -0.95, look: [0, -0.4], pose: 'rest', face: 'thinking' }, { at: 0.5, pose: 'point', yaw: -22, look: [-0.4, 0], face: 'proud' }, { at: 1, yaw: -16 }] } },
+    says: {
+      ayam: { does: 'Listens to the machine', outfit: 'hat', keys: [{ at: 0, yaw: -36, look: [-0.7, -0.1], face: 'calm' }, { at: 0.6, yaw: -46, tilt: -14, face: 'focused' }, { at: 1 }] },
+      zyren: { does: 'Reads on her tablet', keys: [{ at: 0, yaw: 8, look: [0, -0.5], pose: 'read', face: 'focused' }, { at: 1, yaw: 2 }] },
     },
-    far: {
-      zyren: {
-        does: 'Steps back until she sees the whole floor, looks at the plan, and says what she would do first', yaw: -18, look: [-0.3, 0], pose: 'cross', face: 'proud',
-        beats: [{ at: 0.1, z: -0.95, over: 1.8, yaw: -8, pose: 'rest', face: 'focused', look: [0, -0.4] }, { at: 1.9, pose: 'read', look: [0, -0.5] }, { at: 3.1, pose: 'think', face: 'thinking', look: [-0.3, 0.3], yaw: 14 }, { at: 4.1, pose: 'point', face: 'proud', look: [-0.4, 0], yaw: -22 }, { at: 4.8, act: 'nod' }],
-        ends: 5.5,
-      },
+    picks: {
+      ayam: { does: 'Bends down to it and knows the cause', outfit: 'hat', keys: [{ at: 0, yaw: -44, tilt: -8, look: [-0.7, -0.4], face: 'focused' }, { at: 0.5, up: -0.7, look: [-0.7, -0.6] }, { at: 1, up: 0.4, yaw: -10, tilt: 0, look: [0, 0.1], face: 'excited' }] },
+      zyren: { does: 'Looks up at him', keys: [{ at: 0, yaw: 0, look: [0, -0.4], pose: 'read', face: 'focused' }, { at: 0.6, yaw: -28, look: [-0.7, 0], pose: 'rest', face: 'smirk' }, { at: 1 }] },
     },
-    handoff: {
-      ayam: { does: 'Listens to the machine, knows the cause, and sends it across', yaw: -36, look: [-0.7, -0.1], face: 'calm', outfit: 'hat', beats: [{ at: 0.1, face: 'focused', tilt: -16, x: -0.06 }, { at: 0.9, act: 'squash', tilt: 0, look: [-0.7, -0.5] }, { at: 1.8, yaw: 34, look: [0.7, 0.2], act: 'spin', face: 'surprised', x: 0 }, { at: 2.6, act: 'hop', face: 'excited' }, { at: 3.7, tilt: 12, face: 'happy' }, { at: 4.6, tilt: 0, act: 'nod', face: 'proud' }, { at: 5.2, act: 'hop' }], ends: 6 },
-      zyren: { does: 'Looks up from her tablet, takes what he sends in her open hand, and ticks off one task after the other', yaw: 14, look: [0, -0.5], pose: 'read', face: 'focused', beats: [{ at: 0.85, yaw: -30, look: [-0.7, 0.1], pose: 'rest', face: 'smirk' }, { at: 2.6, pose: 'show', face: 'surprised' }, { at: 3.8, pose: 'read', face: 'focused', look: [-0.1, -0.5], yaw: -14 }, { at: 5.1, pose: 'cross', yaw: -20, look: [0, 0], act: 'nod', face: 'proud' }], ends: 6 },
+    passes: {
+      ayam: { does: 'Turns to her and sends it across', outfit: 'hat', keys: [{ at: 0, yaw: 4, look: [0.3, 0.1], face: 'happy' }, { at: 0.5, yaw: 44, tilt: 12, look: [0.7, 0.2], face: 'excited' }, { at: 1, tilt: 6 }] },
+      zyren: { does: 'Takes it in her open hand', keys: [{ at: 0, yaw: -30, look: [-0.7, 0], pose: 'rest', face: 'smirk' }, { at: 0.6, pose: 'show', face: 'surprised' }, { at: 1, face: 'pleased' }] },
+    },
+    decides: {
+      ayam: { does: 'Watches her', outfit: 'hat', keys: [{ at: 0, yaw: 42, tilt: 4, look: [0.7, 0.2], face: 'happy' }, { at: 1, yaw: 36, look: [0.6, 0.3] }] },
+      zyren: { does: 'Ticks off one task after the other', keys: [{ at: 0, yaw: -22, look: [-0.4, -0.2], pose: 'rest', face: 'smirk' }, { at: 0.3, yaw: -14, pose: 'read', look: [-0.1, -0.5], face: 'focused' }, { at: 1 }] },
+    },
+    yours: {
+      ayam: { does: 'Turns to you', outfit: 'hat', keys: [{ at: 0, yaw: 30, look: [0.4, 0.1], face: 'happy' }, { at: 0.6, yaw: 0, up: 0.4, look: [0, 0], face: 'proud' }, { at: 1 }] },
+      zyren: { does: 'Folds her arms and looks at you', keys: [{ at: 0, yaw: -16, look: [-0.1, -0.4], pose: 'rest', face: 'focused' }, { at: 0.6, yaw: -10, pose: 'cross', look: [0, 0], face: 'proud' }, { at: 1 }] },
     },
   },
 } as const satisfies Record<string, Record<string, Pair>>;
 
-/** A moment by its address, such as "home/about". */
+/** What somebody does beside a block, by its address, such as "home/about". */
 export function momentOf(address: string, who: 'ayam' | 'zyren'): Moment | undefined {
   const [page, key] = address.split('/') as [string, string];
   return (moments as Record<string, Record<string, Pair>>)[page]?.[key]?.[who];

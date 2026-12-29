@@ -4,7 +4,7 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { howFar } from '../../lib/moment';
+import { paced, trackOf } from '../../lib/moment';
 import { phone } from '../tokens';
 
 export const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
@@ -16,9 +16,12 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const onPhone = () => matchMedia(phone).matches;
 export const all = <T extends Element = HTMLElement>(el: ParentNode, selector: string) => [...el.querySelectorAll<T>(selector)];
 
-const finals = new Set<() => void>();
+const finals = new Set<() => void>(), again = new Set<() => void>();
 /** Leaves every picture finished. Runs when the page goes away or motion is switched off. */
-export function finish() { finals.forEach((f) => f()); finals.clear(); }
+export function finish() { again.clear(); finals.forEach((f) => f()); finals.clear(); }
+// Whenever the page has been measured, every picture is drawn for the place the page is at. After a reload further down there is no scroll that would do it.
+// It comes after everything else that listens, because some pictures measure themselves first.
+ScrollTrigger.addEventListener('refresh', () => queueMicrotask(() => again.forEach((f) => f())));
 /** Something to undo when the page goes away. */
 export const atEnd = (f: () => void) => { finals.add(f); };
 
@@ -36,14 +39,15 @@ function over(el: Element, from: string, to: string) {
 }
 
 interface Way { from?: string; to?: string; trigger?: Element }
-/**
- * Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops.
- * A picture that holds still (`.seq`) begins to move while it comes in, so that no part of its way is empty. At the top of a page it begins with the page.
- */
-export function scrub(el: Element, draw: (p: number) => void, { from = el.matches('.seq:not(:first-child)') ? 'top 55%' : 'top top', to = 'bottom bottom', trigger = el }: Way = {}) {
-  const state = { p: 0 };
+/** A picture as high as the window moves while it scrolls in, and is finished a moment after it fills the window. Where the words take turns it goes on until the section moves on. */
+const usual = (el: Element): Way => (el.matches('.seq--turns') ? { from: 'top 55%' } : el.matches('.seq:not(:first-child)') ? { from: 'top 72%', to: 'bottom 94%' } : {});
+/** Calls `draw` with 0 to 1 while the element passes. It is tied to the scroll: when the page stops, it stops. At the top of a page it begins with the page. */
+export function scrub(el: Element, draw: (p: number) => void, { from = usual(el).from ?? 'top top', to = usual(el).to ?? 'bottom bottom', trigger = el }: Way = {}) {
+  let last = 0;
+  const at = (p: number) => { if (p !== last) draw((last = p)); };
   draw(0);
-  gsap.to(state, { p: 1, ease: 'none', onUpdate: () => draw(state.p), scrollTrigger: { trigger, start: from, end: () => over(trigger, from, to), scrub: true, invalidateOnRefresh: true } });
+  const way = ScrollTrigger.create({ trigger, start: from, end: () => (trigger.matches('.seq') ? reaches(trigger, to) : over(trigger, from, to)), onUpdate: (t) => at(t.progress) });
+  again.add(() => draw((last = part(scrollY, way.start, way.end))));
   finals.add(() => draw(1));
 }
 /** Runs each frame while the element is on screen. Meanwhile it carries data-alive, so that animations in CSS rest with it. */
@@ -54,11 +58,10 @@ export function alive(el: Element, frame: (seconds: number, dt: number) => void)
   watch.observe(el);
   finals.add(() => { watch.disconnect(); set(false); });
 }
-/** Calls `draw` with how far the moment of a character has come, so that the page and the stage always keep step: 0 until the section holds still, 1 at the end of the hold. */
-export function together(mark: Element, draw: (p: number) => void) {
-  const go = () => draw(howFar(mark)), trigger = mark.closest('[data-pin]')!.parentElement!;
-  ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onUpdate: go, onRefresh: go, onToggle: go });
-  go();
+/** For a section that holds still (`data-track`): calls `draw` with how far it has come. With `pace` it goes at the pace of Zyren's walk, the same number she walks by (src/lib/moment.ts). */
+export function tracked(track: HTMLElement, draw: (p: number) => void, pace = false) {
+  if (pace) { draw(paced(track)); let last = -1; alive(track, () => { const p = paced(track); if (p !== last) draw((last = p)); }); }
+  else { const go = () => draw(trackOf(track)); ScrollTrigger.create({ trigger: track, start: 'top bottom', end: 'bottom top', onUpdate: go, onToggle: go }); again.add(go); go(); }
   finals.add(() => draw(1));
 }
 /** Words that take turns: `.captions` holds them, and the one with data-active is seen. */

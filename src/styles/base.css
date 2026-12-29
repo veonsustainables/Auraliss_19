@@ -95,17 +95,6 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 /* Section rhythm. The empty space at the top and bottom is where one light turns into the next. */
 .section { position: relative; padding: var(--space-section) var(--gutter); }
 .title { font-size: var(--size-title); max-width: 16ch; }
-/* Where Ayam or Zyren acts, the section holds still for one screen of scrolling, and the action plays from its first pose to its last (src/lib/moment.ts).
-   `.holds` is the track: the section and one screen more. `--hold-top` is measured, so that their feet rest on the floor line. */
-.holds::after { content: ''; display: block; height: 100svh; }
-.holds > [data-pin][data-pin] { position: sticky; top: var(--hold-top, 0px); }
-.holds > :where([data-pin]) { min-height: 100svh; }
-/* When the same one of the two comes next as well, there is room between the two places: who leaves at the top is gone before the next pose comes up from below.
-   A page says how much with `--apart`. */
-.apart { margin-top: var(--apart); }
-:is(html[data-motion='reduce'], html:not(.js)) .apart { margin-top: 0; }
-:is(html[data-motion='reduce'], html:not(.js)) .holds::after { display: none; }
-:is(html[data-motion='reduce'], html:not(.js)) .holds > [data-pin][data-pin] { position: relative; top: auto; }
 .lead { font-size: var(--size-lead); line-height: 1.5; color: var(--text-soft); max-width: 34rem; }
 .huge { font-size: min(var(--size-hero), 15svh); line-height: 0.98; letter-spacing: -0.04em; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
@@ -119,24 +108,27 @@ html.stage-on .mark img, html.stage-wait .mark img { display: none; }
 .shot__text { grid-column: 1; grid-row: 1; position: relative; }
 .shot--left .shot__text { grid-column: 2; }
 .shot__text > * { min-height: 100svh; display: grid; align-content: center; gap: var(--s4); padding: var(--s7) 0; }
-/* With a character in the picture it holds still for one screen. `--gap` is the way from one step to the next: 100svh shared by them all. */
-.shot--short { --gap: 50svh; }
-.shot--short [data-steps] { padding: calc(50svh - var(--gap) / 2) 0; }
-.shot--short [data-steps] > * { min-height: var(--gap); padding: 0; gap: var(--s3); }
-.shot--short .step :is(h2, h3) { font-size: min(var(--size-title), 5.8svh); max-width: 15ch; }
-.shot--short .step .lead { font-size: min(var(--size-lead), 2.6svh); max-width: 27rem; }
-/* Without a character, the picture stays and the words walk past it, close enough together that the screen is never without them. */
-.shot--close { --gap: 70svh; }
+/* The picture stays and the words walk past it, close enough together that the screen is never without them. `--gap` is the way from one step to the next. */
+.shot--close { --gap: 48svh; }
 .shot--close [data-steps] { padding: calc(50svh - var(--gap) / 2) 0; }
 .shot--close [data-steps] > * { min-height: var(--gap); padding: 0; }
-.shot--close [data-steps] > :where(:first-child) { min-height: 100svh; margin: calc(var(--gap) / 2 - 50svh) 0; }
-/* The words before the picture. The picture comes up beside them and holds once they have passed. */
-.shot--intro { --gap: 60svh; }
-.shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: var(--s4); padding: var(--s7) 0; }
+/* The first words fill the first screen. The step after them may come close, but it is always pushed down by them, however long they are. */
+.shot--close [data-steps] > :where(:first-child) { min-height: calc(50svh + var(--gap) / 2); margin: calc(var(--gap) / 2 - 50svh) 0 0; padding-top: max(var(--header-h) + var(--s4), 15svh); }
+/* With somebody in the picture who comes along from the section before, the first words follow at once. */
+.shot--along { --gap: 48svh; }
+.shot--along [data-steps] { padding-top: 6svh; }
+.shot--along [data-steps] > :where(:first-child) { min-height: var(--gap); margin: 0; }
+:is(.shot--along, .shot--intro) .step { gap: var(--s3); }
+:is(.shot--along, .shot--intro) .step :is(h2, h3) { font-size: min(var(--size-title), 5.8svh); max-width: 15ch; }
+:is(.shot--along, .shot--intro) .step .lead { font-size: min(var(--size-lead), 2.6svh); max-width: 27rem; }
+/* The words before the steps, beside the same picture. */
+.shot--intro .shot__intro { grid-column: 1; grid-row: 1; min-height: 62svh; display: grid; align-content: start; justify-items: start; gap: var(--s4); padding: 7svh 0 var(--s5); }
 .shot--intro.shot--left .shot__intro { grid-column: 2; }
-.shot--intro .shot__view { grid-row: 1 / 3; margin-top: 40svh; }
+.shot--intro .shot__view { grid-row: 1 / 3; }
 .shot--intro .shot__text { grid-row: 2; }
-.shot--intro [data-steps] { padding: 0 0 calc(50svh - var(--gap) / 2); }
+.shot--intro [data-steps] { padding-top: 0; }
+/* The next section follows as soon as the last step has been read. */
+:is(.shot--along, .shot--intro) [data-steps] { padding-bottom: 6svh; }
 .step { transition: opacity 0.7s ease-out; }
 .step h2 { font-size: var(--size-title); max-width: 13ch; }
 html.js:not([data-motion='reduce']) .step:not([data-active]) { opacity: 0.22; }
@@ -175,17 +167,14 @@ dl { margin: 0; }
   .shot__text > * { min-height: 100svh; align-content: end; padding: 0 0 var(--s6); gap: var(--s3); opacity: var(--rise, 1); }
   /* On phones the picture stands on a floor of its own, above the words. */
   .shot__hold { --stand: 53svh; }
-  .shot--close { --gap: 48svh; }
+  /* So close that the next words are there before the last ones fade under the picture. */
+  .shot--close, .shot--along { --gap: 34svh; }
   .shot--close [data-steps] { padding: 0; }
   .shot--close [data-steps] > * { min-height: var(--gap); padding: 0 0 var(--s5); margin: 0; }
-  .shot--close [data-steps] > :where(:first-child) { min-height: 100svh; }
-  /* With a character: picture and words hold still together for one screen, and the steps take turns in one place. src/motion/scenes.ts fades them. */
-  html.js:not([data-motion='reduce']) .shot--short { height: 200svh; }
-  html.js:not([data-motion='reduce']) .shot--short [data-steps] { position: sticky; top: 0; height: 100svh; display: grid; padding: 0; }
-  html.js:not([data-motion='reduce']) .shot--short [data-steps] > * { grid-area: 1 / 1; min-height: 0; padding: 0 0 var(--s5); }
-  html.js:not([data-motion='reduce']) .shot--short.shot--intro { display: grid; grid-template: auto 200svh / minmax(0, 1fr); gap: 0; height: auto; }
+  .shot--close [data-steps] > :first-child { min-height: 100svh; }
+  .shot--intro, .shot--intro.shot--left { display: grid; grid-template: auto auto / minmax(0, 1fr); gap: 0; }
   .shot--intro .shot__intro, .shot--intro.shot--left .shot__intro { grid-column: 1; min-height: 0; padding: var(--space-section) 0 0; }
-  .shot--intro .shot__view, .shot--left.shot--intro .shot__view { position: relative; grid-area: 2 / 1; margin: 0; }
+  .shot--intro .shot__view, .shot--left.shot--intro .shot__view { position: relative; grid-area: 2 / 1; }
   .shot--intro .shot__text, .shot--left.shot--intro .shot__text { grid-area: 2 / 1; }
   .step { transition: none; }
   html.js:not([data-motion='reduce']) .shot__text > .step { opacity: var(--rise, 1); }

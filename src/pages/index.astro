@@ -29,29 +29,24 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     </div>
   </section>
 
-  <div class="holds">
-  <section class="section about" data-ground="light" data-scene="day" data-pin>
+  <section class="section about" data-ground="light" data-scene="day" data-act="home/about">
     <h2 class="statement" data-reveal data-seq="decode">{about.statement}</h2>
     <p class="lead" data-rise>{about.note}</p>
-    <Figure who="zyren" moment="home/about" right="1.5vw" describe />
+    <Figure who="zyren" right="1.5vw" from="right" describe />
   </section>
-  </div>
 
-  <div class="holds">
-  <section class="section work" data-scene="hall" data-pin>
+  <section class="section work" data-scene="hall" data-act="home/automation">
     <Motif class="machine" label="Sensors on an existing pump, the AURALISS unit that reads them, and a phone that shows the live data" />
-    <Figure who="ayam" moment="home/automation" column describe />
+    <Figure who="ayam" column describe />
     <div class="words">
       <h2 class="title" data-reveal>{work.automation.title}</h2>
       <p class="lead" data-rise>{work.automation.text}</p>
       <div data-rise="0.2"><a class="button button--line" href={link(work.automation.href)}>{work.automation.label}</a></div>
     </div>
   </section>
-  </div>
 
-  <div class="holds">
-  <section class="section work work--twin" data-scene="studio" data-pin>
-    <Figure who="zyren" moment="home/twin" column />
+  <section class="section work work--twin" data-scene="studio" data-act="home/twin">
+    <Figure who="zyren" column />
     <div class="pair" data-cue-once='{"motor":{"scan":1},"twin":{"scan":1}}'>
       <Mark actor="motor" ask={{ yaw: -32, scan: 0 }} describe />
       <Mark actor="twin" ask={{ yaw: -32, scan: 0 }} describe />
@@ -62,7 +57,6 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
       <div data-rise="0.2"><a class="button button--line" href={link(work.twin.href)}>{work.twin.label}</a></div>
     </div>
   </section>
-  </div>
 
   <section class="section needs" data-scene="still">
     <h2 class="title" data-reveal>{work.needsTitle}</h2>
@@ -74,17 +68,15 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   <Ground />
 
   <!-- The full-screen scene: clips from public/videos play here when there are any. -->
-  <div class="holds">
-  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`} data-pin>
+  <section class="showcase" data-scene="dusk" data-video="0.85" aria-label={`${showcase.first} ${showcase.second} ${showcase.third}`} data-act="home/showcase">
     <Iris />
     <p class="big" aria-hidden="true"><span data-reveal>{showcase.first}</span><span data-reveal="0.15">{showcase.second}</span><span data-reveal="0.3">{showcase.third}</span></p>
-    <!-- They have the last screen of this section to themselves, and it holds still there. -->
-    <div class="both" data-room data-stay>
-      <Figure who="ayam" moment="home/showcase" left="17vw" smallLeft="4vw" held />
-      <Figure who="zyren" moment="home/showcase" right="19vw" smallRight="4vw" held />
+    <!-- The decision stands beside the last line, and the work under it: in one place. -->
+    <div class="both" data-stay>
+      <Figure who="zyren" left="2vw" smallLeft="4vw" from="left" held />
+      <Figure who="ayam" right="17vw" smallRight="6vw" from="right" held />
     </div>
   </section>
-  </div>
 
   <section class="section quotes" data-ground="light" data-scene="day">
     <div class="head"><h2 class="title" data-reveal>{testimonials.title}</h2><p data-rise>{testimonials.note}</p></div>
@@ -136,12 +128,11 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   .hero .lead { max-width: 30rem; }
 
   /* Statement */
-  /* Higher than the window, so that only light is seen while it holds still. */
-  .about { display: grid; gap: var(--s6); align-content: center; min-height: 134svh; }
+  .about { display: grid; gap: var(--s6); align-content: center; min-height: 82svh; }
   .statement { font-size: clamp(2rem, 1rem + 3.5vw, 6.25rem); line-height: 1.06; max-width: 21ch; text-wrap: pretty; }
 
   /* Work */
-  .work { min-height: 118svh; display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: var(--s5) var(--s4); }
+  .work { min-height: 74svh; padding-block: var(--s5); display: grid; grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr); align-items: center; gap: var(--s5) var(--s4); }
   .machine { height: min(76svh, 54rem); margin-left: calc(var(--gutter) * -0.7); }
   .work--twin { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.35fr); }
   .work--twin .words { order: -1; }
@@ -158,14 +149,16 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   @media (hover: hover) { .needs a:hover { padding-left: var(--s4); color: var(--turquoise-50); } }
 
   /* Showcase */
-  .showcase { position: relative; min-height: 172svh; padding: calc(var(--header-h) + 5svh) var(--gutter) 0; overflow-x: clip; }
-  .big { max-width: none; font-size: min(10.5vw, 19svh); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
-  .big span:nth-child(2) { justify-self: center; }
-  .big span:nth-child(3) { justify-self: end; }
-  .both { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; }
+  .showcase { position: relative; min-height: 102svh; padding: calc(var(--header-h) + 2.5svh) var(--gutter) 0; overflow-x: clip; }
+  /* Three lines, and under them Ayam in his full size: in a low window the letters give way, not he. */
+  .big { max-width: none; font-size: min(9.4vw, (54svh - var(--header-h)) / 2.94); line-height: 0.98; letter-spacing: -0.045em; font-weight: var(--weight-display); font-variation-settings: 'SHRP' 100; display: grid; }
+  /* Zyren stands under the first line, beside the other two. */
+  .big span:nth-child(n + 2) { justify-self: end; }
+  .both { position: absolute; left: 0; right: 0; bottom: 0; height: 100svh; --floor: 97svh; }
 
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-bottom: var(--s6); }
   .head p { color: var(--text-soft); max-width: 22rem; }
+  .quotes { padding-top: 3svh; }
   .quotes ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5); }
   figure { margin: 0; display: grid; gap: var(--s5); padding-top: var(--s4); border-top: 2px solid var(--black); }
   blockquote { margin: 0; font-size: var(--size-heading); font-weight: var(--weight-display); line-height: 1.22; letter-spacing: -0.02em; }
@@ -186,7 +179,9 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
   @media (min-width: 54.01rem) and (max-height: 46rem), (min-width: 36.01rem) and (min-aspect-ratio: 1001/1000) and (max-height: 46rem) { .hero .huge { font-size: min(var(--size-hero), 13svh); } .hero .words { gap: var(--s3); } }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
     .hero { min-height: 100svh; padding-bottom: var(--s5); }
-    .about { min-height: 0; padding-bottom: calc(var(--space-section) + 10svh); }
+    .about { min-height: 0; }
+    /* She stands between the two, so there are words beside her as long as she is on the screen. */
+    .about .lead { order: 10; }
     .hero .huge { font-size: clamp(2.1rem, min(12.2vw, 7.4svh), 5rem); }
     .hero .words { gap: var(--s3); }
     .work, .work--twin { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 0; }
@@ -194,7 +189,7 @@ const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime()
     .pair > :global(.mark) { height: 24svh; }
     .work--twin .words { order: 0; }
     .needs a { grid-template-columns: 1fr; }
-    .showcase { min-height: 130svh; }
+    .showcase { min-height: 82svh; }
     .big { font-size: min(13.4vw, 10svh); }
     .quotes ul { grid-template-columns: 1fr; gap: var(--s6); }
     .research { grid-template-columns: 1fr; }

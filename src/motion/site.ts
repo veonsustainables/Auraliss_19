@@ -6,7 +6,6 @@ import { hasChosen, setSound } from '../audio/sound';
 import { mood, resetScore } from '../stage/score';
 import type { Stage } from '../stage';
 import { startCursor } from './cursor';
-import { placeHolds } from '../lib/moment';
 import { startForm } from './form';
 import { isReduced } from './preference';
 import { reveal } from './reveal';
@@ -16,8 +15,6 @@ import { ease, time } from './tokens';
 gsap.registerPlugin(ScrollTrigger);
 gsap.ticker.lagSmoothing(0);
 ScrollTrigger.config({ ignoreMobileResize: true });
-// Where the sections hold still is measured before everything that depends on it, also after a change of the window.
-ScrollTrigger.addEventListener('refreshInit', placeHolds);
 
 /** Pages with something of their own to run. Loaded only when the page is opened. May return a clean-up function. */
 const extras: Record<string, () => Promise<{ default: () => void | (() => void) }>> = {
@@ -130,8 +127,6 @@ function choose(el: HTMLElement) {
 
 /* ---------- pages ---------- */
 
-/** A section that holds still has changed its height, for instance because a font has arrived. */
-const changed = new ResizeObserver(placeHolds);
 /** Idle motion on panels runs only while they are on screen. */
 const onScreen = new IntersectionObserver((entries) => entries.forEach((e) => e.target.toggleAttribute('data-live', e.isIntersecting)), { rootMargin: '80px' });
 
@@ -172,7 +167,6 @@ async function build() {
     if (mine !== visit) return;
     lockScroll(false);
   }
-  placeHolds();
   page = gsap.context(() => {
     const leave = extra?.default();
     scenes();
@@ -181,8 +175,6 @@ async function build() {
     return () => { finish?.(); leave?.(); };
   });
   onScreen.disconnect();
-  changed.disconnect();
-  document.querySelectorAll('.holds > [data-pin]').forEach((el) => changed.observe(el));
   document.querySelectorAll('.card, .frame').forEach((el) => onScreen.observe(el));
   if (first) gsap.from('[data-header] .brand, [data-sound-slot], [data-header] .item, [data-header] [data-menu-button]', { y: -14, duration: time.reveal, ease: ease.settle, stagger: 0.04, clearProps: 'all' });
   // In the order of the page, and measured again once everything has arrived.

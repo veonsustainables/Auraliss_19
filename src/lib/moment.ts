@@ -1,41 +1,57 @@
 /**
- * How far a character's moment has come. It is worked out from where things are on the screen and from nothing else,
- * so the stage and the page always agree, and a jump, a reload or scrolling back give the same answer as scrolling slowly.
+ * Which block of text is being read, and how far it has passed. The stage and the page ask here, so they always agree.
  *
- * One rule for every place: the character scrolls in with its section, standing in the first pose. Once it is fully on the screen the section holds still,
- * for one screen of scrolling. The action begins with the hold and reaches its last pose when the hold ends. Then the page moves on.
- *
- * `data-pin` marks what holds still. Its parent is the track it holds in: as high as itself and one screen more.
+ * The text scrolls normally. A block counts from the moment it reaches the reading line until the next one does,
+ * and what somebody does beside it is spread over that whole way. Nothing waits for a character.
  */
+import gsap from 'gsap';
 import { phone } from '../motion/tokens';
+import { walkWay } from '../data/moments';
 
-/** The shared floor line, as a share of the window height. It is `--floor` in src/styles/tokens.css. */
-export const FLOOR = 0.87;
-
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** A walk with a soft start and a soft end, and an even pace between them. 0 to 1. */
-export const glide = (v: number, e = 0.22) => { const t = clamp(v); return (t < e ? (t * t) / (2 * e) : t > 1 - e ? 1 - e - (1 - t) ** 2 / (2 * e) : t - e / 2) / (1 - e); };
-
-/** The height at which each pin holds still, in pixels from the top of the window. Whole screens hold at 0. */
-const rest = new WeakMap<Element, number>();
-export const restOf = (pin: Element) => rest.get(pin) ?? 0;
-/** Finds that height for sections higher than the window: it is where the feet of the characters are on the floor line. */
-export function placeHolds() {
-  for (const pin of document.querySelectorAll<HTMLElement>('.holds > [data-pin]:not([data-pin="screen"])')) {
-    // The room of the hold is one screen (100svh). It stays the same when the bars of a phone browser come and go.
-    const box = pin.getBoundingClientRect(), screen = pin.parentElement!.getBoundingClientRect().height - box.height, feet = Math.max(...[...pin.querySelectorAll('.figure')].map((f) => f.getBoundingClientRect().bottom - box.top)), top = Math.round(screen * FLOOR - feet);
-    if (!Number.isFinite(top) || screen < 1 || rest.get(pin) === top) continue;
-    rest.set(pin, top);
-    pin.style.setProperty('--hold-top', `${top}px`);
-  }
+const glide = (v: number, e = 0.22) => { const t = clamp(v); return (t < e ? (t * t) / (2 * e) : t > 1 - e ? 1 - e - (1 - t) ** 2 / (2 * e) : t - e / 2) / (1 - e); };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Where Zyren is on her way through the decision, as a share of the picture. */
+export function wayAt(p: number) {
+  const t = p * walkWay.ends, [one, two] = walkWay.legs;
+  return t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over));
 }
 
-/** 0 until the hold begins, 1 when it ends. */
-export function howFar(mark: Element): number {
-  const pin = mark.closest('[data-pin]');
-  if (!pin) return 0;
-  const track = pin.parentElement!.getBoundingClientRect(), room = track.height - pin.getBoundingClientRect().height;
-  return clamp((restOf(pin) - track.top) / Math.max(1, room));
+/** Where the eye rests, as a share of the window height. On phones the steps beside a picture rest below it. */
+export const LINE = 0.5, LINE_BELOW = 0.76;
+
+/** How far a section that holds still (`data-track`) has come: 0 when it begins to hold, 1 when it goes on. */
+export function trackOf(track: Element) {
+  const box = track.getBoundingClientRect(), hold = track.querySelector('[data-hold]')!.getBoundingClientRect();
+  return clamp(-box.top / Math.max(1, box.height - hold.height));
+}
+
+interface Pace { value: number; speed: number; frame: number }
+const paces = new WeakMap<Element, Pace>();
+/**
+ * The same for Zyren's walk, at the pace of somebody who walks. It follows the scroll softly and never faster than she can go.
+ * The points on the floor and Zyren both read this number, so the light is always where she is. It moves on once a frame, whoever asks first.
+ */
+export function paced(track: Element) {
+  const goal = trackOf(track), frame = gsap.ticker.frame, box = track.getBoundingClientRect();
+  let q = paces.get(track);
+  if (!q) paces.set(track, (q = { value: goal, speed: 0, frame }));
+  // Out of sight she is simply where the scroll says.
+  if (box.top > innerHeight * 0.98 || box.bottom < 0) { q.value = goal; q.speed = 0; q.frame = frame; return goal; }
+  if (q.frame === frame) return q.value;
+  q.frame = frame;
+  const dt = clamp(gsap.ticker.deltaRatio(60) / 60, 0.001, 0.05), left = goal - q.value, most = (walkWay.hurry + Math.max(0, Math.abs(left) - 0.2) * walkWay.hurry * 1.2) / walkWay.ends;
+  const next = ease(q.value, q.speed, goal, 12, dt, most);
+  q.value = next[0]; q.speed = next[1];
+  return q.value;
+}
+
+/** One step of a movement that starts and ends softly, never goes past its goal and never faster than `most`. Gives the new value and the new speed. */
+export function ease(value: number, speed: number, goal: number, quick: number, dt: number, most = Infinity): [number, number] {
+  const off = value - goal, push = (speed + quick * off) * dt, fade = Math.exp(-quick * dt), v = clamp((speed - quick * push) * fade, -most, most), at = goal + (off + push) * fade;
+  // Slower than it would like to go: then only as far as the pace allows.
+  return Math.abs(at - value) > most * dt ? [value + Math.sign(at - value) * most * dt, Math.sign(at - value) * most] : [at, v];
 }
 
 /** How many pixels are still to be scrolled until a step beside a picture rests: in the middle of the window, or on phones at its lower edge, under the picture. */

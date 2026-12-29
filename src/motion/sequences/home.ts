@@ -63,7 +63,7 @@ export function iris(el: HTMLElement) {
     const f = p * 175;
     clock.textContent = `00:00:${two(f / 25)}:${two(f % 25)}`;
     el.style.visibility = p >= 1 ? 'hidden' : 'visible';
-  }, { from: 'top bottom', to: 'top top', trigger: el.parentElement! });
+  }, { from: 'top 96%', to: 'top 30%', trigger: el.parentElement! });
 }
 
 /** Points circle their question, and as they come closer they link. */

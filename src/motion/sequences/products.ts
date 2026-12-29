@@ -3,9 +3,9 @@ import gsap from 'gsap';
 import { walkWay } from '../../data/moments';
 import { joined, strand } from '../../lib/fan';
 import { plot, type Signal } from '../../lib/live';
-import { glide } from '../../lib/moment';
+import { wayAt } from '../../lib/moment';
 import { direct, seen } from '../../stage/score';
-import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, together, trace } from './kit';
+import { alive, all, along, atEnd, captions, mix, onPhone, part, scrub, settle, show, soft, steps, tracked, trace } from './kit';
 
 /** A sheet of light passes over a thing once, in its own time. */
 function sweep(who: 'motor' | 'goods', seconds = 2.2, delay = 0) {
@@ -183,17 +183,17 @@ export function flow(el: HTMLElement) {
 export function turntable(el: HTMLElement) {
   const wheel = el.querySelector<SVGGElement>('[data-wheel]')!;
   atEnd(() => { wheel.style.transform = ''; });
-  together(el.querySelector('.figure')!, (p) => { wheel.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`; });
+  scrub(el.closest('.shot')!, (p) => { wheel.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`; }, { from: 'top 60%' });
 }
 
 /* ---------- Zyren ---------- */
 
 /** The page and the clip read the same numbers (walkWay in src/data/moments.ts), so the light is always where she is. */
 export function walk(el: HTMLElement) {
-  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [one, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
+  const world = el.querySelector<HTMLElement>('[data-world]')!, points = all(el, '.points li'), way = el.querySelector<SVGPathElement>('[data-way]')!, branches = all<SVGPathElement>(el, '[data-branch]'), options = all(el, '.options li'), at = walkWay.points.map((x) => x / 100), small = onPhone(), [, two] = walkWay.legs, { open, choose, gone } = walkWay.options;
   atEnd(() => { world.style.transform = ''; points.forEach((li) => { li.dataset.lit = ''; }); [way, ...branches].forEach((l) => { trace(l, 1); l.style.opacity = ''; }); options.forEach((o) => { ['opacity', 'transform', 'background', 'color', 'boxShadow'].forEach((k) => { o.style[k as 'opacity'] = ''; }); }); });
-  together(el.querySelector('.walker')!, (p) => {
-    const t = p * walkWay.ends, x = t < two.at ? mix(walkWay.from, one.to, glide((t - one.at) / one.over)) : mix(one.to, two.to, glide((t - two.at) / two.over)), arrived = soft(part(t, ...walkWay.yours));
+  tracked(el.querySelector<HTMLElement>('.room')!, (p) => {
+    const t = p * walkWay.ends, x = wayAt(p), arrived = soft(part(t, ...walkWay.yours));
     // The light runs a little ahead of her, and at the end on to the point that is yours.
     trace(way, mix(Math.max(0, (Math.min(at[4]!, x + 0.02) - at[0]!) / (at[5]! - at[0]!)), 1, arrived));
     if (small) world.style.transform = `translateX(${(-Math.min(world.offsetWidth - innerWidth + 24, Math.max(0, x * world.offsetWidth - innerWidth * (t < gone ? mix(0.55, 0.3, soft(part(t, 3, open))) : mix(0.3, 0.5, soft(part(t, two.at, two.at + 1.4))))))).toFixed(1)}px)`;
@@ -210,7 +210,7 @@ export function walk(el: HTMLElement) {
       o.style.background = mine && picked < 0.5 ? 'rgb(0 0 0 / 0.75)' : '';
       o.style.color = mine && picked < 0.5 ? 'var(--white)' : '';
     });
-  });
+  }, true);
 }
 
 /* ---------- all six ---------- */
@@ -235,5 +235,5 @@ export function arrivals(el: HTMLElement) {
     cone.style.transform = `translateX(${(mix(middle(a), middle(b), at % 1) - box.clientWidth / 2).toFixed(1)}px)`;
     cone.style.opacity = (soft(part(k, 0, 0.5)) * (1 - soft(part(k, n - 0.5, n)))).toFixed(3);
     words(k >= n - 0.1 ? 1 : 0);
-  }, { from: 'top 45%' });
+  });
 }

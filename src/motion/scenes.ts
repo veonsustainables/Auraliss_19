@@ -4,7 +4,7 @@
  * A step may tell a machine what to do: <li data-cue='{"motor":{"apart":1}}'>.
  */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { howFar, resting } from '../lib/moment';
+import { resting } from '../lib/moment';
 import { direct, type ActorName, type Direction } from '../stage/score';
 import { phone } from './tokens';
 
@@ -25,19 +25,15 @@ function fade(steps: HTMLElement[]) {
   });
 }
 
-/** Phones, with a character: the steps lie in one place and take turns while the picture holds still. `f` is the number of the step, and what lies between two of them. The next one comes a little before the middle. */
-const EARLY = 0.08, turn = (steps: HTMLElement[], f: number) => steps.forEach((step, i) => step.style.setProperty('--rise', Math.min(1, Math.max(0, (0.5 - Math.abs(f + EARLY - i)) / 0.05)).toFixed(3)));
-
 export function scenes() {
   document.querySelectorAll<HTMLElement>('[data-steps]').forEach((list) => {
-    const steps = [...list.children] as HTMLElement[], shot = list.closest<HTMLElement>('.shot') ?? list, pin = shot.querySelector('[data-pin]');
+    const steps = [...list.children] as HTMLElement[], shot = list.closest<HTMLElement>('.shot') ?? list;
     let active = -1;
     const find = () => {
-      const f = pin && small.matches ? howFar(pin) * (steps.length - 1) : -1;
-      let i = Math.min(steps.length - 1, Math.round(f + EARLY)), best = Infinity;
-      if (f < 0) steps.forEach((step, k) => { const d = Math.abs(resting(step)); if (d < best) { best = d; i = k; } });
+      let i = 0, best = Infinity;
+      steps.forEach((step, k) => { const d = Math.abs(resting(step)); if (d < best) { best = d; i = k; } });
       if (i !== active) { active = i; steps.forEach((step, k) => step.toggleAttribute('data-active', k === i)); tell(steps[i]?.dataset.cue, list); }
-      if (f < 0) fade(steps); else turn(steps, f);
+      fade(steps);
     };
     ScrollTrigger.create({ trigger: shot, start: 'top bottom', end: 'bottom top', onUpdate: find, onRefresh: find, onToggle: find });
     find();

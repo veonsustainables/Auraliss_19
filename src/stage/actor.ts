@@ -1,7 +1,7 @@
 /**
  * Puts a character or a machine on the page.
  * A "mark" is an empty box in the layout (src/components/Mark.astro). The actor stands in that box and belongs to it:
- * it scrolls with the page like everything else and keeps its distance from the text. Machines are worked by the page. What characters do is worked by the scroll.
+ * it scrolls with the page like everything else and keeps its distance from the text. Machines are worked by the page. What characters do depends on the text beside them.
  */
 import { Object3D, PlaneGeometry, Mesh, ShaderMaterial, Vector3 } from 'three';
 import type { Moment } from '../data/moments';
@@ -10,7 +10,27 @@ import type { Weather } from './weather';
 import { smooth, Spring } from './shared/motion';
 import type { Surroundings } from './shared/materials';
 
-export interface MarkData { el: HTMLElement; section: Element; ask: Direction; enter: string; /** What a character does here. */ moment?: Moment; /** For pictures of the characters (scripts/stills.mjs, qa/lab.ts): how far, 0 to 1, instead of asking the scroll. */ at?: number }
+/** A block of text, and what somebody does beside it. */
+export interface Block {
+  el: HTMLElement; moment: Moment;
+  /** Phones: it rests below the picture. */
+  below: boolean;
+  /** The section that holds still around it, and for texts that take turns there: from where to where it is its turn, 0 to 1. */
+  track?: HTMLElement; span?: readonly [number, number];
+}
+export interface MarkData {
+  el: HTMLElement; section: Element; ask: Direction; enter: string;
+  /** Characters: the texts beside this place. */
+  blocks: Block[];
+  /** What the place belongs to, and whether that stays in the window while the words scroll. */
+  hold: HTMLElement; holds: boolean;
+  /** From where they step up to it: from an edge of the window, or from further back. */
+  from: 'left' | 'right' | 'back';
+  /** They come from the place before this one, without leaving the window. */
+  after: boolean;
+  /** For pictures of the characters (scripts/stills.mjs, qa/lab.ts): how far, 0 to 1, instead of asking the scroll. */
+  at?: number;
+}
 export interface View {
   W: number; H: number; dt: number; time: number; pointer: { x: number; y: number; on: number }; quick: boolean;
   /** The phone layout, with words under the picture. */

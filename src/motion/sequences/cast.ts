@@ -1,11 +1,11 @@
 /** Products, Ayam, Zyren and Agents. */
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { direct } from '../../stage/score';
-import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, together, trace } from './kit';
+import { alive, all, atEnd, mix, onPhone, part, scrub, settle, show, soft, trace } from './kit';
 
-/** Every line is said, and runs across to the other one. All of it keeps step with the two who speak. */
+/** Every line is said as it comes up, and runs across to the other one. */
 export function talk(el: HTMLElement) {
-  const lines = all(el, 'li').map((li) => ({ li, right: li.dataset.who === 'zyren', words: li.querySelector('p')!, line: li.querySelector<SVGPathElement>('path')!, spark: li.querySelector<HTMLElement>('i')!, svg: li.querySelector('svg')! })), n = lines.length;
+  const lines = all(el, 'li').map((li) => ({ li, right: li.dataset.who === 'zyren', words: li.querySelector('p')!, line: li.querySelector<SVGPathElement>('path')!, spark: li.querySelector<HTMLElement>('i')!, svg: li.querySelector('svg')! }));
   atEnd(() => lines.forEach((q) => { q.words.style.cssText = q.spark.style.cssText = ''; trace(q.line, 1); }));
   const say = (q: (typeof lines)[number], p: number) => {
     const come = settle(part(p, 0, 0.6)), run = soft(part(p, 0.35, 1));
@@ -15,9 +15,7 @@ export function talk(el: HTMLElement) {
     q.spark.style.transform = `translateX(${((q.right ? 1 - run : run) * q.svg.clientWidth - 5).toFixed(1)}px)`;
     q.spark.style.opacity = run > 0.01 && run < 0.99 ? '1' : '0';
   };
-  // On phones the two stand below the words, so each line counts for itself.
-  if (onPhone()) lines.forEach((q) => scrub(q.li, (p) => say(q, p), { from: 'top 86%', to: 'top 52%' }));
-  else together(el.querySelector('.figure--zyren')!, (p) => lines.forEach((q, i) => say(q, part(p, 0.01 + (i * 0.86) / n, 0.01 + ((i + 1.15) * 0.86) / n))));
+  lines.forEach((q) => scrub(q.li, (p) => say(q, p), { from: 'top 86%', to: 'top 52%' }));
 }
 
 export function orbits(el: HTMLElement) {
@@ -73,9 +71,7 @@ export function tree(el: HTMLElement) {
     // First down, then across.
     lines.forEach((l, i) => { const k = soft(part(p, 0.07 + i * 0.085, 0.17 + i * 0.085)), down = Math.min(1, k * 2), across = Math.max(0, k * 2 - 1); l.style.clipPath = k >= 1 ? '' : `inset(-2px ${(100 - Math.max(8, across * 100)).toFixed(0)}% ${(100 - down * 100).toFixed(0)}% -2px)`; });
   };
-  // Beside him the tree keeps step with what he looks at. On phones he stands below it.
-  if (onPhone()) scrub(box, grow, { from: 'top 78%', to: 'bottom 76%' });
-  else together(el.querySelector('.figure')!, grow);
+  scrub(box, grow, { from: 'top 78%', to: 'bottom 80%' });
 }
 
 /** The wheel follows the scroll only a little. At each third it jumps to the next role and springs into place. */

@@ -14,8 +14,7 @@ import { ayam } from '../../data/products';
 
 <Base title={pages.ayam.title} description={pages.ayam.summary} page="ayam" draft="src/data/pages.ts and src/data/products.ts">
   <!-- He is here from the first moment, beside his name. This page and Zyren's are the only ones with somebody on the first screen. -->
-  <div class="holds">
-  <section class="shot first" data-scene="studio" data-pin="screen">
+  <section class="shot first" data-scene="studio" data-act="ayam/hero">
     <div class="shot__text">
       <div>
         <h1 class="name-big" style="--name: 26vw" data-reveal>{pages.ayam.headline}</h1>
@@ -23,15 +22,14 @@ import { ayam } from '../../data/products';
         <div class="actions" data-rise="0.55"><a class="button" href={link('/contact')}>Talk to us</a><a class="button button--line" href={link('/products/zyren')}>Meet Zyren</a></div>
       </div>
     </div>
-    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="ayam" moment="ayam/hero" class="star" grow={1.2} held describe /></div></div>
+    <div class="shot__view"><div class="shot__hold" data-hold data-stay><Figure who="ayam" class="star" grow={1.2} held describe /></div></div>
   </section>
-  </div>
 
-  <!-- A turntable, and Ayam on it. The four lines pass while the picture holds still for one screen. -->
-  <section class="shot shot--short table apart" data-scene="studio">
-    <div class="shot__view"><div class="shot__hold" data-hold data-pin><Turntable /></div></div>
+  <!-- A turntable. He comes down onto it from the first screen, and the four lines pass beside him. -->
+  <section class="shot shot--close shot--along table" data-scene="studio">
+    <div class="shot__view"><div class="shot__hold" data-hold><Turntable /></div></div>
     <div class="shot__text" data-steps>
-      {ayam.steps.map((step) => <div class="step"><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
+      {ayam.steps.map((step, i) => <div class="step" data-act={`ayam/${['looks', 'doubts', 'cause', 'knows'][i]}`}><h2>{step.title}</h2><p class="lead">{step.text}</p></div>)}
     </div>
   </section>
 
@@ -50,14 +48,13 @@ import { ayam } from '../../data/products';
     <Rows kind="loupe" items={ayam.does} />
   </section>
 
-  <div class="holds"><PartsTree /></div>
+  <PartsTree />
 
-  <div class="holds apart" style="--apart: 23svh"><Closing {...ayam.call}><Figure who="ayam" moment="ayam/closing" right="4vw" /></Closing></div>
+  <Closing {...ayam.call} act="ayam/closing"><Figure who="ayam" right="4vw" from="right" /></Closing>
 </Base>
 
 <style>
   .first :global(.star), .table :global(.star) { --l: calc(50% - var(--stature) * 0.3); --sl: calc(50% - var(--stature) * 0.3); }
-  .table { --gap: 33.34svh; --apart: 46svh; }
   .open { display: grid; gap: var(--s5); }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); }
   .machine { height: min(58svh, 44rem); }
@@ -68,7 +65,6 @@ import { ayam } from '../../data/products';
   .parts [aria-pressed='true'] { border-color: var(--turquoise); box-shadow: 0 -1px 0 var(--turquoise); }
   .parts [aria-pressed='true'] b { color: var(--turquoise); }
   @media (max-width: 36rem), (max-width: 54rem) and (max-aspect-ratio: 1/1) {
-    .table { --apart: 25svh; }
     .machine { height: 34svh; margin: 0 calc(var(--gutter) * -1); }
     .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }

@@ -8,7 +8,7 @@ const r = agents.reach, all = [...products, ...services], rows = r.rows.map((row
 const y = (i: number) => (i + 1) * 100 - 8;
 ---
 
-<section class="seq reach" data-ground="light" data-scene="day" data-seq="reach">
+<section class="seq seq--pass reach" data-ground="light" data-scene="day" data-seq="reach">
   <div class="seq__hold">
     <div class="head"><h2>{r.title}</h2><p class="lead">{r.text}</p></div>
     <div class="board">
@@ -32,7 +32,7 @@ const y = (i: number) => (i + 1) * 100 - 8;
 </section>
 
 <style>
-  .reach { height: 200svh; overflow-x: clip; }
+  .reach { overflow-x: clip; }
   .seq__hold { align-content: start; padding-top: calc(var(--header-h) + 4svh); gap: 2svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s2) var(--s5); }
   .head .lead { max-width: 27rem; }
